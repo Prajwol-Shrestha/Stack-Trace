@@ -36,6 +36,19 @@ function tone(a: AudioContext, wave: OscillatorType, from: number, to: number, m
   osc.stop(end)
 }
 
+/** An incoming-call ringtone (our own tune), looping until the returned stop() is called. */
+export function ring(gapMs: number): () => void {
+  const once = () => {
+    if (settings().muted) return
+    const a = audio()
+    if (!a || a.state !== 'running') return
+    ;[659, 880, 1109, 880, 1319].forEach((f, i) => tone(a, 'sine', f, f, 140, 0.09, i * 120))
+  }
+  once()
+  const id = setInterval(once, gapMs)
+  return () => clearInterval(id)
+}
+
 export function play(sfx: Sfx): void {
   if (settings().muted) return
   const a = audio()

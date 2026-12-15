@@ -7,8 +7,8 @@ import { play } from '../systems/sound'
 import { emit } from './events'
 import type { Run } from './LevelScene'
 
-type Kind = 'ping' | 'breach' | 'cookie' | 'powerCut'
-const KINDS: Kind[] = ['ping', 'breach', 'cookie', 'powerCut']
+type Kind = 'ping' | 'breach' | 'cookie' | 'powerCut' | 'huddle'
+const KINDS: Kind[] = ['ping', 'breach', 'cookie', 'powerCut', 'huddle']
 
 const PINGS = ['quick call? 🙏', 'got 2 mins?', 'any update on the button?', 'just checking in 👀', 'can you join standup? only 5 mins']
 const BREACHES = [
@@ -17,6 +17,10 @@ const BREACHES = [
   'A vendor of a vendor was breached. You are fine. Probably.',
   'New sign-in from an unknown device. Was this you?',
 ]
+const HUDDLES = ['quick sync on the login button, 5 mins', 'can everyone see my screen?', 'hopping on to align 🙌', 'just a quick one before standup']
+const ACCEPTED = ['47 mins. Nothing decided. Follow-up huddle booked.', 'You were on mute the whole time. Nobody noticed.', '"Let\'s take this offline." It was already online.']
+const DECLINED = ['ok, I\'ll just type it out then 📝 (6 paragraphs incoming)', 'np! scheduled a 1-hour meeting instead 📅', 'PM is typing…']
+const LOADSHEDDING = ['Inverter beeping. Laptop at 12%.', 'Power back at 6 PM. Maybe.', 'Router died first. Of course.', 'Neighbour\'s generator just started.']
 
 /** When and what. Pure: the run's seed gives the same day every respawn. */
 function schedule(seed: number): { at: number; kind: Kind }[] {
@@ -79,7 +83,20 @@ export class Interruptions {
       case 'breach': return this.breach()
       case 'cookie': return this.cookie()
       case 'powerCut': return this.powerCut()
+      case 'huddle': return this.huddle()
     }
+  }
+
+  /** A huddle call: the game pauses until React's popup is answered (LevelScene.answerHuddle). */
+  private huddle(): void {
+    emit(this.scene.game, 'interrupt', { kind: 'huddle', text: pick(HUDDLES) })
+    this.scene.scene.pause()
+  }
+
+  answer(accept: boolean): void {
+    if (accept) this.run.timeMs += I.huddleCostMs
+    play('ping')
+    emit(this.scene.game, 'interrupt', { kind: 'ping', text: accept ? `${pick(ACCEPTED)} (+${I.huddleCostMs / 1000}s)` : pick(DECLINED) })
   }
 
   private ping(): void {
@@ -128,6 +145,15 @@ export class Interruptions {
   private powerCut(): void {
     play('powerCut')
     const dark = this.scene.add.image(this.player.x, this.player.y, 'darkness').setDepth(20).setAlpha(0)
+    const cam = this.scene.cameras.main
+    const caption = this.scene.add
+      .text(cam.width / 2, cam.height * 0.38, `⚡ LOAD-SHEDDING ⚡\n${pick(LOADSHEDDING)}`, { fontSize: '18px', fontStyle: 'bold', color: '#ffcf73', align: 'center', stroke: '#000000', strokeThickness: 4 })
+      .setOrigin(0.5)
+      .setScrollFactor(0)
+      .setDepth(21)
+      .setAlpha(0)
+    this.scene.tweens.add({ targets: caption, alpha: 1, delay: I.tellMs / 2, duration: 200 })
+    dark.once(Phaser.GameObjects.Events.DESTROY, () => caption.destroy())
     const follow = () => dark.setPosition(this.player.x, this.player.y - 10)
     this.scene.events.on(Phaser.Scenes.Events.UPDATE, follow)
     dark.once(Phaser.GameObjects.Events.DESTROY, () => this.scene.events.off(Phaser.Scenes.Events.UPDATE, follow)) // scene events outlive a restart
@@ -137,7 +163,7 @@ export class Interruptions {
         { alpha: 0.6, duration: I.tellMs / 4, yoyo: true, repeat: 1 }, // flicker, flicker
         { alpha: 1, duration: 120 },
         { alpha: 1, duration: I.powerCutMs },
-        { alpha: 0, duration: 400 },
+        { alpha: 0, duration: 400, onStart: () => this.scene.tweens.add({ targets: caption, alpha: 0, duration: 400 }) },
       ],
       onComplete: () => dark.destroy(),
     })

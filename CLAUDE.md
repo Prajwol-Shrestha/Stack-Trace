@@ -32,7 +32,7 @@ src/
     LevelScene.ts      The one Phaser scene: builds a level from JSON, crash/respawn/finish
     events.ts          Typed game.events bridge, Phaser -> React
     crashes.ts         Crash causes and their stack-trace messages
-    interruptions.ts   Random interruptions (PM ping, breach email, cookie banner, load-shedding), seeded
+    interruptions.ts   Random interruptions (PM ping, breach email, cookie banner, load-shedding, huddle call), seeded
     art.ts             All placeholder art, drawn in code onto canvas textures
   entities/Player.ts   Movement, coyote time, jump buffer, knee tracking, squash/stretch
   traps/               Trap base class, one file per trap, index.ts registry

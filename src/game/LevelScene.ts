@@ -154,6 +154,12 @@ export class LevelScene extends Phaser.Scene {
     this.scene.restart({ level: this.source, run: newRun() } satisfies LevelSceneData)
   }
 
+  /** Called from React when the huddle popup is answered: the scene was paused while it rang. */
+  answerHuddle(accept: boolean): void {
+    this.interruptions.answer(accept)
+    this.scene.resume()
+  }
+
   private crash(cause: CrashCause): void {
     if (this.frozen) return
     this.frozen = true

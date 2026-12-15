@@ -69,10 +69,12 @@ export const INTERRUPTIONS = {
   tellMs: 1000, // warning before anything that can get in your way
   respawnQuietMs: 2000, // nothing right after a respawn
   trapQuietMs: 2500, // nothing while a trap is going off
-  notifyMs: 3500, // PM ping and breach email on screen
+  notifyMs: 4500, // PM ping and breach email on screen
   cookieMs: 3000, // cookie banner in the air
   cookieHeadroom: 64, // px from your feet to the banner: walk under it, bonk on a jump
   powerCutMs: 3000,
+  huddleCostMs: 10000, // accepting the huddle: added to your time
+  ringGapMs: 1700, // huddle ringtone repeats this often
 } as const
 
 // Trap slots: stretches of flat road that get a random trap per run (levels/slots.ts).

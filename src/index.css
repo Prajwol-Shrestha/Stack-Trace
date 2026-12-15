@@ -486,6 +486,7 @@ kbd {
 @media (prefers-reduced-motion: reduce) {
   .hud-commit, .results-backdrop { animation: none; }
   .hud-trace { animation: none; } /* removed after 5 s by Hud.tsx */
+  .huddle-ring { animation: none; }
   .hud-flash { display: none; }
 }
 
@@ -694,21 +695,57 @@ html { -webkit-text-size-adjust: 100%; }
   position: absolute;
   top: 4.2em;
   right: 1.2em;
-  max-width: 22%;
+  width: min(30%, 22em);
   display: flex;
   flex-direction: column;
-  gap: 0.25em;
-  padding: 0.6em 0.8em;
-  border: 1px solid var(--panel-edge);
-  border-left: 4px solid var(--amber);
-  border-radius: 6px;
-  background: rgb(23 21 43 / 0.95);
-  box-shadow: 0 10px 24px rgb(0 0 0 / 0.5);
+  gap: 0.3em;
+  padding: 0.75em 1em;
+  border: 2px solid var(--amber);
+  border-left-width: 6px;
+  border-radius: 8px;
+  background: #241f45;
+  box-shadow: 0 0 0 4px rgb(242 180 90 / 0.2), 0 12px 28px rgb(0 0 0 / 0.6);
+  font-size: 1.15em;
   line-height: 1.35;
-  animation: note-in 0.25s ease-out, fade-out 0.4s ease forwards; /* fade delay set in Hud.tsx */
+  animation: note-in 0.35s cubic-bezier(0.3, 1.6, 0.5, 1), fade-out 0.4s ease forwards; /* fade delay set in Hud.tsx */
 }
-.hud-note.breach { border-left-color: var(--red); }
-.hud-note b { font-size: 0.85em; color: var(--muted); }
+.hud-note.breach { border-color: var(--red); box-shadow: 0 0 0 4px rgb(226 87 76 / 0.25), 0 12px 28px rgb(0 0 0 / 0.6); }
+.hud-note b { font-size: 0.8em; color: var(--amber); letter-spacing: 0.04em; }
+.hud-note.breach b { color: #ff8b80; }
+
+.huddle {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  width: min(80%, 22em);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4em;
+  padding: 1.2em 1.4em;
+  border: 2px solid #5cc27a;
+  border-radius: 12px;
+  background: #1d1a38;
+  box-shadow: 0 0 0 100vmax rgb(0 0 0 / 0.45), 0 16px 40px rgb(0 0 0 / 0.6);
+  font-size: 1.2em;
+  text-align: center;
+  pointer-events: auto;
+  animation: note-in 0.3s ease-out;
+}
+.huddle-ring { font-size: 2.2em; animation: wobble 0.5s ease-in-out infinite alternate; }
+.huddle-chan { color: var(--muted); font-size: 0.85em; }
+.huddle q { font-style: italic; }
+.huddle-btns { display: flex; gap: 0.8em; margin-top: 0.5em; }
+.huddle-btns button { font: inherit; font-size: 0.9em; padding: 0.45em 1em; border: 0; border-radius: 999px; color: #fff; cursor: pointer; }
+.huddle-btns kbd { opacity: 0.7; font-size: 0.75em; }
+.huddle-no { background: var(--red); }
+.huddle-yes { background: #3f9c5c; }
+
+@keyframes wobble {
+  from { rotate: -14deg; }
+  to { rotate: 14deg; }
+}
 
 @keyframes note-in {
   from { opacity: 0; translate: 1.5em 0; }

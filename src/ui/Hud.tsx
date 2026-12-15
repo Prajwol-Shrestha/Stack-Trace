@@ -3,7 +3,9 @@ import type Phaser from 'phaser'
 import { INTERRUPTIONS } from '../config'
 import { on, type CrashInfo, type GameEventMap } from '../game/events'
 import type { LevelData } from '../levels/level'
+import type { LevelScene } from '../game/LevelScene'
 import { isTouch, touch } from '../systems/input'
+import { ring } from '../systems/sound'
 import { setSetting, settings, type Settings } from '../systems/settings'
 import { formatTime } from './format'
 
@@ -16,6 +18,7 @@ export function Hud({ game, level, onExit }: { game: Phaser.Game; level: LevelDa
   const [commit, setCommit] = useState<number | null>(null)
   const [belly, setBelly] = useState<number | null>(null)
   const [note, setNote] = useState<(GameEventMap['interrupt'] & { id: number }) | null>(null)
+  const [huddle, setHuddle] = useState<string | null>(null)
 
   useEffect(() => {
     const offs = [
@@ -26,7 +29,7 @@ export function Hud({ game, level, onExit }: { game: Phaser.Game; level: LevelDa
       }),
       on(game, 'checkpoint', ({ index }) => setCommit(index)),
       on(game, 'belly', ({ stage }) => setBelly(stage)),
-      on(game, 'interrupt', (n) => setNote({ ...n, id: Date.now() })),
+      on(game, 'interrupt', (n) => (n.kind === 'huddle' ? setHuddle(n.text) : setNote({ ...n, id: Date.now() }))),
     ]
     return () => offs.forEach((off) => off())
   }, [game])
@@ -48,6 +51,22 @@ export function Hud({ game, level, onExit }: { game: Phaser.Game; level: LevelDa
     const t = setTimeout(() => setNote(null), INTERRUPTIONS.notifyMs)
     return () => clearTimeout(t)
   }, [note])
+
+  // The huddle rings (and the scene stays paused) until it's answered: click, or Y / N.
+  const answer = (accept: boolean) => {
+    setHuddle(null)
+    ;(game.scene.getScene('level') as LevelScene).answerHuddle(accept)
+  }
+  useEffect(() => {
+    if (huddle === null) return
+    const stop = ring(INTERRUPTIONS.ringGapMs)
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'y' || e.key === 'Y') answer(true)
+      if (e.key === 'n' || e.key === 'N') answer(false)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => (stop(), window.removeEventListener('keydown', onKey))
+  }, [huddle]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // M mutes, from anywhere in the level.
   useEffect(() => {
@@ -109,8 +128,21 @@ export function Hud({ game, level, onExit }: { game: Phaser.Game; level: LevelDa
 
       {note && (
         <div className={`hud-note ${note.kind}`} key={note.id} style={{ animationDelay: `0s, ${INTERRUPTIONS.notifyMs - 400}ms` }}>
-          <b>{note.kind === 'ping' ? '💬 PM' : '✉ security@'}</b>
+          <b>{note.kind === 'breach' ? '✉ security@' : '💬 PM'}</b>
           <span>{note.text}</span>
+        </div>
+      )}
+
+      {huddle !== null && (
+        <div className="huddle" role="alertdialog" aria-label="Incoming huddle">
+          <div className="huddle-ring">🎧</div>
+          <b>PM started a huddle</b>
+          <span className="huddle-chan"># login-button</span>
+          <q>{huddle}</q>
+          <div className="huddle-btns">
+            <button className="huddle-no" onClick={() => answer(false)}>Decline <kbd>N</kbd></button>
+            <button className="huddle-yes" onClick={() => answer(true)}>Accept <kbd>Y</kbd></button>
+          </div>
         </div>
       )}
 

@@ -78,6 +78,7 @@ async function bot(hz) {
       if (gap || wall || stairs || bus || trap(['cow'], -1)) { key('keydown', 32); jumpHeld = hz / 2 }
     }
     if (jumpHeld > 0 && --jumpHeld <= 0) key('keyup', 32)
+    if (s.scene.isPaused()) { await new Promise((r) => setTimeout(r, 0)); document.querySelector('.huddle-no')?.click(); last = null } // a huddle pauses until answered; pausing releases held keys, so press them again
     T += 1000 / hz; g.step(T, 1000 / hz); frames++
     if (frames % 600 === 0) await new Promise((r) => setTimeout(r, 0))
   }

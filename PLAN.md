@@ -96,7 +96,8 @@ Events that hit at random moments (seeded too, every 12 to 25 s), like a real da
 - **PM ping:** "quick call? 🙏" slides in over a corner of the screen for 2 s. Harmless, just in the way.
 - **Breach email:** "We take your security seriously." A toast. Harmless.
 - **Cookie banner:** slides in mid-air; bonk your head on it. Tell: a 🍪 peeks in from the screen edge for 1 s first.
-- **Load-shedding:** power cut, the screen goes dark for 3 s except your laptop's glow around you. Tell: the lights flicker twice.
+- **Load-shedding:** power cut, the screen goes dark for 3 s except your laptop's glow around you, with a "⚡ LOAD-SHEDDING ⚡" caption ("Inverter beeping. Laptop at 12%."). Tell: the lights flicker twice.
+- **Huddle call:** the game pauses, an incoming-huddle popup rings (our own synthesized ringtone, not any real app's). Accept: +10 s and "47 mins. Nothing decided." Decline: "ok, I'll just type it out then (6 paragraphs incoming)". Y / N or click.
 
 Interruption rules: each has a tell of at least 1 s before it can hurt you; none fire in the 2 s after a respawn or while a trap is going off; at most one at a time. Later days add their own (rate-limit 429s on Wednesday, 2FA codes on Thursday, prod alerts on Friday).
 
