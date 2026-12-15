@@ -63,16 +63,47 @@ Later ideas (same rule: fair, with a tell):
 - **Stretch break:** a reminder popup every 60 s; ignoring it three times locks your back for one jump (shorter jump, shown by the hunch).
 - **Eye strain:** a section where the screen slowly blurs until you look away (pause).
 
-## The week (worlds)
+## The week (one level per day)
 
-| World | Day | Theme |
+The game is one sprint week, told as a story. **Each day is one level** (about 90 to 120 seconds clean), with its own traps and its own look. Six levels to make great, not twenty-five to make okay.
+
+| Day | Theme | Look (accurate to Kathmandu) |
 |---|---|---|
-| 1 | **Monday: Commute and Standup** | Kathmandu roads, then a standup that could have been a message |
-| 2 | **Tuesday: Estimates** | Scope creep, meetings, the "two day" task |
-| 3 | **Wednesday: The Feed** | Hype cycle: frameworks then, AI models now |
-| 4 | **Thursday: Review and Breach** | Code review, leaked secrets, everyone getting hacked |
-| 5 | **Friday: Deploy** | 99% progress bars, Friday deploy, production down |
-| Bonus | **Weekend: The Trek** | Paged while on call on a mountain trail, one bar of signal |
+| **Monday: Commute and Standup** | Kathmandu roads, then a standup that could have been a message | Dusk commute (built) |
+| **Tuesday: Estimates** | Scope creep, meetings, the "two day" task | Monsoon: rain, puddles |
+| **Wednesday: The Feed** | Hype cycle: frameworks then, AI models now | A co-working space |
+| **Thursday: Review and Breach** | Code review, leaked secrets, everyone getting hacked | Night at the office |
+| **Friday: Deploy** | 99% progress bars, Friday deploy, production down | Power cut: only your laptop glows |
+| **Weekend: The Trek** (bonus) | Paged while on call on a mountain trail, one bar of signal | Mountain trail |
+
+The trap lists under each day below are a **pool**: each day's level uses the best 5 to 8 of them, introduced alone and then combined, like Monday.
+
+### The story: one "small change" that grows all week
+
+The same release runs through every day, and each PM message picks up where the last one left off:
+
+| Day | PM message (gist) |
+|---|---|
+| Monday | "Client wants the login button 2px to the left 🙏" |
+| Tuesday | "can the button also do dark mode? should be quick" |
+| Wednesday | "client saw a demo, can we add AI to the button?" |
+| Thursday | "small thing, our login was in a breach 🙃" |
+| Friday | "deploy it today, client is watching" |
+| Weekend | Paged on the trek: "button moved 2px to the right in prod" |
+
+### Between days
+
+1. Reach the finish: the PR-merged results card for that day, as now.
+2. **End of day** (4 to 5 s, skippable with any key or tap): the developer walks home, the sky goes from dusk to night, a laptop glows in a window: `git commit -m "fix" · 23:47`.
+3. A clock flips to **09:00**, then a big title card: **TUESDAY**.
+4. The PM message for the new day, then the level.
+
+### Across the week
+
+- **Crashes carry over all week.** The belly and back pain build up day after day, not just inside one level. Each day's results card still shows that day's own crashes and time.
+- **Sprint Retro** after Friday, instead of a single PR: total crashes and time, a one-line review per day, and the retro board ("What went well: it compiled. What to improve: everything. Action items: none, same as last time.").
+- **Progress is saved:** "Continue" on the title screen picks up at the last day reached. Any reached day can be replayed for a better time.
+- The Weekend bonus unlocks after the retro.
 
 ### Monday: Commute and Standup (World 1, build first)
 
@@ -80,7 +111,7 @@ Later ideas (same rule: fair, with a tell):
 - **The Cow (Blocker):** sits in the middle of the road with a "Blocker" ticket tag. It never moves, like real Kathmandu cows. You jump over it.
 - **Microbus:** pulls out without looking when you pass a trigger. The conductor shouts "there's space". There isn't.
 - **"Done" flag:** a finish flag reading DONE ✓. It slides away with "Reopened by QA", then a pit opens. The real finish reads **Deployed**.
-- Later levels: a road dug up for a pipe the day after it was repaved; phone data runs out right as the hotfix call starts; power cut mid-level (the screen goes dark, only your laptop glows).
+- Unused ideas (pool for other days): a road dug up for a pipe the day after it was repaved; phone data runs out right as the hotfix call starts.
 - **Standup:** a 5-second freeze. A "this could've been a message" skip button that doesn't work.
 
 ### Tuesday: Estimates
@@ -220,7 +251,7 @@ A tile grid written as ASCII rows plus a list of traps. Adding a level must not 
 
 Work one milestone at a time. Stop after each one for a playtest. Commit after each milestone (run `git init` first; this folder isn't a repo yet).
 
-**Build only Milestones 1 to 4 (Monday, level 1) until told otherwise.**
+Milestones 1 to 4 (Monday) are done. **Current: Milestone 5.** Then one milestone at a time, each stopped for a playtest.
 
 ### 1. Movement
 Project setup (React + Vite + Phaser + TS strict), player, solid tiles, camera follow, keyboard input.
@@ -243,10 +274,24 @@ Done when: each trap is a separate class, placed from level JSON.
 About 60 to 90 seconds without crashing. Introduce each trap alone, then combine them. Touch controls, simple sounds with a mute button, screen shake on crash (with toggle), PM message card before the level.
 Done when: it can be finished on desktop and on a phone in landscape.
 
-### 5. Later (do not build yet)
-- Monday levels 2 to 5: dug-up pipe road, tangled wires, overfull microbus, power cut, data runs out
-- Tuesday to Friday and the Weekend bonus, as above
-- Patch Notes screen: every new level or trap gets a fake changelog entry in the same joking style ("Fixed: cow. Cow is not fixed.")
+### 5. Tune Monday
+Playtest notes become changes: jump feel, trap timings, checkpoint spacing, readability of tells, sound and shake levels. Numbers change in `config.ts`, layout in the level JSON.
+Done when: Monday feels fair and funny to a first-time player.
+
+### 6. The week loop
+The structure every day plugs into, built with Monday and a rough Tuesday stand-in:
+- Day list and order; a "Next day" button on the results card
+- End-of-day sequence and the day title card (skippable)
+- Crashes (and so the belly) carried across the week; per-day stats on each results card
+- Saved progress, "Continue" on the title screen, replaying a reached day
+- Sprint Retro screen after the last day
+Done when: you can play Monday, go through the transition into Tuesday, quit, and continue where you left off.
+
+### 7 to 11. One day each: Tuesday, Wednesday, Thursday, Friday, Weekend
+Each: its new traps (as classes, from the pool above), its look, its PM message, its level. Same rules as Monday: introduce alone, then combine; a checkpoint before each new trap; a bot run finishes it at 60, 120 and 144 Hz.
+
+### Later (do not build yet)
+- Patch Notes screen: every new day or trap gets a fake changelog entry in the same joking style ("Fixed: cow. Cow is not fixed.")
 - Crash reports (death markers), shareable result, level editor, daily level, leaderboard
 
 ## Checks for every milestone

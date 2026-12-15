@@ -20,6 +20,9 @@ pnpm build      # type-check and production build
 | 2. Crashes, checkpoints, results | ✅ |
 | 3. Traps | ✅ |
 | 4. Level 1 and polish | ✅ |
+| 5. Tune Monday | next |
+| 6. The week loop (day transitions, carry-over, save, retro) | |
+| 7–11. Tuesday to Friday, Weekend | |
 
 ## Docs
 

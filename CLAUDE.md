@@ -38,7 +38,7 @@ src/
   levels/              level.ts (format + loader), *.json levels
   systems/             input.ts (keyboard + touch), save.ts and settings.ts (localStorage), sound.ts (Web Audio blips)
 docs/                  architecture, levels, writing jokes, testing
-PLAN.md                Design: worlds, traps, surprises, milestones
+PLAN.md                Design: the week (one level per day), story, traps, surprises, milestones
 ```
 
 ## Rules that keep the game working
@@ -68,6 +68,7 @@ The full guide is [docs/writing-jokes.md](docs/writing-jokes.md). In short:
 - **Generic names only.** "Framework of the Week", "Model v7", "a popular chat app". No real companies, products, logos or real incidents.
 - **Original.** Genre tropes are fine; copying levels, traps, characters or art from any existing game is not.
 - **Fair.** Every trap and surprise has a tell and can be beaten once understood. It kills you at most once before you can know it.
+- **One level per day, one story.** The week is a single release (the 2px login button) that grows each day; a new day's PM message continues from the last.
 - **Kathmandu details must be accurate** (rebar on roofs, water tanks, tangled wires, cows that never move).
 
 ## Workflow
