@@ -50,7 +50,7 @@ Known baselines (update them when you tune `config.ts` on purpose):
 | Cow | Walking into it stops you without a crash; jumping clears it |
 | Microbus | Walking on crashes you; a jump started 70–160 px before it clears; after a respawn it's parked again |
 | Done flag | Walking on drops you into the pit; jumping clears it and the real finish completes the level |
-| monday-01 bot run | 0 crashes, 43.7 s, identical at 60, 120 and 144 Hz |
+| monday-01 bot, 50 seeds | 0 crashes on every seed at 60 and 144 Hz; same seed, same time at both rates |
 | Knees on the roof | Walking down the steps is safe; jumping off the roof edge (tile 91+) falls 9.2 tiles and crashes |
 | Touch | Pad moves both ways (sliding the thumb switches direction); held jump rises 3.22 tiles, same as keyboard |
 
@@ -58,7 +58,7 @@ To check that respawn leaks nothing, compare `sc().children.list.length`, `sc().
 
 ## Can the level be finished?
 
-This bot holds right and jumps over gaps, walls, rebar, cows, fake road and the microbus. It walks off ledges that have ground within 3 tiles below, so it takes the stairs, not the knee-breaking jump. Paste it after the helpers above, from inside a level. A level is finishable if `done` comes back with 0 crashes at 60, 120 and 144 Hz.
+This bot holds right and jumps over gaps, walls, rebar, cows, fake road and the microbus. It plays with interruptions on. It walks off ledges that have ground within 3 tiles below, so it takes the stairs, not the knee-breaking jump. Paste it after the helpers above, from inside a level. A level is finishable if `done` comes back with 0 crashes at 60, 120 and 144 Hz.
 
 ```js
 async function bot(hz) {
@@ -73,7 +73,7 @@ async function bot(hz) {
     if ((b.blocked.down || b.touching.down) && !jumpHeld) {
       const gap = trap(['techDebt', 'doneFlag'], 0) || [0, 1, 2, 3].every((d) => at(feet + d, cx) !== '#')
       const wall = '#^'.includes(at(feet - 1, cx)) || at(feet - 2, cx) === '#'
-      const stairs = s.level.id === 'monday-01' && Math.floor(b.right / 32) === 75 && feet === 12 // floating stairs
+      const stairs = at(feet, cx) !== '#' && [1, 2, 3].some((u) => [0, 1, 2].some((d) => at(feet - u, cx + d) === '#')) // road ends, something higher ahead
       const bus = s.traps.some((t) => t.bus?.active && t.driving && t.bus.x - 56 - b.right > 0 && t.bus.x - 56 - b.right < 110)
       if (gap || wall || stairs || bus || trap(['cow'], -1)) { key('keydown', 32); jumpHeld = hz / 2 }
     }
@@ -84,7 +84,16 @@ async function bot(hz) {
   key('keyup', 39); key('keyup', 32); g.events.off('crash', offC); g.events.off('complete', offD)
   return { hz, crashes, done: done && { crashes: done.crashes, s: done.timeMs / 1000 } }
 }
-// sc().restartRun(); run(60, 50); await bot(60)
+// One seed: sc().restartRun(); run(60, 50); await bot(60)
+// Many seeds (a level with slots must pass all of them):
+const startSeed = (seed) => { const s = sc(); s.scene.restart({ level: s.source, run: { crashes: 0, checkpoint: -1, timeMs: 0, seed, interrupts: 0, lastInterruptMs: -Infinity } }); run(60, 50) }
+const results = []
+for (let i = 1; i <= 50; i++) for (const hz of [60, 144]) {
+  startSeed(i * 1237 % 65536); const picks = sc().level.slotPicks?.join(',')
+  results.push({ seed: i * 1237 % 65536, hz, picks, ...(await bot(hz)) })
+  document.querySelector('.pr button')?.click(); run(60, 30) // close the results card
+}
+results.filter((r) => !r.done || r.crashes.length) // must be []
 ```
 
 ## What only a human can judge

@@ -10,6 +10,7 @@ export interface CrashInfo {
 
 export interface LevelResult {
   levelId: string
+  seed: number // shown as the build number
   crashes: number
   timeMs: number
   best: { crashes: number; timeMs: number } | null // before this run
@@ -21,6 +22,8 @@ export interface GameEventMap {
   time: { ms: number; crashes: number }
   complete: LevelResult
   belly: { stage: number }
+  /** A notification interruption for React to show (the in-world ones are drawn by Phaser). */
+  interrupt: { kind: 'ping' | 'breach'; text: string }
 }
 
 export function emit<K extends keyof GameEventMap>(game: Phaser.Game, name: K, payload: GameEventMap[K]): void {

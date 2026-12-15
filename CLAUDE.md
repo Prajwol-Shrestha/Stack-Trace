@@ -32,11 +32,12 @@ src/
     LevelScene.ts      The one Phaser scene: builds a level from JSON, crash/respawn/finish
     events.ts          Typed game.events bridge, Phaser -> React
     crashes.ts         Crash causes and their stack-trace messages
+    interruptions.ts   Random interruptions (PM ping, breach email, cookie banner, load-shedding), seeded
     art.ts             All placeholder art, drawn in code onto canvas textures
   entities/Player.ts   Movement, coyote time, jump buffer, knee tracking, squash/stretch
   traps/               Trap base class, one file per trap, index.ts registry
-  levels/              level.ts (format + loader), *.json levels
-  systems/             input.ts (keyboard + touch), save.ts and settings.ts (localStorage), sound.ts (Web Audio blips)
+  levels/              level.ts (format + loader), slots.ts (random trap slots per run), *.json levels
+  systems/             input.ts (keyboard + touch), save.ts and settings.ts (localStorage), sound.ts (Web Audio blips), random.ts (seeded)
 docs/                  architecture, levels, writing jokes, testing
 PLAN.md                Design: the week (one level per day), story, traps, surprises, milestones
 ```
@@ -47,7 +48,7 @@ These were each learned the hard way. Breaking one tends to produce bugs that on
 
 1. **Tuning numbers live in `src/config.ts`.** No magic numbers for speeds, timings, distances or sizes elsewhere.
 2. **Levels are data.** A new level or a new placement of an existing trap must not need scene code. New trap types are a class in `src/traps/` plus one line in its registry. See [docs/levels.md](docs/levels.md).
-3. **Respawn rebuilds the scene from JSON.** `scene.restart({ level, run })`. Only `Run` (crashes, checkpoint, time) survives. Never write per-object "reset" code; if something can be half-triggered after a respawn, it's created in the wrong place.
+3. **Respawn rebuilds the scene from JSON.** `scene.restart({ level, run })`. Only `Run` (crashes, checkpoint, time, seed, interruption count) survives. The scene keeps the source JSON in `source` and this run's day (`rollLevel(source, seed)`) in `level`; restart with `source`. Never write per-object "reset" code; if something can be half-triggered after a respawn, it's created in the wrong place.
 4. **Player logic runs per physics step, not per frame.** It is called from the world's `WORLD_STEP` event at a fixed 120 Hz, using a step clock, never frame counts or `time.now`. This keeps jumps identical at 60, 120 and 144 Hz.
 5. **Input is read on the scene's `PRE_UPDATE`**, before physics runs on `UPDATE`. Reading it in `update()` makes every press a frame late.
 6. **Listeners you add to `this.events` survive a scene restart.** Remove them on `SHUTDOWN`. (The physics world removes its own.)
@@ -60,6 +61,7 @@ These were each learned the hard way. Breaking one tends to produce bugs that on
 13. **Tells must be readable.** Speech bubbles go through `Trap.say()`, which keeps them on screen.
 14. **Phaser's sound system is off** (`audio.noAudio`). Sounds are synthesized in `systems/sound.ts`; call `play('name')`. No audio files.
 15. **HUD buttons blur after a click,** so Space (jump) can never press a focused button.
+16. **Anything random goes through the run's seed** (`systems/random.ts`), so a respawn rebuilds the same day. `Math.random` is only for things that don't change play (which joke text shows).
 
 ## Content rules
 

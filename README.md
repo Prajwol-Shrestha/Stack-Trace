@@ -21,8 +21,8 @@ pnpm build      # type-check and production build
 | 3. Traps | ✅ |
 | 4. Level 1 and polish | ✅ |
 | 5. Tune Monday | skipped: kept as is |
-| 6. A random day: trap slots shuffled per run, random interruptions (on Monday) | next |
-| 7. The week loop (day transitions, carry-over, save, retro) | |
+| 6. A random day: trap slots shuffled per run, random interruptions (on Monday) | ✅ |
+| 7. The week loop (day transitions, carry-over, save, retro) | next |
 | 8–12. Tuesday to Friday, Weekend | |
 
 ## Docs

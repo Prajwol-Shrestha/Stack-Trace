@@ -1,5 +1,6 @@
 import Phaser from 'phaser'
 import { PLAYER, TILE, VIEW } from '../config'
+import { seeded } from '../systems/random'
 
 // Placeholder art, all drawn in code: Kathmandu at dusk.
 // Background layers are 960 px wide and tile horizontally (left edge matches right edge).
@@ -59,6 +60,8 @@ export function makeArt(scene: Phaser.Scene): void {
   paint(scene, 'cow', 64, 40, cow)
   paint(scene, 'bus', 112, 60, microbus)
   paint(scene, 'done-flag', 44, 56, doneFlag)
+  paint(scene, 'cookie-banner', 224, 22, cookieBanner)
+  paint(scene, 'darkness', W * 2, H * 2, darkness)
 }
 
 function paint(scene: Phaser.Scene, key: string, w: number, h: number, draw: (c: CanvasRenderingContext2D, w: number, h: number) => void) {
@@ -68,15 +71,6 @@ function paint(scene: Phaser.Scene, key: string, w: number, h: number, draw: (c:
   tex.refresh()
 }
 
-// Same picture every load.
-function rng(seed: number) {
-  return () => {
-    seed = (seed + 0x6d2b79f5) | 0
-    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed)
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
-  }
-}
 
 function sky(c: CanvasRenderingContext2D, w: number, h: number) {
   const g = c.createLinearGradient(0, 0, 0, h)
@@ -87,7 +81,7 @@ function sky(c: CanvasRenderingContext2D, w: number, h: number) {
   c.fillStyle = g
   c.fillRect(0, 0, w, h)
 
-  const r = rng(7)
+  const r = seeded(7)
   c.fillStyle = '#ffffff'
   for (let i = 0; i < 70; i++) {
     c.globalAlpha = 0.2 + r() * 0.6
@@ -103,7 +97,7 @@ function sky(c: CanvasRenderingContext2D, w: number, h: number) {
 }
 
 function peaks(c: CanvasRenderingContext2D, w: number, h: number) {
-  const r = rng(11)
+  const r = seeded(11)
   const pts: [number, number][] = []
   for (let x = 0; x <= w; x += 40) pts.push([x, 40 + r() * (h - 80)])
   pts[pts.length - 1][1] = pts[0][1] // seamless
@@ -150,7 +144,7 @@ function hills(c: CanvasRenderingContext2D, w: number, h: number) {
   c.fillRect(px - 1, py - 58, 2, 10)
 
   // A few trees.
-  const r = rng(5)
+  const r = seeded(5)
   for (let i = 0; i < 14; i++) {
     const x = r() * w, y = 80 + r() * 20
     c.beginPath(); c.arc(x, y, 6 + r() * 6, 0, Math.PI * 2); c.fill()
@@ -158,7 +152,7 @@ function hills(c: CanvasRenderingContext2D, w: number, h: number) {
 }
 
 function city(c: CanvasRenderingContext2D, w: number, h: number) {
-  const r = rng(23)
+  const r = seeded(23)
   const base = h
   let x = 0
   while (x < w) {
@@ -252,7 +246,7 @@ function tiles(c: CanvasRenderingContext2D) {
   c.fillRect(0, 0, T, 10)
   c.fillStyle = PALETTE.asphaltEdge
   c.fillRect(0, 0, T, 2)
-  const r = rng(3)
+  const r = seeded(3)
   c.fillStyle = '#4a4a57'
   for (let i = 0; i < 6; i++) c.fillRect(Math.floor(r() * T), 3 + Math.floor(r() * 6), 2, 1)
   // Fill.
@@ -440,4 +434,30 @@ function doneFlag(c: CanvasRenderingContext2D, _w: number, h: number) {
   c.fillStyle = '#0d0c1a'
   c.fillRect(36, 18, 1, 3)
   c.fillRect(39, 18, 1, 3)
+}
+
+/** "We value your privacy": a banner you bonk your head on. */
+function cookieBanner(c: CanvasRenderingContext2D, w: number, h: number) {
+  c.fillStyle = '#f4f1ea'
+  c.fillRect(0, 0, w, h)
+  c.fillStyle = '#c9c4dd'
+  c.fillRect(0, h - 2, w, 2)
+  c.fillStyle = '#2a2740'
+  c.font = 'bold 10px monospace'
+  c.fillText('\u{1F36A} We value your privacy', 6, 15)
+  c.fillStyle = '#2bb3a3' // the only button that works
+  c.fillRect(w - 66, 4, 60, h - 8)
+  c.fillStyle = '#ffffff'
+  c.font = 'bold 9px monospace'
+  c.fillText('Accept all', w - 63, 15)
+}
+
+/** Load-shedding: everything dark except the glow of your laptop around you. */
+function darkness(c: CanvasRenderingContext2D, w: number, h: number) {
+  const g = c.createRadialGradient(w / 2, h / 2, 40, w / 2, h / 2, 190)
+  g.addColorStop(0, 'rgba(8, 7, 20, 0)')
+  g.addColorStop(0.35, 'rgba(8, 7, 20, 0.25)')
+  g.addColorStop(1, 'rgba(8, 7, 20, 0.94)')
+  c.fillStyle = g
+  c.fillRect(0, 0, w, h)
 }

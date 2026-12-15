@@ -6,20 +6,26 @@ import { recordRun } from '../systems/save'
 import { createInput, type InputState } from '../systems/input'
 import { settings } from '../systems/settings'
 import { play } from '../systems/sound'
+import { rollLevel } from '../levels/slots'
+import { newSeed } from '../systems/random'
 import { createTrap } from '../traps'
 import type { Trap } from '../traps/Trap'
 import { BELLY_STAGES, LAYERS, PALETTE, makeArt } from './art'
 import { stackTrace, type CrashCause } from './crashes'
 import { emit } from './events'
+import { Interruptions } from './interruptions'
 
 /** Survives respawns. Everything else in the scene is rebuilt from the level JSON on every respawn. */
 export interface Run {
   crashes: number
   checkpoint: number // index into level.checkpoints, -1 = spawn
   timeMs: number
+  seed: number // picks this run's traps and interruptions; a respawn keeps it, a new run rolls a new one
+  interrupts: number // how many interruptions have happened (index of the next one)
+  lastInterruptMs: number
 }
 
-export const newRun = (): Run => ({ crashes: 0, checkpoint: -1, timeMs: 0 })
+export const newRun = (seed = newSeed()): Run => ({ crashes: 0, checkpoint: -1, timeMs: 0, seed, interrupts: 0, lastInterruptMs: -Infinity })
 
 export interface LevelSceneData {
   level: LevelData
@@ -27,7 +33,8 @@ export interface LevelSceneData {
 }
 
 export class LevelScene extends Phaser.Scene {
-  private level!: LevelData
+  private source!: LevelData // the level JSON, with empty slots
+  private level!: LevelData // this run's day: slots filled from the seed
   private run!: Run
   private player!: Player
   private input_!: InputState
@@ -35,13 +42,15 @@ export class LevelScene extends Phaser.Scene {
   private mapHeight = 0
   private frozen = false // crashed or finished: no input, no timer
   private traps: Trap[] = []
+  private interruptions!: Interruptions
 
   constructor() {
     super('level')
   }
 
   init(data: LevelSceneData): void {
-    this.level = data.level
+    this.source = data.level
+    this.level = rollLevel(data.level, data.run.seed)
     this.run = data.run
     this.frozen = false
   }
@@ -92,7 +101,8 @@ export class LevelScene extends Phaser.Scene {
     }
 
     // Traps: built fresh from JSON on every (re)spawn, so they never need resetting.
-    const ctx = { scene: this, player: this.player, crash: (cause: CrashCause) => this.crash(cause) }
+    this.interruptions = new Interruptions(this, this.player, this.run, this.level)
+    const ctx = { scene: this, player: this.player, crash: (cause: CrashCause) => this.crash(cause), triggered: () => this.interruptions.hush() }
     this.traps = (this.level.traps ?? []).map((def) => createTrap(ctx, def))
 
     this.level.checkpoints.forEach((t, i) => {
@@ -135,12 +145,13 @@ export class LevelScene extends Phaser.Scene {
     if (this.input_.restart) return this.crash('restart')
     if (this.player.y > this.mapHeight + TILE) return this.crash('pit')
     for (const trap of this.traps) trap.update(delta)
+    this.interruptions.update()
     this.player.syncVisual()
   }
 
   /** Called from React: start the level over with a fresh run. */
   restartRun(): void {
-    this.scene.restart({ level: this.level, run: newRun() } satisfies LevelSceneData)
+    this.scene.restart({ level: this.source, run: newRun() } satisfies LevelSceneData)
   }
 
   private crash(cause: CrashCause): void {
@@ -162,7 +173,7 @@ export class LevelScene extends Phaser.Scene {
     const belly = bellyStage(this.run.crashes)
     if (belly > bellyStage(this.run.crashes - 1)) emit(this.game, 'belly', { stage: belly })
     // Respawn = rebuild the whole level from JSON, so nothing can stay half-triggered.
-    this.time.delayedCall(CRASH.freezeMs, () => this.scene.restart({ level: this.level, run: this.run } satisfies LevelSceneData))
+    this.time.delayedCall(CRASH.freezeMs, () => this.scene.restart({ level: this.source, run: this.run } satisfies LevelSceneData))
   }
 
   private complete(): void {
@@ -173,7 +184,7 @@ export class LevelScene extends Phaser.Scene {
     const { crashes, timeMs } = this.run
     const best = recordRun(this.level.id, { crashes, timeMs })
     play('complete')
-    emit(this.game, 'complete', { levelId: this.level.id, crashes, timeMs, best })
+    emit(this.game, 'complete', { levelId: this.level.id, seed: this.run.seed, crashes, timeMs, best })
   }
 
   private overlapZone(x: number, y: number, w: number, h: number, onHit: () => void): void {

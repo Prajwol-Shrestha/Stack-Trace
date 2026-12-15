@@ -1,6 +1,6 @@
 // Death messages, written as stack traces. Each cause has a few so repeat crashes stay funny.
 
-export type CrashCause = 'pit' | 'rebar' | 'knees' | 'microbus' | 'restart'
+export type CrashCause = 'pit' | 'rebar' | 'knees' | 'microbus' | 'cow' | 'restart'
 
 const MESSAGES: Record<CrashCause, [error: string, message: string][]> = {
   pit: [
@@ -24,6 +24,11 @@ const MESSAGES: Record<CrashCause, [error: string, message: string][]> = {
     ['RightOfWayException', 'the microbus has it. It always has it.'],
     ['CapacityError', "conductor said there was space"],
     ['UnhandledPromiseRejection', 'the bus promised it would stop'],
+  ],
+  cow: [
+    ['CowException', 'lol, a cow headbutted you and you died'],
+    ['BlockerEscalation', 'lol, the Blocker escalated. Directly to your face.'],
+    ['PermissionDenied', 'this cow has root. You do not. lol'],
   ],
   restart: [
     ['ManualRestartError', 'turned it off and on again'],

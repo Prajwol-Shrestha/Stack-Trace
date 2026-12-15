@@ -10,6 +10,8 @@ export interface TrapContext {
   scene: Phaser.Scene
   player: Player
   crash: (cause: CrashCause) => void
+  /** Tell the scene a trap just went off (so interruptions hold off for a moment). */
+  triggered: () => void
 }
 
 /**
@@ -51,6 +53,7 @@ export abstract class Trap {
     this.scene.physics.add.existing(zone, true)
     const overlap = this.scene.physics.add.overlap(this.player, zone, () => {
       overlap.destroy()
+      this.ctx.triggered()
       fn()
     })
   }

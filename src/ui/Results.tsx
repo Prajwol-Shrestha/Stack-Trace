@@ -1,12 +1,13 @@
 import { useEffect } from 'react'
 import type { LevelResult } from '../game/events'
+import { buildNumber } from '../systems/random'
 import { formatTime } from './format'
 
 // The review is always approved. That's the joke, and it's accurate.
 const REVIEWS = ['LGTM 👍', 'LGTM, ship it 🚀', 'lgtm', 'Approved. Looks fine on my machine.', 'LGTM (skimmed)']
 
 export function Results({ result, onRetry, onExit }: { result: LevelResult; onRetry: () => void; onExit: () => void }) {
-  const { crashes, timeMs, best, levelId } = result
+  const { crashes, timeMs, best, levelId, seed } = result
   const newBestCrashes = !best || crashes < best.crashes
   const newBestTime = !best || timeMs < best.timeMs
   const review = crashes === 0 ? 'LGTM 👍 (didn’t read it)' : REVIEWS[crashes % REVIEWS.length]
@@ -31,6 +32,9 @@ export function Results({ result, onRetry, onExit }: { result: LevelResult; onRe
           <p className="pr-branch">
             <code>dev/monday</code> → <code>main</code> · <span className="add">+1 developer</span>{' '}
             <span className="del">−{crashes} {crashes === 1 ? 'life' : 'lives'}</span>
+          </p>
+          <p className="pr-build" title="Every run is a different day. This number is the day you got.">
+            build <code>#{buildNumber(seed)}</code>
           </p>
         </header>
 

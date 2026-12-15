@@ -23,6 +23,12 @@ export interface LevelData {
   /** Finish ("Deployed") tile. */
   finish: Tile
   traps: TrapDef[]
+  /** Stretches of flat road that get a random trap per run, from `pool` (see levels/slots.ts). */
+  slots?: Tile[]
+  /** Set by rollLevel: what each slot got this run. */
+  slotPicks?: string[]
+  /** Slot contents this level draws from, e.g. ["techDebt", "cow", "microbus", "rebar", "pothole"]. */
+  pool?: string[]
   /** The PM's message shown before the level. */
   brief: { from: string; time: string; messages: string[] }
 }

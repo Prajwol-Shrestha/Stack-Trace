@@ -53,21 +53,44 @@ The full rules are in [PLAN.md](../PLAN.md).
 - **Knees:** drops over **7 tiles** crash the player, and past 5 tiles they see a "!" tell. Give long drops stairs, or make the drop the joke on purpose.
 - **Introduce, then combine:** each new trap first appears alone, with a checkpoint right before it.
 
+## Random slots
+
+A day is hand-built set pieces plus **slots**: stretches of flat road that get one random thing from the level's `pool` each run.
+
+```json
+"slots": [[46, 15], [69, 15]],
+"pool": ["techDebt", "cow", "angryCow", "microbus", "rebar", "pothole"]
+```
+
+- A slot is `[x, y]`: its first tile and the road row. It must be `SLOT.width` (16) tiles of flat road with 4 tiles of headroom; the loader throws if not.
+- The run's seed (`Run.seed`) picks the contents (`levels/slots.ts`). A respawn rebuilds the same day; a new run reshuffles. Every pool item appears at least once if there are enough slots, and nothing fills two slots in a row.
+- Each pool item is a **stamp** in `STAMPS` (`levels/slots.ts`): tile edits plus traps, relative to the slot. A new trap type needs a stamp to be used in a pool.
+- **Leave 7 tiles of plain road after every slot, with the checkpoint 4 tiles in** (the generator's `slot()`): a microbus parks 2.5 tiles past its slot, and you must never respawn inside it.
+- Put a checkpoint before every slot, and before every set piece.
+
+| Pool item | What the slot gets |
+|---|---|
+| `pothole` | A 3-tile pit |
+| `rebar` | 2 tiles of rebar |
+| `techDebt` | A 3-tile Tech Debt patch over a pit |
+| `cow` | A harmless Blocker cow |
+| `angryCow` | A cow with 💢 that headbutts on any touch |
+| `microbus` | A parked microbus at the far end, triggered near the start |
+
 ## Level 1 (monday-01) layout
 
-About 300 tiles. The fastest clean run is 43.7 s; a first clean run takes about a minute. Each section starts with a checkpoint:
+About 330 tiles; the bot's fastest clean run is about 45 to 50 s depending on the seed. Fixed set pieces around 7 random slots:
 
 | Tiles | Section |
 |---|---|
-| 0–42 | Intro: run, hop, climb; one rebar |
-| 42–55 | Tech Debt alone |
-| 55–102 | Cow alone, then up floating stairs to a rooftop and down its steps (knees: jumping off the roof crashes you) |
-| 102–138 | Microbus alone |
-| 138–166 | Patch, then a cow right after, then rebar |
-| 166–222 | Tech debt compounds (patch, pit, patch), then rooftops of different heights |
-| 222–262 | Rebar, then the microbus |
-| 262–280 | A Tech Debt patch on a floating platform over rebar |
-| 280–end | The fake Done flag, one last cow, the real finish |
+| 0–43 | Intro: run, hop, climb (fixed) |
+| 46–108 | 3 slots |
+| 112–152 | Knees: floating stairs to a rooftop; take the steps down, jumping off the roof crashes you (fixed) |
+| 156–195 | 2 slots |
+| 199–235 | Rooftops of different heights (fixed) |
+| 242–281 | 2 slots |
+| 285–300 | A Tech Debt patch on a floating platform over rebar (fixed) |
+| 304–end | The fake Done flag, one last (harmless) cow, the real finish (fixed) |
 
 ## Adding a level
 
@@ -93,7 +116,7 @@ Traps are listed in the level's `traps` array. Each one is built from its defini
 | Type | `x`, `y` | Trigger | Params (defaults in `TRAPS`) | Tell |
 |---|---|---|---|---|
 | `techDebt` | First tile of the patch, **on the road row**. Leave those cells `.` with a pit below. | No: standing on it sets it off | `width` 3, `delayMs` 120 | Off-colour, cracked asphalt stencilled `// TODO` |
-| `cow` | Left tile it lies in (takes 2), resting on the tile below | No | none | It's a cow wearing a BLOCKER tag. It never moves. |
+| `cow` | Left tile it lies in (takes 2), resting on the tile below | No | `angry` 0 (1 = headbutts on any touch) | It's a cow wearing a BLOCKER tag. It never moves. Angry: 💢, red flush, stomping. |
 | `microbus` | Front tile it stands in, resting on the tile below | Yes | `warnMs` 800, `speed` 360, `direction` -1 (drives left) | Shakes, "Pom pom!", "Khali cha! (there's space!)" |
 | `doneFlag` | First tile of the road that drops, **on the road row**. Leave those cells `.` with a pit below. | Yes: put it just before the pit | `pitWidth` 3, `slideTiles` 6 | Says DONE, not DEPLOYED; a bug sits on the cloth |
 

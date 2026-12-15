@@ -61,13 +61,34 @@ export const SPEECH = {
   msPerChar: 60, // ~16 characters a second, a relaxed reading pace mid-jump
 } as const
 
+// Random interruptions, like a real day. Times are run time, so the schedule carries across respawns.
+export const INTERRUPTIONS = {
+  firstMs: [8000, 14000], // first one lands somewhere in here
+  gapMs: [12000, 25000], // then one every so often
+  minGapMs: 8000, // never closer than this, even after a delay
+  tellMs: 1000, // warning before anything that can get in your way
+  respawnQuietMs: 2000, // nothing right after a respawn
+  trapQuietMs: 2500, // nothing while a trap is going off
+  notifyMs: 3500, // PM ping and breach email on screen
+  cookieMs: 3000, // cookie banner in the air
+  cookieHeadroom: 64, // px from your feet to the banner: walk under it, bonk on a jump
+  powerCutMs: 3000,
+} as const
+
+// Trap slots: stretches of flat road that get a random trap per run (levels/slots.ts).
+export const SLOT = {
+  width: 16, // tiles; long enough for a microbus run-up
+} as const
+
 // Trap defaults. A level can override any of these per placement with "params".
 export const TRAPS = {
   techDebt: {
     width: 3, // tiles; wide enough that you can't just walk across before it drops
     delayMs: 120, // standing on it -> it drops after this long
   },
-  cow: {},
+  cow: {
+    angry: 0, // 1 = headbutts on any touch (tell: 💢 and a red flush)
+  },
   microbus: {
     warnMs: 800, // horn + "Khali cha!" + shaking before it pulls out
     speed: 360, // px/s

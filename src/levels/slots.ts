@@ -1,0 +1,72 @@
+// A random day: each slot in a level gets one trap from the level's pool, chosen by the run's seed.
+// The seed lives in Run, so a respawn rebuilds the exact same day; a new run reshuffles.
+import { SLOT } from '../config'
+import { seeded, shuffle } from '../systems/random'
+import type { LevelData, Tile, TrapDef } from './level'
+
+/** What a slot's contents change: tile edits and traps, relative to the slot's road tile. */
+interface Stamp {
+  tiles?: [dx: number, dy: number, char: string][]
+  traps?: (x: number, y: number) => TrapDef[]
+}
+
+/** A pit `width` tiles wide, from the road down to the bottom of the level (edits below the grid are skipped). */
+const hole = (dx: number, width: number): [number, number, string][] =>
+  Array.from({ length: width * BOTTOMLESS }, (_, i) => [dx + (i % width), Math.floor(i / width), '.'])
+const BOTTOMLESS = 32 // rows; deeper than any level
+
+/**
+ * Every slot content a pool can name. Each fits in SLOT.width tiles of flat road and can be beaten
+ * by a player who knows it. (y is the road row; things stand in row y - 1.)
+ */
+const STAMPS: Record<string, Stamp> = {
+  pothole: { tiles: hole(6, 3) },
+  rebar: { tiles: [[7, -1, '^'], [8, -1, '^']] },
+  techDebt: { tiles: hole(6, 3), traps: (x, y) => [{ type: 'techDebt', x: x + 6, y }] },
+  cow: { traps: (x, y) => [{ type: 'cow', x: x + 7, y: y - 1 }] },
+  angryCow: { traps: (x, y) => [{ type: 'cow', x: x + 7, y: y - 1, params: { angry: 1 } }] },
+  // Parks at the slot's far end (and 2.5 tiles past it); the trigger is near the start.
+  microbus: { traps: (x, y) => [{ type: 'microbus', x: x + SLOT.width - 1, y: y - 1, trigger: [x + 2, 0, 1, 99] }] },
+}
+
+/**
+ * Which content goes in which slot. Every pool item appears at least once (if there are enough slots),
+ * and the same thing never fills two slots in a row.
+ */
+export function pickSlots(pool: string[], count: number, rnd: () => number): string[] {
+  const picks = shuffle([...pool], rnd).slice(0, count)
+  while (picks.length < count) picks.push(pool[Math.floor(rnd() * pool.length)])
+  for (let tries = 0; tries < 100; tries++) {
+    shuffle(picks, rnd)
+    if (picks.every((p, i) => i === 0 || p !== picks[i - 1])) return picks
+  }
+  return picks // ponytail: a pool of one can't avoid repeats; fine, it never happens in a real level
+}
+
+/** The concrete level for this run: the source level with every slot filled. Pure: same seed, same level. */
+export function rollLevel(source: LevelData, seed: number): LevelData {
+  const slots = source.slots ?? []
+  if (!slots.length) return source
+  const pool = source.pool ?? []
+  for (const name of pool) if (!STAMPS[name]) throw new Error(`${source.id}: pool item "${name}" has no stamp. Known: ${Object.keys(STAMPS).join(', ')}`)
+  if (!pool.length) throw new Error(`${source.id}: has slots but no pool`)
+
+  const rows = source.tiles.map((r) => [...r])
+  const traps = [...source.traps]
+  const picks = pickSlots(pool, slots.length, seeded(seed))
+  slots.forEach(([x, y], i) => {
+    assertFlatRoad(source, [x, y])
+    const stamp = STAMPS[picks[i]]
+    for (const [dx, dy, ch] of stamp.tiles ?? []) if (rows[y + dy]) rows[y + dy][x + dx] = ch
+    traps.push(...(stamp.traps?.(x, y) ?? []))
+  })
+  return { ...source, tiles: rows.map((r) => r.join('')), traps, slotPicks: picks }
+}
+
+/** A slot must be plain road with headroom, so every stamp fits. Throws at load if a level breaks that. */
+function assertFlatRoad(level: LevelData, [x, y]: Tile): void {
+  for (let dx = 0; dx < SLOT.width; dx++) {
+    const ok = level.tiles[y]?.[x + dx] === '#' && [1, 2, 3, 4].every((up) => level.tiles[y - up]?.[x + dx] === '.')
+    if (!ok) throw new Error(`${level.id}: slot at ${x},${y} needs ${SLOT.width} tiles of flat road with 4 tiles of headroom (column ${x + dx})`)
+  }
+}

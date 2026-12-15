@@ -133,6 +133,7 @@ The same release runs through every day, and each PM message picks up where the 
 
 - **Tech Debt patch:** a road patch stencilled `// TODO: fix properly`. It holds for a moment, then you fall through.
 - **The Cow (Blocker):** sits in the middle of the road with a "Blocker" ticket tag. It never moves, like real Kathmandu cows. You jump over it.
+- **Angry Cow:** the one cow that has had enough. 💢 over its head, a red flush, stomping. Touch it at all and it headbutts you: `CowException: lol, a cow headbutted you and you died`. (Street cows headbutt; they don't bite.)
 - **Microbus:** pulls out without looking when you pass a trigger. The conductor shouts "there's space". There isn't.
 - **"Done" flag:** a finish flag reading DONE ✓. It slides away with "Reopened by QA", then a pit opens. The real finish reads **Deployed**.
 - Unused ideas (pool for other days): a road dug up for a pipe the day after it was repaved; phone data runs out right as the hotfix call starts.
@@ -275,7 +276,7 @@ A tile grid written as ASCII rows plus a list of traps. Adding a level must not 
 
 Work one milestone at a time. Stop after each one for a playtest. Commit after each milestone (run `git init` first; this folder isn't a repo yet).
 
-Milestones 1 to 4 (Monday) are done; 5 was skipped (Monday is kept as is). **Current: Milestone 6.** Then one milestone at a time, each stopped for a playtest.
+Milestones 1 to 4 (Monday) are done; 5 was skipped (Monday is kept as is). **Current: Milestone 7.** Then one milestone at a time, each stopped for a playtest.
 
 ### 1. Movement
 Project setup (React + Vite + Phaser + TS strict), player, solid tiles, camera follow, keyboard input.

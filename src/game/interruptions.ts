@@ -1,0 +1,159 @@
+import Phaser from 'phaser'
+import { INTERRUPTIONS as I, TILE } from '../config'
+import type { Player } from '../entities/Player'
+import type { LevelData } from '../levels/level'
+import { seeded } from '../systems/random'
+import { play } from '../systems/sound'
+import { emit } from './events'
+import type { Run } from './LevelScene'
+
+type Kind = 'ping' | 'breach' | 'cookie' | 'powerCut'
+const KINDS: Kind[] = ['ping', 'breach', 'cookie', 'powerCut']
+
+const PINGS = ['quick call? 🙏', 'got 2 mins?', 'any update on the button?', 'just checking in 👀', 'can you join standup? only 5 mins']
+const BREACHES = [
+  'Security notice: your data may have been involved in an incident. We take your security seriously.',
+  'Action required: reset your password (again).',
+  'A vendor of a vendor was breached. You are fine. Probably.',
+  'New sign-in from an unknown device. Was this you?',
+]
+
+/** When and what. Pure: the run's seed gives the same day every respawn. */
+function schedule(seed: number): { at: number; kind: Kind }[] {
+  const rnd = seeded(seed ^ 0x5eed)
+  const between = ([lo, hi]: readonly [number, number]) => lo + rnd() * (hi - lo)
+  const out: { at: number; kind: Kind }[] = []
+  let at = between(I.firstMs)
+  for (let i = 0; i < 40; i++) {
+    const options = KINDS.filter((k) => k !== out[i - 1]?.kind) // never the same one twice in a row
+    out.push({ at, kind: options[Math.floor(rnd() * options.length)] })
+    at += between(I.gapMs)
+  }
+  return out
+}
+
+// The cookie banner covers tiles [player + COOKIE_FROM, + COOKIE_TILES), chosen when it's scheduled.
+const COOKIE_FROM = 4
+const COOKIE_TILES = 7 // the texture is 224 px
+
+const pick = <T,>(items: T[]) => items[Math.floor(Math.random() * items.length)]
+
+/**
+ * Random interruptions, like a real day. Built fresh on every (re)spawn like everything else;
+ * which one is next is kept in Run, so a respawn neither repeats nor skips one.
+ */
+export class Interruptions {
+  private readonly plan: { at: number; kind: Kind }[]
+  private readonly startedAt: number
+  private quietUntil = 0
+
+  private readonly scene: Phaser.Scene
+  private readonly player: Player
+  private readonly run: Run
+  private readonly level: LevelData
+
+  constructor(scene: Phaser.Scene, player: Player, run: Run, level: LevelData) {
+    this.scene = scene
+    this.player = player
+    this.run = run
+    this.level = level
+    this.plan = schedule(run.seed)
+    this.startedAt = run.timeMs
+  }
+
+  /** A trap just went off: hold interruptions for a moment so they never stack with it. */
+  hush(): void {
+    this.quietUntil = this.run.timeMs + I.trapQuietMs
+  }
+
+  update(): void {
+    const next = this.plan[this.run.interrupts]
+    const t = this.run.timeMs
+    if (!next || t < next.at) return
+    if (t - this.startedAt < I.respawnQuietMs || t < this.quietUntil || t - this.run.lastInterruptMs < I.minGapMs) return
+    if (next.kind === 'cookie' && !this.calmRoadAhead()) return // waits for a stretch where a bonk can't drop you on anything
+    this.run.interrupts++
+    this.run.lastInterruptMs = t
+    switch (next.kind) {
+      case 'ping': return this.ping()
+      case 'breach': return this.breach()
+      case 'cookie': return this.cookie()
+      case 'powerCut': return this.powerCut()
+    }
+  }
+
+  private ping(): void {
+    play('ping')
+    emit(this.scene.game, 'interrupt', { kind: 'ping', text: pick(PINGS) })
+  }
+
+  private breach(): void {
+    play('ping')
+    emit(this.scene.game, 'interrupt', { kind: 'breach', text: pick(BREACHES) })
+  }
+
+  /**
+   * A cookie banner slides in over the road just ahead. Walk under it; jump and you bonk. Tell: a cookie peeks in first.
+   * Its spot is fixed when calmRoadAhead() approves it, so nothing under or around it ever needs a jump.
+   */
+  private cookie(): void {
+    const cam = this.scene.cameras.main
+    const y = this.player.body!.bottom - I.cookieHeadroom - 10 // banner centre; it's 20 px tall
+    const x = (Math.floor(this.player.x / TILE) + COOKIE_FROM + COOKIE_TILES / 2) * TILE
+    const peek = this.scene.add.text(cam.width - 4, y - cam.worldView.y, '🍪', { fontSize: '22px' }).setOrigin(1, 0.5).setScrollFactor(0).setDepth(15)
+    this.scene.tweens.add({ targets: peek, x: cam.width - 14, duration: 200, yoyo: true, repeat: 2 })
+    this.scene.time.delayedCall(I.tellMs, () => {
+      peek.destroy()
+      // The picture slides in; the solid part is a static zone at the checked spot (rule 12: hitboxes are zones).
+      const banner = this.scene.add.image(cam.worldView.right + 130, y, 'cookie-banner').setDepth(15)
+      this.scene.tweens.add({
+        targets: banner,
+        x,
+        duration: 350,
+        ease: 'Quad.easeOut',
+        onComplete: () => {
+          const zone = this.scene.add.zone(x, y, banner.width, banner.height)
+          this.scene.physics.add.existing(zone, true)
+          this.scene.physics.add.collider(this.player, zone)
+          this.scene.time.delayedCall(I.cookieMs, () => {
+            zone.destroy()
+            this.scene.tweens.add({ targets: banner, alpha: 0, duration: 250, onComplete: () => banner.destroy() })
+          })
+        },
+      })
+    })
+  }
+
+  /** Load-shedding: the lights flicker twice, then it's dark except your laptop's glow. */
+  private powerCut(): void {
+    play('powerCut')
+    const dark = this.scene.add.image(this.player.x, this.player.y, 'darkness').setDepth(20).setAlpha(0)
+    const follow = () => dark.setPosition(this.player.x, this.player.y - 10)
+    this.scene.events.on(Phaser.Scenes.Events.UPDATE, follow)
+    dark.once(Phaser.GameObjects.Events.DESTROY, () => this.scene.events.off(Phaser.Scenes.Events.UPDATE, follow)) // scene events outlive a restart
+    this.scene.tweens.chain({
+      targets: dark,
+      tweens: [
+        { alpha: 0.6, duration: I.tellMs / 4, yoyo: true, repeat: 1 }, // flicker, flicker
+        { alpha: 1, duration: 120 },
+        { alpha: 1, duration: I.powerCutMs },
+        { alpha: 0, duration: 400 },
+      ],
+      onComplete: () => dark.destroy(),
+    })
+  }
+
+  /** Flat road, no rebar and no trap under the banner's spot and a full jump either side of it: a bonk here can't hurt. */
+  private calmRoadAhead(): boolean {
+    const body = this.player.body!
+    if (!body.blocked.down) return false
+    const feet = Math.round(body.bottom / TILE)
+    const here = Math.floor(this.player.x / TILE)
+    const from = here - 2
+    const to = here + COOKIE_FROM + COOKIE_TILES + 5 // a jump is ~4.4 tiles long
+    for (let x = from; x <= to; x++) {
+      if (this.level.tiles[feet]?.[x] !== '#' || this.level.tiles[feet - 1]?.[x] !== '.') return false
+    }
+    return !this.level.traps.some((t) => (t.x >= from - 4 && t.x <= to + 4) || (t.trigger && t.trigger[0] >= from && t.trigger[0] <= to))
+  }
+}

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import type Phaser from 'phaser'
-import { on, type CrashInfo } from '../game/events'
+import { INTERRUPTIONS } from '../config'
+import { on, type CrashInfo, type GameEventMap } from '../game/events'
 import type { LevelData } from '../levels/level'
 import { isTouch, touch } from '../systems/input'
 import { setSetting, settings, type Settings } from '../systems/settings'
@@ -14,6 +15,7 @@ export function Hud({ game, level, onExit }: { game: Phaser.Game; level: LevelDa
   const [crash, setCrash] = useState<CrashInfo | null>(null)
   const [commit, setCommit] = useState<number | null>(null)
   const [belly, setBelly] = useState<number | null>(null)
+  const [note, setNote] = useState<(GameEventMap['interrupt'] & { id: number }) | null>(null)
 
   useEffect(() => {
     const offs = [
@@ -24,6 +26,7 @@ export function Hud({ game, level, onExit }: { game: Phaser.Game; level: LevelDa
       }),
       on(game, 'checkpoint', ({ index }) => setCommit(index)),
       on(game, 'belly', ({ stage }) => setBelly(stage)),
+      on(game, 'interrupt', (n) => setNote({ ...n, id: Date.now() })),
     ]
     return () => offs.forEach((off) => off())
   }, [game])
@@ -39,6 +42,12 @@ export function Hud({ game, level, onExit }: { game: Phaser.Game; level: LevelDa
     const t = setTimeout(() => setCommit(null), 1800)
     return () => clearTimeout(t)
   }, [commit])
+
+  useEffect(() => {
+    if (!note) return
+    const t = setTimeout(() => setNote(null), INTERRUPTIONS.notifyMs)
+    return () => clearTimeout(t)
+  }, [note])
 
   // M mutes, from anywhere in the level.
   useEffect(() => {
@@ -95,6 +104,13 @@ export function Hud({ game, level, onExit }: { game: Phaser.Game; level: LevelDa
       {belly !== null && (
         <div className="hud-belly" key={`b${belly}`}>
           {BELLY_NOTES[belly]}
+        </div>
+      )}
+
+      {note && (
+        <div className={`hud-note ${note.kind}`} key={note.id} style={{ animationDelay: `0s, ${INTERRUPTIONS.notifyMs - 400}ms` }}>
+          <b>{note.kind === 'ping' ? '💬 PM' : '✉ security@'}</b>
+          <span>{note.text}</span>
         </div>
       )}
 
