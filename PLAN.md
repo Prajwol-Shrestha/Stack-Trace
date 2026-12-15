@@ -251,7 +251,7 @@ A tile grid written as ASCII rows plus a list of traps. Adding a level must not 
 
 Work one milestone at a time. Stop after each one for a playtest. Commit after each milestone (run `git init` first; this folder isn't a repo yet).
 
-Milestones 1 to 4 (Monday) are done. **Current: Milestone 5.** Then one milestone at a time, each stopped for a playtest.
+Milestones 1 to 4 (Monday) are done; 5 was skipped (Monday is kept as is). **Current: Milestone 6.** Then one milestone at a time, each stopped for a playtest.
 
 ### 1. Movement
 Project setup (React + Vite + Phaser + TS strict), player, solid tiles, camera follow, keyboard input.
@@ -277,6 +277,7 @@ Done when: it can be finished on desktop and on a phone in landscape.
 ### 5. Tune Monday
 Playtest notes become changes: jump feel, trap timings, checkpoint spacing, readability of tells, sound and shake levels. Numbers change in `config.ts`, layout in the level JSON.
 Done when: Monday feels fair and funny to a first-time player.
+*Skipped: Monday is kept as it is. A developer's day isn't tuned either.*
 
 ### 6. The week loop
 The structure every day plugs into, built with Monday and a rough Tuesday stand-in:
