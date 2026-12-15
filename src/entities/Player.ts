@@ -1,5 +1,5 @@
 import Phaser from 'phaser'
-import { PLAYER } from '../config'
+import { BODY, PLAYER, TILE } from '../config'
 import type { InputState } from '../systems/input'
 
 export class Player extends Phaser.Physics.Arcade.Sprite {
@@ -7,6 +7,10 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
 
   /** What you see. Squashes and stretches without touching the physics body. */
   readonly visual: Phaser.GameObjects.Image
+  /** Knee warning: shows once the current drop is long enough to hurt. */
+  private readonly warn: Phaser.GameObjects.Text
+  /** Height of the last landing's drop, in px. The scene turns a long one into a crash. */
+  lastFall = 0
 
   // Timestamps in ms (physics-step clock), so coyote time and buffering don't depend on frame rate.
   private lastGroundedAt = -Infinity
@@ -14,15 +18,22 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
   private jumpWasDown = false
   private canCutJump = false
   private wasGrounded = true
+  private peakBottom = 0 // highest point (smallest y) of the feet since leaving the ground
 
-  constructor(scene: Phaser.Scene, x: number, y: number) {
-    super(scene, x, y, 'dev')
+  constructor(scene: Phaser.Scene, x: number, y: number, belly: number) {
+    super(scene, x, y, 'dev-0')
     scene.add.existing(this)
     scene.physics.add.existing(this)
     this.setVisible(false)
-    this.visual = scene.add.image(x, y, 'dev').setOrigin(0.5, 1)
+    this.body.setSize(PLAYER.width, PLAYER.height) // texture is wider (belly room); the hitbox isn't
+    this.visual = scene.add.image(x, y, `dev-${belly}`).setOrigin(0.5, 1)
+    this.warn = scene.add
+      .text(x, y, '!', { fontFamily: 'monospace', fontSize: '16px', fontStyle: 'bold', color: '#ffcf73', stroke: '#0d0c1a', strokeThickness: 4 })
+      .setOrigin(0.5, 1)
+      .setVisible(false)
     this.body.setMaxVelocityY(PLAYER.maxFallSpeed)
     this.body.setGravityY(PLAYER.gravity)
+    this.peakBottom = this.body.bottom
   }
 
   update(input: InputState, now: number): void {
@@ -34,8 +45,18 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     body.setVelocityX(dir * PLAYER.runSpeed)
     if (dir !== 0) this.visual.setFlipX(dir < 0)
 
-    if (grounded) this.lastGroundedAt = now
-    if (grounded && !this.wasGrounded) this.squash(1.25, 0.75, 110) // landing
+    // Knees: measure each drop from its highest point to where you land.
+    this.lastFall = 0
+    if (grounded) {
+      if (!this.wasGrounded) {
+        this.lastFall = body.bottom - this.peakBottom
+        this.squash(1.25, 0.75, 110) // landing
+      }
+      this.peakBottom = body.bottom
+      this.lastGroundedAt = now
+    } else {
+      this.peakBottom = Math.min(this.peakBottom, body.bottom)
+    }
     this.wasGrounded = grounded
 
     const jumpPressed = input.jump && !this.jumpWasDown
@@ -64,7 +85,17 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
 
   /** Call once per frame after physics: puts the visual on the body's feet. */
   syncVisual(): void {
-    this.visual.setPosition(Math.round(this.body.center.x), Math.round(this.body.bottom))
+    const x = Math.round(this.body.center.x)
+    const y = Math.round(this.body.bottom)
+    this.visual.setPosition(x, y)
+    const falling = !this.body.blocked.down && this.body.velocity.y > 0
+    this.warn.setVisible(this.visual.visible && falling && this.body.bottom - this.peakBottom > BODY.kneeWarnFallTiles * TILE)
+    this.warn.setPosition(x, y - PLAYER.height - 4)
+  }
+
+  hide(): void {
+    this.visual.setVisible(false)
+    this.warn.setVisible(false)
   }
 
   private squash(sx: number, sy: number, ms: number): void {

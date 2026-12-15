@@ -51,6 +51,18 @@ The level should keep breaking the player's expectations, like a codebase does. 
 - **Hidden block:** an invisible block appears exactly where you jump. Tell: a faint "TODO" outline you can just make out.
 - **Not Responding:** the real exit greys out with "(Not Responding)" as you reach it. Wait two seconds and it works.
 
+## The developer's body
+
+Years at a desk catch up with you. Built in Milestone 2:
+- **Knees:** a drop longer than 7 tiles crashes you (`KneeError: ten years of sitting, one drop too many`). Your own jump never does. Tell: a "!" appears over your head once the drop passes 5 tiles. Take the stairs.
+- **Belly:** every 5 crashes count as "5 years of sitting" and the developer's belly grows, up to 3 stages. Purely visual: the hitbox never changes, so it never cheats you.
+- **Back pain:** at belly stage 3 the developer hunches forward. HUD: "Back pain unlocked · standing desk ordered, never used".
+
+Later ideas (same rule: fair, with a tell):
+- **Chair:** a level-end office chair that "sinks" you a tile lower every time you sit.
+- **Stretch break:** a reminder popup every 60 s; ignoring it three times locks your back for one jump (shorter jump, shown by the hunch).
+- **Eye strain:** a section where the screen slowly blurs until you look away (pause).
+
 ## The week (worlds)
 
 | World | Day | Theme |

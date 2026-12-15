@@ -38,3 +38,17 @@ export const CAMERA = {
   deadzoneWidth: 120,
   deadzoneHeight: 80,
 } as const
+
+export const CRASH = {
+  freezeMs: 280, // crash pose before respawn; respawn itself is instant (keep total < 500)
+  // Hazard hitbox inset from the tile, in px: forgiving, smaller than it looks.
+  hazardInsetX: 7,
+  hazardInsetTop: 14,
+} as const
+
+export const BODY = {
+  // Knees: a drop longer than this crashes you. Your own jump (~3.2 tiles) never does.
+  kneeSafeFallTiles: 7,
+  kneeWarnFallTiles: 5, // the "!" tell appears past this
+  crashesPerBellyStage: 5, // "years at a desk"; purely visual, the hitbox never changes
+} as const

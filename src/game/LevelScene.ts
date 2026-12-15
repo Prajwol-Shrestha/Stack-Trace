@@ -1,27 +1,49 @@
 import Phaser from 'phaser'
-import { CAMERA, PLAYER, TILE, VIEW } from '../config'
+import { BODY, CAMERA, CRASH, PLAYER, TILE, VIEW } from '../config'
 import { Player } from '../entities/Player'
-import { LAYERS, makeArt } from './art'
-import { SOLID_TILES, toTileGrid, type LevelData } from '../levels/level'
+import { SOLID_TILES, findTiles, toTileGrid, type LevelData, type Tile } from '../levels/level'
+import { recordRun } from '../systems/save'
 import { createInput, type InputState } from '../systems/input'
+import { BELLY_STAGES, LAYERS, PALETTE, makeArt } from './art'
+import { stackTrace, type CrashCause } from './crashes'
+import { emit } from './events'
+
+/** Survives respawns. Everything else in the scene is rebuilt from the level JSON on every respawn. */
+export interface Run {
+  crashes: number
+  checkpoint: number // index into level.checkpoints, -1 = spawn
+  timeMs: number
+}
+
+export const newRun = (): Run => ({ crashes: 0, checkpoint: -1, timeMs: 0 })
+
+export interface LevelSceneData {
+  level: LevelData
+  run: Run
+}
 
 export class LevelScene extends Phaser.Scene {
   private level!: LevelData
+  private run!: Run
   private player!: Player
   private input_!: InputState
   private stepClock = 0 // ms of simulated time, advanced per physics step
   private mapHeight = 0
+  private frozen = false // crashed or finished: no input, no timer
 
   constructor() {
     super('level')
   }
 
-  init(level: LevelData): void {
-    this.level = level
+  init(data: LevelSceneData): void {
+    this.level = data.level
+    this.run = data.run
+    this.frozen = false
   }
 
   create(): void {
     makeArt(this)
+    this.physics.resume() // the world outlives a restart, including its paused state
 
     const map = this.make.tilemap({ data: toTileGrid(this.level), tileWidth: TILE, tileHeight: TILE })
 
@@ -32,6 +54,7 @@ export class LevelScene extends Phaser.Scene {
       this.add.tileSprite(0, l.y, VIEW.width + travel * l.factor, l.h, l.key).setOrigin(0).setScrollFactor(l.factor, 0)
     }
     this.add.image(0, 0, 'bg-haze').setOrigin(0).setScrollFactor(0)
+
     const tileset = map.addTilesetImage('tiles')
     if (!tileset) throw new Error('tileset missing')
     const ground = map.createLayer(0, tileset)
@@ -43,10 +66,35 @@ export class LevelScene extends Phaser.Scene {
     this.physics.world.setBounds(0, 0, map.widthInPixels, map.heightInPixels)
     this.physics.world.setBoundsCollision(true, true, false, false)
 
-    const [sx, sy] = this.level.spawn
-    this.player = new Player(this, sx * TILE + TILE / 2, (sy + 1) * TILE - PLAYER.height / 2)
+    // Flags first so the player draws in front of them.
+    const flags = this.level.checkpoints.map((t, i) =>
+      this.add.image(t[0] * TILE + TILE / 2, (t[1] + 1) * TILE, i <= this.run.checkpoint ? 'flag-on' : 'flag-off').setOrigin(0.5, 1),
+    )
+    const [fx, fy] = this.level.finish
+    this.add.image(fx * TILE + TILE / 2, (fy + 1) * TILE, 'finish').setOrigin(0.5, 1)
+
+    const start = this.level.checkpoints[this.run.checkpoint] ?? this.level.spawn
+    this.player = new Player(this, start[0] * TILE + TILE / 2, (start[1] + 1) * TILE - PLAYER.height / 2, bellyStage(this.run.crashes))
     this.player.setCollideWorldBounds(true)
     this.physics.add.collider(this.player, ground)
+
+    // Rebar: drawn full tile, hurts only in a smaller box.
+    for (const [x, y] of findTiles(this.level, '^')) {
+      this.add.image(x * TILE, y * TILE, 'rebar').setOrigin(0)
+      const w = TILE - CRASH.hazardInsetX * 2
+      const h = TILE - CRASH.hazardInsetTop
+      this.overlapZone(x * TILE + TILE / 2, y * TILE + CRASH.hazardInsetTop + h / 2, w, h, () => this.crash('rebar'))
+    }
+
+    this.level.checkpoints.forEach((t, i) => {
+      this.overlapZone(...tileColumn(t), () => {
+        if (i <= this.run.checkpoint) return
+        this.run.checkpoint = i
+        flags[i].setTexture('flag-on')
+        emit(this.game, 'checkpoint', { index: i })
+      })
+    })
+    this.overlapZone(...tileColumn(this.level.finish), () => this.complete())
 
     const cam = this.cameras.main
     cam.setBounds(0, 0, map.widthInPixels, map.heightInPixels)
@@ -65,15 +113,77 @@ export class LevelScene extends Phaser.Scene {
     this.physics.world.on(Phaser.Physics.Arcade.Events.WORLD_STEP, (delta: number) => {
       this.stepClock += delta * 1000
       this.player.update(this.input_, this.stepClock)
+      if (this.player.lastFall > BODY.kneeSafeFallTiles * TILE) this.crash('knees')
     })
+
+    this.time.addEvent({ delay: 100, loop: true, callback: () => emit(this.game, 'time', { ms: this.run.timeMs, crashes: this.run.crashes }) })
   }
 
-  update(): void {
-    // ponytail: fell off the map = restart; real crashes + checkpoints come in Milestone 2.
-    if (this.input_.restart || this.player.y > this.mapHeight + TILE * 2) {
-      this.scene.restart(this.level)
-      return
-    }
+  update(_time: number, delta: number): void {
+    if (this.frozen) return
+    this.run.timeMs += delta
+    if (this.input_.restart) return this.crash('restart')
+    if (this.player.y > this.mapHeight + TILE) return this.crash('pit')
     this.player.syncVisual()
   }
+
+  /** Called from React: start the level over with a fresh run. */
+  restartRun(): void {
+    this.scene.restart({ level: this.level, run: newRun() } satisfies LevelSceneData)
+  }
+
+  private crash(cause: CrashCause): void {
+    if (this.frozen) return
+    this.frozen = true
+    this.run.crashes++
+    this.physics.pause()
+    this.player.syncVisual()
+    this.burst(this.player.visual.x, this.player.visual.y - PLAYER.height / 2)
+    this.player.hide()
+
+    const tile: Tile = [Math.floor(this.player.x / TILE), Math.floor(this.player.y / TILE)]
+    emit(this.game, 'crash', {
+      trace: stackTrace(cause, this.run.crashes, this.level.id, tile, this.run.checkpoint),
+      crashes: this.run.crashes,
+    })
+    const belly = bellyStage(this.run.crashes)
+    if (belly > bellyStage(this.run.crashes - 1)) emit(this.game, 'belly', { stage: belly })
+    // Respawn = rebuild the whole level from JSON, so nothing can stay half-triggered.
+    this.time.delayedCall(CRASH.freezeMs, () => this.scene.restart({ level: this.level, run: this.run } satisfies LevelSceneData))
+  }
+
+  private complete(): void {
+    if (this.frozen) return
+    this.frozen = true
+    this.physics.pause()
+    this.player.syncVisual()
+    const { crashes, timeMs } = this.run
+    const best = recordRun(this.level.id, { crashes, timeMs })
+    emit(this.game, 'complete', { levelId: this.level.id, crashes, timeMs, best })
+  }
+
+  private overlapZone(x: number, y: number, w: number, h: number, onHit: () => void): void {
+    const zone = this.add.zone(x, y, w, h)
+    this.physics.add.existing(zone, true)
+    this.physics.add.overlap(this.player, zone, onHit)
+  }
+
+  private burst(x: number, y: number): void {
+    const colors = [Phaser.Display.Color.HexStringToColor(PALETTE.hoodie).color, Phaser.Display.Color.HexStringToColor(PALETTE.skin).color]
+    for (let i = 0; i < 10; i++) {
+      const a = (i / 10) * Math.PI * 2
+      const bit = this.add.rectangle(x, y, 5, 5, colors[i % 2])
+      this.tweens.add({ targets: bit, x: x + Math.cos(a) * 46, y: y + Math.sin(a) * 46, alpha: 0, angle: 180, duration: CRASH.freezeMs, ease: 'Quad.easeOut' })
+    }
+  }
+}
+
+/** Crashes stand in for years at a desk: the developer's belly grows with them. */
+function bellyStage(crashes: number): number {
+  return Math.min(BELLY_STAGES - 1, Math.floor(crashes / BODY.crashesPerBellyStage))
+}
+
+/** A trigger one tile wide and 3 tiles tall, standing on the given tile. */
+function tileColumn([x, y]: Tile): [number, number, number, number] {
+  return [x * TILE + TILE / 2, (y + 1) * TILE - TILE * 1.5, TILE, TILE * 3]
 }

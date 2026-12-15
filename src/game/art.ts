@@ -50,7 +50,11 @@ export function makeArt(scene: Phaser.Scene): void {
   paint(scene, 'bg-city', W, LAYERS[2].h, city)
   paint(scene, 'bg-haze', W, H, haze)
   paint(scene, 'tiles', TILE * 2, TILE, tiles)
-  paint(scene, 'dev', PLAYER.width, PLAYER.height, developer)
+  for (let b = 0; b < BELLY_STAGES; b++) paint(scene, `dev-${b}`, DEV_TEXTURE_WIDTH, PLAYER.height, developer(b))
+  paint(scene, 'rebar', TILE, TILE, rebar)
+  paint(scene, 'flag-off', 24, 48, (c, w, h) => flag(c, w, h, false))
+  paint(scene, 'flag-on', 24, 48, (c, w, h) => flag(c, w, h, true))
+  paint(scene, 'finish', 72, 72, finish)
 }
 
 function paint(scene: Phaser.Scene, key: string, w: number, h: number, draw: (c: CanvasRenderingContext2D, w: number, h: number) => void) {
@@ -251,29 +255,83 @@ function tiles(c: CanvasRenderingContext2D) {
   brick(T, 0, T)
 }
 
-/** The developer: hoodie, laptop backpack, faces right. */
-function developer(c: CanvasRenderingContext2D, w: number, h: number) {
-  const P = PALETTE
-  c.fillStyle = P.backpack
-  c.fillRect(0, 11, 6, 11) // backpack behind
-  c.fillStyle = P.hoodie
-  c.fillRect(3, 10, w - 6, 13) // body
-  c.fillStyle = P.hoodieDark
-  c.fillRect(3, 10, 3, 13)
-  c.fillRect(w - 9, 16, 5, 2) // hoodie pocket line
-  c.fillStyle = P.skin
-  c.fillRect(6, 1, w - 10, 10) // head
-  c.fillStyle = P.hair
-  c.fillRect(5, 0, w - 8, 4)
-  c.fillRect(5, 0, 3, 8)
+/** Developer sprite width: wider than the hitbox so a belly fits. */
+export const DEV_TEXTURE_WIDTH = PLAYER.width + 6
+export const BELLY_STAGES = 4 // 0 = fresh graduate, 3 = a decade of chairs
+
+/** The developer: hoodie, laptop backpack, faces right. `belly` 0-3 grows with years (crashes) at the desk. */
+function developer(belly: number) {
+  return (c: CanvasRenderingContext2D, _w: number, h: number) => {
+    const P = PALETTE
+    const w = PLAYER.width
+    const hunch = belly >= 3 ? 2 : 0 // head forward: the back has given up
+    c.translate(1, 0)
+    c.fillStyle = P.backpack
+    c.fillRect(0, 11, 6, 11) // backpack behind
+    c.fillStyle = P.hoodie
+    c.fillRect(3, 10, w - 6, 13) // body
+    if (belly > 0) {
+      // Belly pushes the hoodie out front, a little more every stage.
+      c.fillRect(w - 3, 14, belly * 2, 8)
+      c.fillRect(w - 3, 15, belly * 2 + 1, 6)
+    }
+    c.fillStyle = P.hoodieDark
+    c.fillRect(3, 10, 3, 13)
+    c.fillRect(w - 9, 16, 5, 2) // hoodie pocket line
+    c.fillStyle = P.skin
+    c.fillRect(6 + hunch, 1 + hunch / 2, w - 10, 10) // head
+    c.fillStyle = P.hair
+    c.fillRect(5 + hunch, 0 + hunch / 2, w - 8, 4)
+    c.fillRect(5 + hunch, 0 + hunch / 2, 3, 8)
+    c.fillStyle = '#ffffff'
+    c.fillRect(w - 8 + hunch, 4 + hunch / 2, 3, 3) // eye
+    c.fillStyle = P.hair
+    c.fillRect(w - 7 + hunch, 5 + hunch / 2, 2, 2)
+    c.fillStyle = P.jeans
+    c.fillRect(5, 23, 5, 5)
+    c.fillRect(w - 10, 23, 5, 5)
+    c.fillStyle = P.shoes
+    c.fillRect(4, h - 2, 7, 2)
+    c.fillRect(w - 11, h - 2, 7, 2)
+  }
+}
+
+/** Rebar left sticking out of a roof "for the next floor". The hazard. */
+function rebar(c: CanvasRenderingContext2D, w: number, h: number) {
+  c.fillStyle = '#5a3a2c'
+  c.fillRect(0, h - 6, w, 6) // concrete stub
+  c.fillStyle = '#8a8f9c'
+  const xs = [4, 12, 20, 27]
+  xs.forEach((x, i) => {
+    const top = 8 + (i % 2) * 5
+    c.fillRect(x, top, 2, h - 6 - top)
+    c.fillStyle = '#b06a3b' // rust
+    c.fillRect(x, top + 6, 2, 3)
+    c.fillStyle = '#8a8f9c'
+  })
+  c.fillRect(2, 8, 4, 2) // one bent over, always
+}
+
+/** Checkpoint flag: grey until reached ("commit pending"), then green. */
+function flag(c: CanvasRenderingContext2D, _w: number, h: number, on: boolean) {
+  c.fillStyle = '#c9c4dd'
+  c.fillRect(2, 2, 3, h - 2)
+  c.fillStyle = on ? '#5cc27a' : '#6f6a88'
+  c.fillRect(5, 4, 18, 13)
   c.fillStyle = '#ffffff'
-  c.fillRect(w - 8, 4, 3, 3) // eye
-  c.fillStyle = P.hair
-  c.fillRect(w - 7, 5, 2, 2)
-  c.fillStyle = P.jeans
-  c.fillRect(5, 23, 5, 5)
-  c.fillRect(w - 10, 23, 5, 5)
-  c.fillStyle = P.shoes
-  c.fillRect(4, h - 2, 7, 2)
-  c.fillRect(w - 11, h - 2, 7, 2)
+  c.font = 'bold 10px monospace'
+  c.fillText(on ? '\u2713' : '\u2026', 10, 14)
+}
+
+/** The real finish: a "DEPLOYED" banner. */
+function finish(c: CanvasRenderingContext2D, w: number, h: number) {
+  c.fillStyle = '#c9c4dd'
+  c.fillRect(4, 8, 3, h - 8)
+  c.fillRect(w - 7, 8, 3, h - 8)
+  c.fillStyle = '#5cc27a'
+  c.fillRect(0, 8, w, 18)
+  c.fillStyle = '#0d0c1a'
+  c.font = 'bold 10px monospace'
+  c.textAlign = 'center'
+  c.fillText('DEPLOYED', w / 2, 21)
 }

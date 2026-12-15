@@ -1,0 +1,34 @@
+import type Phaser from 'phaser'
+
+// Everything the Phaser game tells React. Sent on game.events.
+
+export interface CrashInfo {
+  /** Multi-line stack trace shown as the death message. */
+  trace: string
+  crashes: number
+}
+
+export interface LevelResult {
+  levelId: string
+  crashes: number
+  timeMs: number
+  best: { crashes: number; timeMs: number } | null // before this run
+}
+
+export interface GameEventMap {
+  crash: CrashInfo
+  checkpoint: { index: number }
+  time: { ms: number; crashes: number }
+  complete: LevelResult
+  belly: { stage: number }
+}
+
+export function emit<K extends keyof GameEventMap>(game: Phaser.Game, name: K, payload: GameEventMap[K]): void {
+  game.events.emit(name, payload)
+}
+
+/** Subscribe; returns the unsubscribe function (handy as a React effect cleanup). */
+export function on<K extends keyof GameEventMap>(game: Phaser.Game, name: K, fn: (payload: GameEventMap[K]) => void): () => void {
+  game.events.on(name, fn)
+  return () => void game.events.off(name, fn)
+}

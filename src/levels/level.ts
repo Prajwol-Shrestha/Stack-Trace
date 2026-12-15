@@ -1,10 +1,16 @@
+export type Tile = [x: number, y: number]
+
 export interface LevelData {
   id: string
   name: string
-  /** ASCII rows, all the same length. '#' = solid, '.' = empty. */
+  /** ASCII rows, all the same length. '#' solid, '^' rebar (hazard), '.' empty. */
   tiles: string[]
-  /** Spawn tile [x, y]: the player stands on top of the tile below it. */
-  spawn: [number, number]
+  /** Spawn tile: the player stands in this tile, on the one below it. */
+  spawn: Tile
+  /** Checkpoint tiles, in the order the player reaches them. */
+  checkpoints: Tile[]
+  /** Finish ("Deployed") tile. */
+  finish: Tile
 }
 
 const SURFACE = 0 // solid with open space above: road
@@ -21,3 +27,8 @@ export function toTileGrid(level: LevelData): number[][] {
 }
 
 export const SOLID_TILES = [SURFACE, FILL]
+
+/** Every tile holding `char`. */
+export function findTiles(level: LevelData, char: string): Tile[] {
+  return level.tiles.flatMap((row, y) => [...row].flatMap((c, x): Tile[] => (c === char ? [[x, y]] : [])))
+}
