@@ -8,4 +8,6 @@ export default defineConfig({
     react(),
     babel({ presets: [reactCompilerPreset()] })
   ],
+  // Phaser alone is ~1.7 MB; nothing to split until there is more code.
+  build: { chunkSizeWarningLimit: 2000 },
 })
