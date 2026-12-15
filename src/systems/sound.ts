@@ -36,13 +36,14 @@ function tone(a: AudioContext, wave: OscillatorType, from: number, to: number, m
   osc.stop(end)
 }
 
-/** An incoming-call ringtone (our own tune), looping until the returned stop() is called. */
-export function ring(gapMs: number): () => void {
+/** An incoming-call ringtone (our own tunes), looping until the returned stop() is called. */
+export function ring(gapMs: number, video = false): () => void {
   const once = () => {
     if (settings().muted) return
     const a = audio()
     if (!a || a.state !== 'running') return
-    ;[659, 880, 1109, 880, 1319].forEach((f, i) => tone(a, 'sine', f, f, 140, 0.09, i * 120))
+    if (video) [523, 659, 523, 659, 784, 659].forEach((f, i) => tone(a, 'triangle', f, f, 110, 0.1, i * 95 + (i > 2 ? 160 : 0))) // two soft rising trills
+    else [659, 880, 1109, 880, 1319].forEach((f, i) => tone(a, 'sine', f, f, 140, 0.09, i * 120)) // huddle ding-ding
   }
   once()
   const id = setInterval(once, gapMs)

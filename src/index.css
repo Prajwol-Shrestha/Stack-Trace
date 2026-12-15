@@ -486,7 +486,9 @@ kbd {
 @media (prefers-reduced-motion: reduce) {
   .hud-commit, .results-backdrop { animation: none; }
   .hud-trace { animation: none; } /* removed after 5 s by Hud.tsx */
-  .huddle-ring { animation: none; }
+  .huddle.video { border-color: #8b8cf0; background: #22204a; }
+.huddle.video .huddle-yes { background: #6264c8; }
+.huddle-ring { animation: none; }
   .hud-flash { display: none; }
 }
 
@@ -733,6 +735,8 @@ html { -webkit-text-size-adjust: 100%; }
   pointer-events: auto;
   animation: note-in 0.3s ease-out;
 }
+.huddle.video { border-color: #8b8cf0; background: #22204a; }
+.huddle.video .huddle-yes { background: #6264c8; }
 .huddle-ring { font-size: 2.2em; animation: wobble 0.5s ease-in-out infinite alternate; }
 .huddle-chan { color: var(--muted); font-size: 0.85em; }
 .huddle q { font-style: italic; }

@@ -18,6 +18,7 @@ const BREACHES = [
   'New sign-in from an unknown device. Was this you?',
 ]
 const HUDDLES = ['quick sync on the login button, 5 mins', 'can everyone see my screen?', 'hopping on to align 🙌', 'just a quick one before standup']
+const CALLS = ['Sprint Sync · camera on please 🙂', 'you\'re presenting next', 'can you hear me? I\'m on my phone', 'Login Button Alignment (recurring)']
 const ACCEPTED = ['47 mins. Nothing decided. Follow-up huddle booked.', 'You were on mute the whole time. Nobody noticed.', '"Let\'s take this offline." It was already online.']
 const DECLINED = ['ok, I\'ll just type it out then 📝 (6 paragraphs incoming)', 'np! scheduled a 1-hour meeting instead 📅', 'PM is typing…']
 const LOADSHEDDING = ['Inverter beeping. Laptop at 12%.', 'Power back at 6 PM. Maybe.', 'Router died first. Of course.', 'Neighbour\'s generator just started.']
@@ -87,9 +88,10 @@ export class Interruptions {
     }
   }
 
-  /** A huddle call: the game pauses until React's popup is answered (LevelScene.answerHuddle). */
+  /** A huddle or a video meeting call: the game pauses until React's popup is answered (LevelScene.answerHuddle). */
   private huddle(): void {
-    emit(this.scene.game, 'interrupt', { kind: 'huddle', text: pick(HUDDLES) })
+    const video = Math.random() < 0.5 // which app rings doesn't change play
+    emit(this.scene.game, 'interrupt', video ? { kind: 'call', text: pick(CALLS) } : { kind: 'huddle', text: pick(HUDDLES) })
     this.scene.scene.pause()
   }
 

@@ -18,7 +18,7 @@ export function Hud({ game, level, onExit }: { game: Phaser.Game; level: LevelDa
   const [commit, setCommit] = useState<number | null>(null)
   const [belly, setBelly] = useState<number | null>(null)
   const [note, setNote] = useState<(GameEventMap['interrupt'] & { id: number }) | null>(null)
-  const [huddle, setHuddle] = useState<string | null>(null)
+  const [huddle, setHuddle] = useState<{ text: string; video: boolean } | null>(null)
 
   useEffect(() => {
     const offs = [
@@ -29,7 +29,7 @@ export function Hud({ game, level, onExit }: { game: Phaser.Game; level: LevelDa
       }),
       on(game, 'checkpoint', ({ index }) => setCommit(index)),
       on(game, 'belly', ({ stage }) => setBelly(stage)),
-      on(game, 'interrupt', (n) => (n.kind === 'huddle' ? setHuddle(n.text) : setNote({ ...n, id: Date.now() }))),
+      on(game, 'interrupt', (n) => (n.kind === 'huddle' || n.kind === 'call' ? setHuddle({ text: n.text, video: n.kind === 'call' }) : setNote({ ...n, id: Date.now() }))),
     ]
     return () => offs.forEach((off) => off())
   }, [game])
@@ -59,7 +59,7 @@ export function Hud({ game, level, onExit }: { game: Phaser.Game; level: LevelDa
   }
   useEffect(() => {
     if (huddle === null) return
-    const stop = ring(INTERRUPTIONS.ringGapMs)
+    const stop = ring(INTERRUPTIONS.ringGapMs, huddle.video)
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'y' || e.key === 'Y') answer(true)
       if (e.key === 'n' || e.key === 'N') answer(false)
@@ -134,14 +134,14 @@ export function Hud({ game, level, onExit }: { game: Phaser.Game; level: LevelDa
       )}
 
       {huddle !== null && (
-        <div className="huddle" role="alertdialog" aria-label="Incoming huddle">
-          <div className="huddle-ring">🎧</div>
-          <b>PM started a huddle</b>
-          <span className="huddle-chan"># login-button</span>
-          <q>{huddle}</q>
+        <div className={huddle.video ? 'huddle video' : 'huddle'} role="alertdialog" aria-label={huddle.video ? 'Incoming video call' : 'Incoming huddle'}>
+          <div className="huddle-ring">{huddle.video ? '📹' : '🎧'}</div>
+          <b>{huddle.video ? 'PM is calling you' : 'PM started a huddle'}</b>
+          <span className="huddle-chan">{huddle.video ? 'Video call · 14 participants' : '# login-button'}</span>
+          <q>{huddle.text}</q>
           <div className="huddle-btns">
             <button className="huddle-no" onClick={() => answer(false)}>Decline <kbd>N</kbd></button>
-            <button className="huddle-yes" onClick={() => answer(true)}>Accept <kbd>Y</kbd></button>
+            <button className="huddle-yes" onClick={() => answer(true)}>{huddle.video ? 'Join' : 'Accept'} <kbd>Y</kbd></button>
           </div>
         </div>
       )}
