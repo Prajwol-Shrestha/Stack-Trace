@@ -1,0 +1,220 @@
+# Stack Trace
+
+*Ship it or crash trying.*
+
+A browser 2D troll platformer where the level lies to the player. You are a developer in Kathmandu trying to ship one release before the deadline, across one sprint week.
+
+## Tone
+
+Comedic and truthful. Every trap must be something a working developer has actually lived through, so a developer laughs because it is accurate. No random jokes.
+
+- **Kathmandu is the setting.** Developer life is the subject.
+- **The AI age is the main joke.** Years ago we couldn't keep up with a new JavaScript framework every week. Now it's a new AI model every week, and the same people are just as tired.
+- **Everyone gets hacked.** Breach emails, leaked keys and "we take your security seriously" are a daily part of the job now.
+- **Generic names only.** "Framework of the Week", "Model v7", "a popular chat app", "your ISP". No real companies, products, logos or real incidents, so the jokes don't age and nothing infringes.
+
+## Core framing
+
+- **The player doesn't die, the build crashes.** Every death shows a short stack trace as the death message:
+  ```
+  TechDebtException: road was not road
+      at monday-01 (tile 42, 7)
+      at checkpoint 2
+  ```
+- The death counter reads **Crashes: 14**.
+- The results screen is a pull request: *"Shipped in 74s with 14 crashes. Review: LGTM 👍"*. It always says LGTM, however bad the run was.
+- Between levels, a message from the PM: *"small change before release 🙏"*.
+- Every trap has a tell and can be beaten once understood. First-time crashes are expected; second-time crashes should feel like the player's fault.
+
+## The week (worlds)
+
+| World | Day | Theme |
+|---|---|---|
+| 1 | **Monday: Commute and Standup** | Kathmandu roads, then a standup that could have been a message |
+| 2 | **Tuesday: Estimates** | Scope creep, meetings, the "two day" task |
+| 3 | **Wednesday: The Feed** | Hype cycle: frameworks then, AI models now |
+| 4 | **Thursday: Review and Breach** | Code review, leaked secrets, everyone getting hacked |
+| 5 | **Friday: Deploy** | 99% progress bars, Friday deploy, production down |
+| Bonus | **Weekend: The Trek** | Paged while on call on a mountain trail, one bar of signal |
+
+### Monday: Commute and Standup (World 1, build first)
+
+- **Tech Debt patch:** a road patch stencilled `// TODO: fix properly`. It holds for a moment, then you fall through.
+- **The Cow (Blocker):** sits in the middle of the road with a "Blocker" ticket tag. It never moves, like real Kathmandu cows. You jump over it.
+- **Microbus:** pulls out without looking when you pass a trigger. The conductor shouts "there's space". There isn't.
+- **"Done" flag:** a finish flag reading DONE ✓. It slides away with "Reopened by QA", then a pit opens. The real finish reads **Deployed**.
+- Later levels: a road dug up for a pipe the day after it was repaved; phone data runs out right as the hotfix call starts; power cut mid-level (the screen goes dark, only your laptop glows).
+- **Standup:** a 5-second freeze. A "this could've been a message" skip button that doesn't work.
+
+### Tuesday: Estimates
+
+- **Estimate It:** a "2 day" task bar that visibly grows to fill the level.
+- **Small Change:** the PM pings mid-level and the finish moves further away.
+- **Deadline:** a visible timer that jumps earlier partway through.
+- **Coffee:** a pickup that gives speed, then a crash with slower movement.
+- **Meeting Room:** a door that locks you in for a "quick sync". The tell is the calendar invite popping up first.
+
+### Wednesday: The Feed (AI age)
+
+The level is the developer's feed. It opens in a **framework graveyard**: fossilised "Framework of the Week (2016)" platforms in the background, then the ground shifts to the AI era. Same hype, new names.
+
+Hype cycle:
+- **Framework of the Week:** a platform with a fresh label collapses a few seconds after landing; the next one is further away, so you must keep moving.
+- **Model of the Week:** a new platform drops in every few seconds labelled "Model v7.3-turbo-preview". Benchmarks: up. You have to jump to each new one before the old one gets deprecated under you.
+- **New Model Released:** a pickup that boosts your jump for one section, with a changelog popup as the only warning. The next day's "update" nerfs it mid-jump.
+- **Deprecated:** the platform you built on gets a sunset notice: "This model will be retired in 30 days". It fades out in 3.
+- **Migration Bridge:** collect three packages to cross; each one breaks part of the bridge you stood on.
+- **Rewrite It in X:** a mini-boss that rebuilds the level when you are nearly at the end.
+- **Dependency Hell:** a stacked tower of blocks; removing one makes others fall.
+
+AI traps:
+- **Hallucinated Platform:** looks solid with a "verified" tooltip but is a ghost. Some platforms with the same tooltip are real, so you can't ignore it.
+- **Autocomplete Door:** grey suggested text shows a path. Accepting it sometimes leads to spikes, sometimes to a shortcut. The tell is in the suggestion text.
+- **Vibe-Coded Bridge:** looks finished, then bugs appear as you cross.
+- **Token Limit:** the section cuts off halfway with "…". The tell: a counter on screen ticking towards the limit.
+- **Rate Limited:** your jump stops working for a few seconds with "429 Too Many Requests". The tell: jumping too fast fills a meter.
+- **"Can't AI just do it?":** the PM NPC. Flavour, not a trap.
+- **Confident Wrong Answer NPC:** a helpful character that answers a different question. Flavour, not a trap.
+- **AI Will Replace You:** a headline banner scrolls past every level. Flavour.
+
+### Thursday: Review and Breach (security)
+
+Code review:
+- **4,000-line PR:** a wall of diff you have to climb. Approving without reading opens the trapdoor.
+- **Merge Conflict:** two paths overlap; pick one and the other half of the level vanishes.
+- **Flaky Test:** a platform that is solid, then not. It has a visible random flicker before it changes, so it stays fair.
+- **Legacy Code:** a door with a sign saying "do not touch". It works, but nobody knows why. Touching it crashes you.
+
+Everyone is getting hacked:
+- **Leaked .env:** you drop a glowing key while running. Within seconds bots swarm to it from off-screen, because pushed keys really do get found that fast.
+- **Breach Email:** "Your data may have been involved in an incident. We take your security seriously." It arrives every few seconds. Flavour, plus one is a phishing link that opens a pit.
+- **Hallucinated Package:** the AI suggests installing `left-padd`. Someone already registered it. It's malware. (This really happens: attackers register package names that AI tools invent.)
+- **Typosquat Bridge:** two identical-looking bridges; one is spelled slightly wrong.
+- **Urgent Message from the CEO:** an NPC asking you to buy gift cards. Following it loses you a checkpoint.
+- **2FA Code:** a door that wants a 6-digit code, which expires as soon as you reach it.
+- **Rotate the Keys:** a siren at 2 a.m. (the screen goes dark blue); every key you collected is now invalid.
+
+### Friday: Deploy
+
+- **99% Bridge:** a progress-bar bridge that stops at 99%.
+- **Fake Popups** and a **falling pause button**.
+- **Friday Deploy:** a tempting shortcut that leads straight to a boss.
+- **Works on My Machine:** does nothing on the first attempt and crashes you after respawn. The tell: a "deployed to prod" badge appears on the second attempt.
+- **Production Is Down:** siren, red flashing screen, the floor disappears row by row.
+- **It's DNS:** a loading tip says "it's never DNS". The final boss is DNS.
+
+### Weekend: The Trek (bonus)
+
+Temple Trek, reframed: you're on call while hiking.
+- Monkeys steal your phone (pager).
+- A collapsing suspension bridge, while the pager goes off.
+- Signal bars as the timer: lose signal and the incident escalates.
+
+## Tech
+
+- **React + Vite + TypeScript (strict) + Phaser** (latest stable; check the installed version's docs before using its API).
+- **React** handles the menu, results screen, HUD (crash count, mute, shake toggle), touch buttons, rotate-your-phone overlay, PM message cards and patch notes.
+- **Phaser** runs only the game in one `<canvas>`: physics, collisions, camera, tiles.
+- They talk through a small event emitter (`crashed`, `levelComplete`, `pause`, ...).
+- No backend, accounts or other frameworks.
+- Placeholder art: coloured shapes drawn in code. All art, names and level designs original; don't copy any existing game.
+- Tuning numbers live in `src/config.ts`.
+
+### Structure
+
+```
+src/
+  main.tsx
+  App.tsx
+  config.ts
+  ui/          Menu, Results, Hud, TouchControls, RotateOverlay, PmMessage
+  game/
+    events.ts  React <-> Phaser event emitter
+    LevelScene.ts
+  entities/    Player
+  traps/       Trap base class, one file per trap
+  levels/      monday-01.json
+  systems/     input, save, audio
+```
+
+### Levels are data
+
+A tile grid written as ASCII rows plus a list of traps. Adding a level must not require changing scene code.
+
+```json
+{
+  "id": "monday-01",
+  "tiles": ["..........", "....##....", "####..####"],
+  "spawn": [2, 1],
+  "checkpoints": [[20, 1]],
+  "traps": [
+    { "type": "techDebt", "x": 12, "y": 2, "trigger": [12, 0, 1, 2], "params": { "delayMs": 300 } }
+  ]
+}
+```
+
+### Implementation notes
+
+- **Respawn rebuilds traps from JSON** instead of resetting them, so no trap state can survive a crash. The crash count and checkpoint live outside the level, in a small run-state object.
+- **Fixed physics step** (Arcade, `fps: 60`). Coyote time, jump buffer and jump cut use milliseconds, never frame counts. Must behave the same at 60 Hz and 120 Hz+.
+- **Touch:** `this.input.addPointer(2)` in Phaser, or React buttons using `pointerdown`/`pointerup` setting input flags read each frame, so running and jumping work together.
+- **React StrictMode** mounts twice in development: create the Phaser game once in an effect and `game.destroy(true)` in its cleanup.
+- **Audio** unlocks on the first tap or key press on the menu.
+- **iPhone Safari** has no fullscreen API for pages; don't depend on it. Show a rotate-your-phone overlay in portrait.
+- **Accessibility:** tells never rely on colour alone (add a shape or wobble); reduce-screen-shake toggle next to mute.
+- **localStorage** wrapped in try/catch.
+
+## Game feel (starting values, tune by playtesting)
+
+- Logical size 960x540, scaled to fit, 32px tiles
+- Run speed 220 px/s, near-instant acceleration and stop
+- Jump height about 3 tiles; releasing early cuts the jump short
+- Coyote time 100 ms, jump buffer 120 ms
+- Respawn under 500 ms, no loading screen
+- Hazard hitboxes slightly smaller than the sprite
+- A checkpoint just before each new trap
+
+## Controls
+
+- Keyboard: arrows or A/D to move; Space, W or Up to jump; R to restart
+- Touch: left and right buttons, jump button, multi-touch
+
+## Milestones
+
+Work one milestone at a time. Stop after each one for a playtest. Commit after each milestone (run `git init` first; this folder isn't a repo yet).
+
+**Build only Milestones 1 to 4 (Monday, level 1) until told otherwise.**
+
+### 1. Movement
+Project setup (React + Vite + Phaser + TS strict), player, solid tiles, camera follow, keyboard input.
+Done when: running and jumping feel tight, and `npm run build` passes.
+
+### 2. Crashes and progress
+Hazards, pits, instant respawn, checkpoint, crash counter, stack-trace crash message, PR-style results screen, best result in localStorage.
+Done when: every trap resets fully on respawn.
+
+### 3. Traps
+- **Tech Debt patch:** looks like road with a `// TODO` stencil, drops shortly after being stepped on.
+- **The Cow (Blocker):** sits still forever; jump over it.
+- **Microbus:** waits, then charges when the player passes a trigger. Can be jumped.
+- **"Done" flag:** slides away once ("Reopened by QA"), then a pit opens. The real finish ("Deployed") is further on.
+
+Each trap has a small visual tell and can be beaten once known.
+Done when: each trap is a separate class, placed from level JSON.
+
+### 4. Level 1 and polish
+About 60 to 90 seconds without crashing. Introduce each trap alone, then combine them. Touch controls, simple sounds with a mute button, screen shake on crash (with toggle), PM message card before the level.
+Done when: it can be finished on desktop and on a phone in landscape.
+
+### 5. Later (do not build yet)
+- Monday levels 2 to 5: dug-up pipe road, tangled wires, overfull microbus, power cut, data runs out
+- Tuesday to Friday and the Weekend bonus, as above
+- Patch Notes screen: every new level or trap gets a fake changelog entry in the same joking style ("Fixed: cow. Cow is not fixed.")
+- Crash reports (death markers), shareable result, level editor, daily level, leaderboard
+
+## Checks for every milestone
+
+- `npm run build` passes with no TypeScript errors
+- No console errors
+- Physics behaves the same at 60 Hz and 120 Hz+
+- List what still needs a human playtest
