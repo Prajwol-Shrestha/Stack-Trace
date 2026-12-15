@@ -12,7 +12,6 @@ export interface Day {
 // JSON imports are typed from their contents (an empty trap list types as never[]); the scene checks levels at load.
 const asLevel = (json: unknown) => json as LevelData
 
-// ponytail: Tuesday is a stand-in (Monday's traps, shorter road) until Milestone 8 gives it its own.
 export const WEEK: Day[] = [
   { id: 'monday', name: 'Monday', level: asLevel(monday01) },
   { id: 'tuesday', name: 'Tuesday', level: asLevel(tuesday01) },

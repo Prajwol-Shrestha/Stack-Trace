@@ -1,6 +1,6 @@
 // Death messages, written as stack traces. Each cause has a few so repeat crashes stay funny.
 
-export type CrashCause = 'pit' | 'rebar' | 'knees' | 'microbus' | 'cow' | 'restart'
+export type CrashCause = 'pit' | 'rebar' | 'knees' | 'microbus' | 'cow' | 'puddle' | 'restart'
 
 const MESSAGES: Record<CrashCause, [error: string, message: string][]> = {
   pit: [
@@ -30,6 +30,11 @@ const MESSAGES: Record<CrashCause, [error: string, message: string][]> = {
     ['BlockerEscalation', 'lol, the Blocker escalated. Directly to your face.'],
     ['PermissionDenied', 'this cow has root. You do not. lol'],
   ],
+  puddle: [
+    ['DeepWaterException', 'that puddle was a pothole. It is always a pothole.'],
+    ['MonsoonError', 'assumed puddle depth: 2 cm. Actual: yes.'],
+    ['FloodedRoadWarning', 'the road is under there. Somewhere.'],
+  ],
   restart: [
     ['ManualRestartError', 'turned it off and on again'],
     ['SIGINT', 'developer pressed Ctrl+C on themselves'],
@@ -43,6 +48,6 @@ export function stackTrace(cause: CrashCause, crashes: number, levelId: string, 
     `${error}: ${message}`,
     `    at ${levelId} (tile ${tile[0]}, ${tile[1]})`,
     `    at ${checkpoint < 0 ? 'spawn' : `checkpoint ${checkpoint + 1}`}`,
-    `    at Developer.ship (monday.ts:8:47)`,
+    `    at Developer.ship (${levelId.split('-')[0]}.ts:8:47)`,
   ].join('\n')
 }

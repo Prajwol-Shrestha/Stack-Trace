@@ -58,7 +58,7 @@ To check that respawn leaks nothing, compare `sc().children.list.length`, `sc().
 
 ## Can the level be finished?
 
-This bot holds right and jumps over gaps, walls, rebar, cows, fake road and the microbus. It plays with interruptions on. It walks off ledges that have ground within 3 tiles below, so it takes the stairs, not the knee-breaking jump. Paste it after the helpers above, from inside a level. A level is finishable if `done` comes back with 0 crashes at 60, 120 and 144 Hz.
+This bot holds right and jumps over gaps, walls, rebar, cows, fake road, the microbus, puddles, coffee and meeting rooms, and walks the Estimate bar. It plays with interruptions on. It walks off ledges that have ground within 3 tiles below, so it takes the stairs, not the knee-breaking jump. Paste it after the helpers above, from inside a level. A level is finishable if `done` comes back with 0 crashes at 60, 120 and 144 Hz.
 
 ```js
 async function bot(hz) {
@@ -75,7 +75,9 @@ async function bot(hz) {
       const wall = '#^'.includes(at(feet - 1, cx)) || at(feet - 2, cx) === '#'
       const stairs = at(feet, cx) !== '#' && [1, 2, 3].some((u) => [0, 1, 2].some((d) => at(feet - u, cx + d) === '#')) // road ends, something higher ahead
       const bus = s.traps.some((t) => t.bus?.active && t.driving && t.bus.x - 56 - b.right > 0 && t.bus.x - 56 - b.right < 110)
-      if (gap || wall || stairs || bus || trap(['cow'], -1)) { key('keydown', 32); jumpHeld = hz / 2 }
+      const bar = s.level.traps.some((t) => t.type === 'estimate' && cx >= t.x - 1 && cx < t.x + 11) // walk the Estimate bar, never jump it
+      const room = s.level.traps.some((t) => t.type === 'meeting' && cx >= t.x - 2 && cx < t.x) // over the meeting room's roof
+      if (!bar && (gap || wall || stairs || bus || room || trap(['cow', 'coffee'], -1))) { key('keydown', 32); jumpHeld = hz / 2 }
     }
     if (jumpHeld > 0 && --jumpHeld <= 0) key('keyup', 32)
     if (s.scene.isPaused()) { await new Promise((r) => setTimeout(r, 0)); document.querySelector('.huddle-no')?.click(); last = null } // a huddle pauses until answered; pausing releases held keys, so press them again

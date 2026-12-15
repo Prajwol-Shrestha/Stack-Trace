@@ -100,6 +100,39 @@ export const TRAPS = {
     pitWidth: 3, // tiles of road that drop when the flag runs away
     slideTiles: 6,
   },
+  // Tuesday
+  puddle: {
+    width: 3, // tiles of "shallow" water. It's a pothole.
+  },
+  coffee: {
+    boost: 1.4, // run speed multiplier while it kicks in
+    boostMs: 2500,
+    slow: 0.85, // then the caffeine crash; still clears a 3-tile gap if you time it
+    slowMs: 2000,
+  },
+  meeting: {
+    width: 4, // tiles; 2 tall. Jump onto the roof and across.
+    lockMs: 3000, // walk in: the doors lock for a "quick sync"
+  },
+  estimate: {
+    start: 3, // tiles of bar at "2 days"
+    span: 10, // tiles it grows to: the whole gap
+    growTilesPerSec: 6, // slow enough to read each estimate; still always ahead of you (even on coffee)
+  },
+  deadline: {
+    flipMs: 900, // between each "the deadline moved" flip
+  },
+  smallChange: {
+    slideTiles: 30, // set per level: from the fake finish to the real one
+  },
+} as const
+
+// Monsoon (Tuesday): rain streaks scroll over the whole screen.
+export const RAIN = {
+  speedX: -70, // px/s; wind from the right
+  speedY: 620,
+  alpha: 0.55,
+  tint: 0xa3acc4, // backdrop greyed by the cloud
 } as const
 
 // Between days (ui/DayChange.tsx). Any key or tap skips.

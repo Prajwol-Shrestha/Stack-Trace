@@ -76,6 +76,9 @@ A day is hand-built set pieces plus **slots**: stretches of flat road that get o
 | `cow` | A harmless Blocker cow |
 | `angryCow` | A cow with 💢 that headbutts on any touch |
 | `microbus` | A parked microbus at the far end, triggered near the start |
+| `puddle` | A 3-tile monsoon puddle over a pothole |
+| `coffee` | A coffee cup: faster, then the caffeine crash |
+| `meeting` | A glass meeting room across the road; walk in and it locks you in for a "quick sync" |
 
 ## Level 1 (monday-01) layout
 
@@ -119,6 +122,14 @@ Traps are listed in the level's `traps` array. Each one is built from its defini
 | `cow` | Left tile it lies in (takes 2), resting on the tile below | No | `angry` 0 (1 = headbutts on any touch) | It's a cow wearing a BLOCKER tag. It never moves. Angry: 💢, red flush, stomping. |
 | `microbus` | Front tile it stands in, resting on the tile below | Yes | `warnMs` 800, `speed` 360, `direction` -1 (drives left) | Shakes, "Pom pom!", "Khali cha! (there's space!)" |
 | `doneFlag` | First tile of the road that drops, **on the road row**. Leave those cells `.` with a pit below. | Yes: put it just before the pit | `pitWidth` 3, `slideTiles` 6 | Says DONE, not DEPLOYED; a bug sits on the cloth |
+| `puddle` | First water tile, **on the road row**. Leave those cells `.` with a pit below. | No: falling in is the crash | `width` 3 | Rain rings on the water, a chappal floating in it |
+| `coffee` | Tile the cup stands in | No: touching it | `boost` 1.4, `boostMs` 2500, `slow` 0.85, `slowMs` 2000 | It's free coffee. Nothing is free. |
+| `meeting` | Left tile of the room, the row it stands in (2 tall) | Yes: the invite | `width` 4, `lockMs` 3000 | 📅 calendar invite bubble |
+| `estimate` | First tile of the bar, **on the road row**, over a gap of `span` | Yes: a few tiles before | `start` 3, `span` 10, `growTilesPerSec` 6 | The bar's label: 2 days → Q3 (probably) |
+| `deadline` | Left pole's tile, standing on the row below (8 tiles wide) | Yes | `flipMs` 900 | Harmless: the deadline moves earlier as you pass |
+| `smallChange` | The fake finish tile | Yes: a few tiles before | `slideTiles` (to the real finish) | Harmless: the PM moves the finish |
+
+A level's `look` is `"dusk"` (default) or `"monsoon"` (grey sky, rain).
 
 ## Adding a trap type
 

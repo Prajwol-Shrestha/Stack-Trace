@@ -140,13 +140,18 @@ The same release runs through every day, and each PM message picks up where the 
 - Unused ideas (pool for other days): a road dug up for a pipe the day after it was repaved; phone data runs out right as the hotfix call starts.
 - **Standup:** a 5-second freeze. A "this could've been a message" skip button that doesn't work.
 
-### Tuesday: Estimates
+### Tuesday: Estimates (built)
+
+Monsoon. Set pieces: a first puddle to learn on, **Estimate It** (a "2 days" bar over a gap too wide to jump that grows as you come near: 2 days → 1 week → 2 sprints → Q3), the **Deadline** billboard flipping FRIDAY → TODAY over the rooftop run, and the **Small Change** finale. Pool: puddle, coffee, meeting room, Tech Debt, rebar, cow.
+
+- **Puddle** (new, monsoon): muddy water flush with the road. It's a pothole. Tell: rain rings and a floating chappal.
 
 - **Estimate It:** a "2 day" task bar that visibly grows to fill the level.
 - **Small Change:** the PM pings mid-level and the finish moves further away.
 - **Deadline:** a visible timer that jumps earlier partway through.
 - **Coffee:** a pickup that gives speed, then a crash with slower movement.
 - **Meeting Room:** a door that locks you in for a "quick sync". The tell is the calendar invite popping up first.
+- Built differently from the original idea: the Deadline is a billboard, not a timer (a timer that punishes would fight the per-day time); Coffee isn't deadly by itself.
 
 ### Wednesday: The Feed (AI age)
 
@@ -277,7 +282,7 @@ A tile grid written as ASCII rows plus a list of traps. Adding a level must not 
 
 Work one milestone at a time. Stop after each one for a playtest. Commit after each milestone (run `git init` first; this folder isn't a repo yet).
 
-Milestones 1 to 4 (Monday) are done; 5 was skipped (Monday is kept as is); 6 and 7 are done. **Current: Milestone 8 (Tuesday).** Then one milestone at a time, each stopped for a playtest.
+Milestones 1 to 4 (Monday) are done; 5 was skipped (Monday is kept as is); 6, 7 and 8 (Tuesday) are done. **Current: Milestone 9 (Wednesday).** Then one milestone at a time, each stopped for a playtest.
 
 ### 1. Movement
 Project setup (React + Vite + Phaser + TS strict), player, solid tiles, camera follow, keyboard input.

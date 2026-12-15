@@ -29,6 +29,8 @@ export interface LevelData {
   slotPicks?: string[]
   /** Slot contents this level draws from, e.g. ["techDebt", "cow", "microbus", "rebar", "pothole"]. */
   pool?: string[]
+  /** The day's weather and backdrop. Default: dusk. */
+  look?: 'dusk' | 'monsoon'
   /** The PM's message shown before the level. */
   brief: { from: string; time: string; messages: string[] }
 }

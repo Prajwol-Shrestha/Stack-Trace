@@ -27,6 +27,10 @@ const STAMPS: Record<string, Stamp> = {
   angryCow: { traps: (x, y) => [{ type: 'cow', x: x + 7, y: y - 1, params: { angry: 1 } }] },
   // Parks at the slot's far end (and 2.5 tiles past it); the trigger is near the start.
   microbus: { traps: (x, y) => [{ type: 'microbus', x: x + SLOT.width - 1, y: y - 1, trigger: [x + 2, 0, 1, 99] }] },
+  // Tuesday
+  puddle: { tiles: hole(6, 3), traps: (x, y) => [{ type: 'puddle', x: x + 6, y }] },
+  coffee: { traps: (x, y) => [{ type: 'coffee', x: x + 5, y: y - 1 }] },
+  meeting: { traps: (x, y) => [{ type: 'meeting', x: x + 7, y: y - 1, trigger: [x + 2, 0, 1, 99] }] },
 }
 
 /**

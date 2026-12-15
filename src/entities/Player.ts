@@ -12,6 +12,8 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
   private readonly warn: Phaser.GameObjects.Text
   /** Height of the last landing's drop, in px. The scene turns a long one into a crash. */
   lastFall = 0
+  /** Run speed multiplier (coffee). Reset by the respawn, like everything else. */
+  speedScale = 1
 
   // Timestamps in ms (physics-step clock), so coyote time and buffering don't depend on frame rate.
   private lastGroundedAt = -Infinity
@@ -43,7 +45,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
 
     // Run: no acceleration, instant start and stop.
     const dir = (input.right ? 1 : 0) - (input.left ? 1 : 0)
-    body.setVelocityX(dir * PLAYER.runSpeed)
+    body.setVelocityX(dir * PLAYER.runSpeed * this.speedScale)
     if (dir !== 0) this.visual.setFlipX(dir < 0)
 
     // Knees: measure each drop from its highest point to where you land.

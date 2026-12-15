@@ -1,5 +1,5 @@
 import Phaser from 'phaser'
-import { BODY, CAMERA, CRASH, PLAYER, TILE, VIEW } from '../config'
+import { BODY, CAMERA, CRASH, PLAYER, RAIN, TILE, VIEW } from '../config'
 import { Player } from '../entities/Player'
 import { SOLID_TILES, findTiles, toTileGrid, type LevelData, type Tile } from '../levels/level'
 import { recordRun } from '../systems/save'
@@ -63,12 +63,14 @@ export class LevelScene extends Phaser.Scene {
     const map = this.make.tilemap({ data: toTileGrid(this.level), tileWidth: TILE, tileHeight: TILE })
 
     // Backdrop, back to front. Each layer is just wide enough for the camera's travel at its scroll factor.
-    this.add.image(0, 0, 'bg-sky').setOrigin(0).setScrollFactor(0)
+    const monsoon = this.level.look === 'monsoon'
+    this.add.image(0, 0, monsoon ? 'bg-sky-monsoon' : 'bg-sky').setOrigin(0).setScrollFactor(0)
     const travel = Math.max(0, map.widthInPixels - VIEW.width)
     for (const l of LAYERS) {
-      this.add.tileSprite(0, l.y, VIEW.width + travel * l.factor, l.h, l.key).setOrigin(0).setScrollFactor(l.factor, 0)
+      const layer = this.add.tileSprite(0, l.y, VIEW.width + travel * l.factor, l.h, l.key).setOrigin(0).setScrollFactor(l.factor, 0)
+      if (monsoon) layer.setTint(RAIN.tint)
     }
-    this.add.image(0, 0, 'bg-haze').setOrigin(0).setScrollFactor(0)
+    if (!monsoon) this.add.image(0, 0, 'bg-haze').setOrigin(0).setScrollFactor(0) // dust; the rain has settled it
 
     const tileset = map.addTilesetImage('tiles')
     if (!tileset) throw new Error('tileset missing')
@@ -136,6 +138,17 @@ export class LevelScene extends Phaser.Scene {
       this.player.update(this.input_, this.stepClock)
       if (this.player.lastFall > BODY.kneeSafeFallTiles * TILE) this.crash('knees')
     })
+
+    // Rain over everything, scrolled per frame (a scene listener: removed on shutdown, rule 6).
+    if (monsoon) {
+      const rain = this.add.tileSprite(0, 0, VIEW.width, VIEW.height, 'rain').setOrigin(0).setScrollFactor(0).setDepth(19).setAlpha(RAIN.alpha)
+      const fall = (_t: number, delta: number) => {
+        rain.tilePositionX -= (RAIN.speedX * delta) / 1000
+        rain.tilePositionY -= (RAIN.speedY * delta) / 1000
+      }
+      this.events.on(Phaser.Scenes.Events.UPDATE, fall)
+      this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.events.off(Phaser.Scenes.Events.UPDATE, fall))
+    }
 
     this.time.addEvent({ delay: 100, loop: true, callback: () => emit(this.game, 'time', { ms: this.run.timeMs, crashes: this.run.crashes }) })
   }

@@ -23,8 +23,9 @@ pnpm build      # type-check and production build
 | 5. Tune Monday | skipped: kept as is |
 | 6. A random day: trap slots shuffled per run, random interruptions (on Monday) | ✅ |
 | 7. The week loop (day transitions, carry-over, save, retro) | ✅ |
-| 8. Tuesday (its own traps and look; a stand-in plays for now) | next |
-| 9–12. Wednesday to Friday, Weekend | |
+| 8. Tuesday: monsoon, Estimate bridge, puddles, coffee, meeting rooms | ✅ |
+| 9. Wednesday | next |
+| 10–12. Thursday, Friday, Weekend | |
 
 ## Docs
 

@@ -62,6 +62,9 @@ export function makeArt(scene: Phaser.Scene): void {
   paint(scene, 'done-flag', 44, 56, doneFlag)
   paint(scene, 'cookie-banner', 224, 22, cookieBanner)
   paint(scene, 'darkness', W * 2, H * 2, darkness)
+  paint(scene, 'bg-sky-monsoon', W, H, monsoonSky)
+  paint(scene, 'rain', 128, 128, rain)
+  paint(scene, 'water', TILE, TILE, water)
 }
 
 function paint(scene: Phaser.Scene, key: string, w: number, h: number, draw: (c: CanvasRenderingContext2D, w: number, h: number) => void) {
@@ -460,4 +463,54 @@ function darkness(c: CanvasRenderingContext2D, w: number, h: number) {
   g.addColorStop(1, 'rgba(8, 7, 20, 0.94)')
   c.fillStyle = g
   c.fillRect(0, 0, w, h)
+}
+
+function monsoonSky(c: CanvasRenderingContext2D, w: number, h: number) {
+  const g = c.createLinearGradient(0, 0, 0, h)
+  g.addColorStop(0, '#1f2433')
+  g.addColorStop(0.55, '#3a4256')
+  g.addColorStop(1, '#5d6678')
+  c.fillStyle = g
+  c.fillRect(0, 0, w, h)
+  // Low, heavy cloud.
+  const r = seeded(19)
+  for (let i = 0; i < 26; i++) {
+    c.globalAlpha = 0.12 + r() * 0.12
+    c.fillStyle = r() < 0.5 ? '#151926' : '#6b7488'
+    c.beginPath()
+    c.ellipse(r() * w, 40 + r() * h * 0.35, 80 + r() * 120, 20 + r() * 26, 0, 0, Math.PI * 2)
+    c.fill()
+  }
+  c.globalAlpha = 1
+}
+
+/** Tiles seamlessly: each streak wraps around the edges. */
+function rain(c: CanvasRenderingContext2D, w: number, h: number) {
+  const r = seeded(23)
+  c.strokeStyle = '#d6def0'
+  c.lineWidth = 1
+  for (let i = 0; i < 22; i++) {
+    const x = r() * w
+    const y = r() * h
+    const len = 10 + r() * 10
+    c.globalAlpha = 0.35 + r() * 0.4
+    for (const [ox, oy] of [[0, 0], [-w, 0], [0, -h], [-w, -h], [w, 0], [0, h]]) {
+      c.beginPath()
+      c.moveTo(x + ox, y + oy)
+      c.lineTo(x + ox - len * 0.12, y + oy + len)
+      c.stroke()
+    }
+  }
+  c.globalAlpha = 1
+}
+
+/** Muddy monsoon water, flush with the road. A tile of it hides a pothole. */
+function water(c: CanvasRenderingContext2D, w: number, h: number) {
+  c.fillStyle = '#4a4a3c'
+  c.fillRect(0, 2, w, h - 2)
+  c.fillStyle = '#8f9bb0' // sky reflected on top
+  c.fillRect(0, 2, w, 3)
+  c.fillStyle = 'rgba(255,255,255,0.25)'
+  c.fillRect(4, 9, 10, 1)
+  c.fillRect(18, 15, 8, 1)
 }

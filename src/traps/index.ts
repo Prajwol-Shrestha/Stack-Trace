@@ -1,5 +1,11 @@
 import type { TrapDef } from '../levels/level'
+import { Coffee } from './Coffee'
 import { Cow } from './Cow'
+import { Deadline } from './Deadline'
+import { Estimate } from './Estimate'
+import { Meeting } from './Meeting'
+import { Puddle } from './Puddle'
+import { SmallChange } from './SmallChange'
 import { DoneFlag } from './DoneFlag'
 import { Microbus } from './Microbus'
 import { TechDebt } from './TechDebt'
@@ -11,6 +17,13 @@ const TRAP_TYPES = {
   cow: Cow,
   microbus: Microbus,
   doneFlag: DoneFlag,
+  // Tuesday
+  puddle: Puddle,
+  coffee: Coffee,
+  meeting: Meeting,
+  estimate: Estimate,
+  deadline: Deadline,
+  smallChange: SmallChange,
 } satisfies Record<string, new (ctx: TrapContext, def: TrapDef) => Trap>
 
 export function createTrap(ctx: TrapContext, def: TrapDef): Trap {
