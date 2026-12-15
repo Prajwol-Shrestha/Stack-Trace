@@ -3,7 +3,7 @@
 export const VIEW = {
   width: 960,
   height: 540,
-  background: 0x1b1d2a,
+  background: 0x151330,
 } as const
 
 export const TILE = 32
@@ -20,7 +20,6 @@ const timeToApex = 0.36 // s
 export const PLAYER = {
   width: 22,
   height: 30,
-  color: 0x4fd1c5,
 
   runSpeed: 220, // px/s, set directly: instant start and stop
 
@@ -38,9 +37,4 @@ export const CAMERA = {
   lerp: 0.15,
   deadzoneWidth: 120,
   deadzoneHeight: 80,
-} as const
-
-export const COLORS = {
-  ground: 0x5a5f73,
-  groundTop: 0x8a90a6,
 } as const

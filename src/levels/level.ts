@@ -7,7 +7,8 @@ export interface LevelData {
   spawn: [number, number]
 }
 
-const SOLID = 0
+const SURFACE = 0 // solid with open space above: road
+const FILL = 1 // solid under solid: brick
 const EMPTY = -1
 
 /** Tile rows -> Phaser tilemap indexes. Throws on a broken level so the mistake shows at load. */
@@ -15,8 +16,8 @@ export function toTileGrid(level: LevelData): number[][] {
   const width = level.tiles[0]?.length ?? 0
   return level.tiles.map((row, y) => {
     if (row.length !== width) throw new Error(`${level.id}: row ${y} is ${row.length} wide, expected ${width}`)
-    return [...row].map((c) => (c === '#' ? SOLID : EMPTY))
+    return [...row].map((c, x) => (c !== '#' ? EMPTY : level.tiles[y - 1]?.[x] === '#' ? FILL : SURFACE))
   })
 }
 
-export const SOLID_TILES = [SOLID]
+export const SOLID_TILES = [SURFACE, FILL]

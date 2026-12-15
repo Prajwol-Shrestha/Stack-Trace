@@ -26,6 +26,31 @@ Comedic and truthful. Every trap must be something a working developer has actua
 - Between levels, a message from the PM: *"small change before release 🙏"*.
 - Every trap has a tell and can be beaten once understood. First-time crashes are expected; second-time crashes should feel like the player's fault.
 
+## Surprises (the troll layer)
+
+The level should keep breaking the player's expectations, like a codebase does. Original ideas only; genre tropes (hidden blocks, fake exits) are fine, specific levels or traps from other games are not.
+
+**Rules**
+- **Rule of one:** a surprise kills you once. After that you know it, and the next time it shows up it should be the *same* tell, so learning pays off.
+- **Double-cross, sparingly:** once per level, reuse a trap the player has learned and change it. They dodge the known pothole and the safe-looking road after it drops.
+- **About one surprise every 10 seconds**, with a checkpoint right before each new one.
+- **Every surprise is something devs have lived.** If it needs explaining, cut it.
+- **Death is instant and so is respawn**, so a cheap shot costs a laugh, not a minute.
+
+**Surprise ideas** (all generic, all original)
+- **Popup:** a cookie-consent banner slides in mid-air and you bonk your head on it. Tell: a tiny "🍪" peeks from the screen edge first.
+- **Speed bump:** looks harmless, launches you into the ceiling. Kathmandu speed bumps really are that tall.
+- **404 sign:** a road sign that says "404: Road not found" falls when you walk under it.
+- **Monday:** the very first tile of World 1 drops out from under you after one second. Crash count is 1 before you've done anything.
+- **The crash counter crashes:** after your 10th crash, the HUD's crash counter falls off the screen and lands on you.
+- **Auto-update:** "Updating… 3%" freezes the world, except the platform you're standing on, which keeps falling.
+- **Free Wi-Fi:** a glowing pickup. Taking it gets you "hacked": controls are reversed for 3 seconds. (Security theme.)
+- **Restored from backup:** after one crash, you respawn at an *older* checkpoint: "backup is from 3 days ago". Once per level only.
+- **Fake checkpoint:** a flag reading "Saved ✓" that didn't save. Tell: the tick is grey, not green.
+- **Start button:** on the title screen, the Start button dodges once ("still loading…") before it lets you click.
+- **Hidden block:** an invisible block appears exactly where you jump. Tell: a faint "TODO" outline you can just make out.
+- **Not Responding:** the real exit greys out with "(Not Responding)" as you reach it. Wait two seconds and it works.
+
 ## The week (worlds)
 
 | World | Day | Theme |

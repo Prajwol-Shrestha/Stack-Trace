@@ -1,6 +1,7 @@
 import Phaser from 'phaser'
-import { CAMERA, COLORS, PLAYER, TILE } from '../config'
+import { CAMERA, PLAYER, TILE, VIEW } from '../config'
 import { Player } from '../entities/Player'
+import { LAYERS, makeArt } from './art'
 import { SOLID_TILES, toTileGrid, type LevelData } from '../levels/level'
 import { createInput, type InputState } from '../systems/input'
 
@@ -20,9 +21,17 @@ export class LevelScene extends Phaser.Scene {
   }
 
   create(): void {
-    makeTextures(this)
+    makeArt(this)
 
     const map = this.make.tilemap({ data: toTileGrid(this.level), tileWidth: TILE, tileHeight: TILE })
+
+    // Backdrop, back to front. Each layer is just wide enough for the camera's travel at its scroll factor.
+    this.add.image(0, 0, 'bg-sky').setOrigin(0).setScrollFactor(0)
+    const travel = Math.max(0, map.widthInPixels - VIEW.width)
+    for (const l of LAYERS) {
+      this.add.tileSprite(0, l.y, VIEW.width + travel * l.factor, l.h, l.key).setOrigin(0).setScrollFactor(l.factor, 0)
+    }
+    this.add.image(0, 0, 'bg-haze').setOrigin(0).setScrollFactor(0)
     const tileset = map.addTilesetImage('tiles')
     if (!tileset) throw new Error('tileset missing')
     const ground = map.createLayer(0, tileset)
@@ -63,20 +72,8 @@ export class LevelScene extends Phaser.Scene {
     // ponytail: fell off the map = restart; real crashes + checkpoints come in Milestone 2.
     if (this.input_.restart || this.player.y > this.mapHeight + TILE * 2) {
       this.scene.restart(this.level)
+      return
     }
+    this.player.syncVisual()
   }
-}
-
-// Placeholder art: coloured shapes baked into textures once.
-function makeTextures(scene: Phaser.Scene): void {
-  if (scene.textures.exists('tiles')) return
-  const g = scene.add.graphics()
-  g.fillStyle(COLORS.ground).fillRect(0, 0, TILE, TILE)
-  g.fillStyle(COLORS.groundTop).fillRect(0, 0, TILE, 4)
-  g.generateTexture('tiles', TILE, TILE)
-  g.clear()
-  g.fillStyle(PLAYER.color).fillRect(0, 0, PLAYER.width, PLAYER.height)
-  g.fillStyle(0x1b1d2a).fillRect(PLAYER.width - 8, 8, 4, 4) // eye, shows facing
-  g.generateTexture('player', PLAYER.width, PLAYER.height)
-  g.destroy()
 }

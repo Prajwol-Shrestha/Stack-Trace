@@ -1,0 +1,279 @@
+import Phaser from 'phaser'
+import { PLAYER, TILE, VIEW } from '../config'
+
+// Placeholder art, all drawn in code: Kathmandu at dusk.
+// Background layers are 960 px wide and tile horizontally (left edge matches right edge).
+
+const W = VIEW.width
+const H = VIEW.height
+
+export const PALETTE = {
+  skyTop: '#151330',
+  skyMid: '#3a2a5c',
+  skyLow: '#b8593f',
+  horizon: '#e7a15e',
+  sun: '#f8cf8a',
+  peaks: '#56487a',
+  snow: '#d9d3ec',
+  hills: '#352a4d',
+  city: ['#5d4660', '#6e4d4a', '#48506a', '#7a5f48', '#5a5a6e'],
+  cityShade: '#2a2238',
+  window: '#ffcf73',
+  wire: '#16121f',
+  flags: ['#3d7bd9', '#f2f2f2', '#d9453d', '#3fa45b', '#f2c53d'], // prayer flag order: blue, white, red, green, yellow
+  asphalt: '#34343f',
+  asphaltEdge: '#9a9aa8',
+  brick: '#7b3d2f',
+  brickDark: '#5e2d23',
+  mortar: '#3e2420',
+  hoodie: '#2bb3a3',
+  hoodieDark: '#1f8579',
+  skin: '#c98b5f',
+  hair: '#1b1820',
+  jeans: '#33405f',
+  shoes: '#eeeeee',
+  backpack: '#2a2a33',
+} as const
+
+/** Parallax layers: texture key, screen y of its top edge, scroll factor. */
+export const LAYERS = [
+  { key: 'bg-peaks', y: 170, h: 190, factor: 0.06 },
+  { key: 'bg-hills', y: 270, h: 170, factor: 0.18 },
+  { key: 'bg-city', y: 250, h: 290, factor: 0.42 },
+] as const
+
+export function makeArt(scene: Phaser.Scene): void {
+  if (scene.textures.exists('tiles')) return
+  paint(scene, 'bg-sky', W, H, sky)
+  paint(scene, 'bg-peaks', W, LAYERS[0].h, peaks)
+  paint(scene, 'bg-hills', W, LAYERS[1].h, hills)
+  paint(scene, 'bg-city', W, LAYERS[2].h, city)
+  paint(scene, 'bg-haze', W, H, haze)
+  paint(scene, 'tiles', TILE * 2, TILE, tiles)
+  paint(scene, 'dev', PLAYER.width, PLAYER.height, developer)
+}
+
+function paint(scene: Phaser.Scene, key: string, w: number, h: number, draw: (c: CanvasRenderingContext2D, w: number, h: number) => void) {
+  const tex = scene.textures.createCanvas(key, w, h)
+  if (!tex) throw new Error(`could not create texture ${key}`)
+  draw(tex.context, w, h)
+  tex.refresh()
+}
+
+// Same picture every load.
+function rng(seed: number) {
+  return () => {
+    seed = (seed + 0x6d2b79f5) | 0
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed)
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+  }
+}
+
+function sky(c: CanvasRenderingContext2D, w: number, h: number) {
+  const g = c.createLinearGradient(0, 0, 0, h)
+  g.addColorStop(0, PALETTE.skyTop)
+  g.addColorStop(0.45, PALETTE.skyMid)
+  g.addColorStop(0.75, PALETTE.skyLow)
+  g.addColorStop(1, PALETTE.horizon)
+  c.fillStyle = g
+  c.fillRect(0, 0, w, h)
+
+  const r = rng(7)
+  c.fillStyle = '#ffffff'
+  for (let i = 0; i < 70; i++) {
+    c.globalAlpha = 0.2 + r() * 0.6
+    c.fillRect(Math.floor(r() * w), Math.floor(r() * h * 0.4), 1, 1)
+  }
+  // Low sun behind the dust.
+  c.globalAlpha = 0.25
+  c.fillStyle = PALETTE.sun
+  c.beginPath(); c.arc(700, 250, 70, 0, Math.PI * 2); c.fill()
+  c.globalAlpha = 0.85
+  c.beginPath(); c.arc(700, 250, 34, 0, Math.PI * 2); c.fill()
+  c.globalAlpha = 1
+}
+
+function peaks(c: CanvasRenderingContext2D, w: number, h: number) {
+  const r = rng(11)
+  const pts: [number, number][] = []
+  for (let x = 0; x <= w; x += 40) pts.push([x, 40 + r() * (h - 80)])
+  pts[pts.length - 1][1] = pts[0][1] // seamless
+  const path = new Path2D()
+  path.moveTo(0, h)
+  for (const [x, y] of pts) path.lineTo(x, y)
+  path.lineTo(w, h)
+  path.closePath()
+  c.fillStyle = PALETTE.peaks
+  c.fill(path)
+  // Snow on the tallest peaks only.
+  c.save()
+  c.clip(path)
+  const g = c.createLinearGradient(0, 0, 0, 90)
+  g.addColorStop(0, PALETTE.snow)
+  g.addColorStop(1, 'rgba(217,211,236,0)')
+  c.fillStyle = g
+  c.fillRect(0, 0, w, 90)
+  c.restore()
+}
+
+function hills(c: CanvasRenderingContext2D, w: number, h: number) {
+  c.fillStyle = PALETTE.hills
+  c.beginPath()
+  c.moveTo(0, h)
+  for (let x = 0; x <= w; x += 8) c.lineTo(x, 70 + Math.sin((x / w) * Math.PI * 4) * 18 + Math.sin((x / w) * Math.PI * 10) * 6)
+  c.lineTo(w, h)
+  c.fill()
+
+  // Stupa on a hilltop: base, dome, square tower, spire.
+  const sx = 300, sy = 62
+  c.fillRect(sx - 34, sy - 6, 68, 8)
+  c.beginPath(); c.ellipse(sx, sy - 6, 28, 22, 0, Math.PI, 0); c.fill()
+  c.fillRect(sx - 8, sy - 40, 16, 12)
+  c.beginPath(); c.moveTo(sx - 7, sy - 40); c.lineTo(sx, sy - 76); c.lineTo(sx + 7, sy - 40); c.fill()
+
+  // Tiered pagoda roofs.
+  const px = 760, py = 66
+  for (let i = 0; i < 3; i++) {
+    const half = 30 - i * 8, y = py - i * 16
+    c.beginPath(); c.moveTo(px - half - 6, y); c.lineTo(px, y - 12); c.lineTo(px + half + 6, y); c.fill()
+    c.fillRect(px - half + 8, y, (half - 8) * 2, 6)
+  }
+  c.fillRect(px - 1, py - 58, 2, 10)
+
+  // A few trees.
+  const r = rng(5)
+  for (let i = 0; i < 14; i++) {
+    const x = r() * w, y = 80 + r() * 20
+    c.beginPath(); c.arc(x, y, 6 + r() * 6, 0, Math.PI * 2); c.fill()
+  }
+}
+
+function city(c: CanvasRenderingContext2D, w: number, h: number) {
+  const r = rng(23)
+  const base = h
+  let x = 0
+  while (x < w) {
+    const bw = Math.min(44 + Math.floor(r() * 40), w - x)
+    const floors = 3 + Math.floor(r() * 4)
+    const bh = floors * 26 + 10
+    const top = base - bh
+    c.fillStyle = PALETTE.city[Math.floor(r() * PALETTE.city.length)]
+    c.fillRect(x, top, bw, bh)
+    c.fillStyle = PALETTE.cityShade
+    c.fillRect(x + bw - 4, top, 4, bh) // side shade
+    // Windows, some lit.
+    for (let f = 0; f < floors; f++) {
+      for (let wx = x + 7; wx + 8 < x + bw - 4; wx += 14) {
+        c.fillStyle = r() < 0.35 ? PALETTE.window : PALETTE.cityShade
+        c.fillRect(wx, top + 10 + f * 26, 7, 10)
+      }
+    }
+    // Roof: black water tank, or rebar left for "the next floor, someday".
+    c.fillStyle = PALETTE.wire
+    if (r() < 0.5) {
+      c.fillRect(x + 8, top - 12, 14, 12)
+      c.fillRect(x + 6, top - 14, 18, 3)
+    } else {
+      for (let i = 0; i < 4; i++) c.fillRect(x + 6 + i * ((bw - 14) / 3), top - 10, 2, 10)
+    }
+    x += bw
+  }
+
+  // Poles with tangled wires and a string of prayer flags. Poles at 0, 480, 960 so the layer tiles.
+  const poles = [0, 480, 960]
+  c.fillStyle = PALETTE.wire
+  for (const p of poles) c.fillRect(p - 2, 40, 4, h - 40)
+  c.strokeStyle = PALETTE.wire
+  c.lineWidth = 1
+  for (let i = 0; i < poles.length - 1; i++) {
+    const a = poles[i], b = poles[i + 1]
+    for (let k = 0; k < 7; k++) {
+      const ya = 46 + k * 4, yb = 46 + ((k * 3) % 7) * 4 // crossed wires
+      c.beginPath()
+      c.moveTo(a, ya)
+      c.quadraticCurveTo((a + b) / 2, ya + 28 + k * 5, b, yb)
+      c.stroke()
+    }
+    // A coil of spare wire hanging off the pole. Every pole has one.
+    c.beginPath(); c.arc(a + 10, 80, 7, 0, Math.PI * 2); c.stroke()
+    c.beginPath(); c.arc(a + 11, 82, 5, 0, Math.PI * 2); c.stroke()
+  }
+  // Prayer flags along a sagging line.
+  const fy = (t: number) => 70 + Math.sin(t * Math.PI) * 30
+  for (let i = 0; i < poles.length - 1; i++) {
+    const a = poles[i], b = poles[i + 1]
+    for (let t = 0.04, n = 0; t < 0.97; t += 0.045, n++) {
+      c.fillStyle = PALETTE.flags[n % 5]
+      c.fillRect(a + (b - a) * t, fy(t), 9, 11)
+    }
+  }
+  // Push the city back so the road you play on reads first.
+  c.globalCompositeOperation = 'source-atop'
+  c.fillStyle = 'rgba(21,19,48,0.38)'
+  c.fillRect(0, 0, w, h)
+  c.globalCompositeOperation = 'source-over'
+}
+
+function haze(c: CanvasRenderingContext2D, w: number, h: number) {
+  // Kathmandu dust: warm haze thickest near the ground.
+  const g = c.createLinearGradient(0, h * 0.35, 0, h)
+  g.addColorStop(0, 'rgba(231,161,94,0)')
+  g.addColorStop(1, 'rgba(231,161,94,0.22)')
+  c.fillStyle = g
+  c.fillRect(0, 0, w, h)
+}
+
+/** Tile 0: road surface (top). Tile 1: brick fill. */
+function tiles(c: CanvasRenderingContext2D) {
+  const T = TILE
+  const brick = (ox: number, oy: number, h: number) => {
+    c.fillStyle = PALETTE.mortar
+    c.fillRect(ox, oy, T, h)
+    for (let row = 0; row * 8 < h; row++) {
+      const off = row % 2 ? 8 : 0
+      for (let bx = -off; bx < T; bx += 16) {
+        c.fillStyle = (row + bx) % 3 ? PALETTE.brick : PALETTE.brickDark
+        c.fillRect(ox + Math.max(bx, 0) + 1, oy + row * 8 + 1, Math.min(14, bx + 15 - Math.max(bx, 0)), 6)
+      }
+    }
+  }
+  // Road top.
+  brick(0, 10, T - 10)
+  c.fillStyle = PALETTE.asphalt
+  c.fillRect(0, 0, T, 10)
+  c.fillStyle = PALETTE.asphaltEdge
+  c.fillRect(0, 0, T, 2)
+  const r = rng(3)
+  c.fillStyle = '#4a4a57'
+  for (let i = 0; i < 6; i++) c.fillRect(Math.floor(r() * T), 3 + Math.floor(r() * 6), 2, 1)
+  // Fill.
+  brick(T, 0, T)
+}
+
+/** The developer: hoodie, laptop backpack, faces right. */
+function developer(c: CanvasRenderingContext2D, w: number, h: number) {
+  const P = PALETTE
+  c.fillStyle = P.backpack
+  c.fillRect(0, 11, 6, 11) // backpack behind
+  c.fillStyle = P.hoodie
+  c.fillRect(3, 10, w - 6, 13) // body
+  c.fillStyle = P.hoodieDark
+  c.fillRect(3, 10, 3, 13)
+  c.fillRect(w - 9, 16, 5, 2) // hoodie pocket line
+  c.fillStyle = P.skin
+  c.fillRect(6, 1, w - 10, 10) // head
+  c.fillStyle = P.hair
+  c.fillRect(5, 0, w - 8, 4)
+  c.fillRect(5, 0, 3, 8)
+  c.fillStyle = '#ffffff'
+  c.fillRect(w - 8, 4, 3, 3) // eye
+  c.fillStyle = P.hair
+  c.fillRect(w - 7, 5, 2, 2)
+  c.fillStyle = P.jeans
+  c.fillRect(5, 23, 5, 5)
+  c.fillRect(w - 10, 23, 5, 5)
+  c.fillStyle = P.shoes
+  c.fillRect(4, h - 2, 7, 2)
+  c.fillRect(w - 11, h - 2, 7, 2)
+}
