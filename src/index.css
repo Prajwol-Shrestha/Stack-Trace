@@ -754,7 +754,30 @@ html { -webkit-text-size-adjust: 100%; }
   font-size: 1.2em;
   text-align: center;
   pointer-events: auto;
-  animation: note-in 0.3s ease-out;
+  animation: slam 0.28s cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+/* With screen shake on, it also jolts as it lands, like the phone hitting the desk. */
+.hud:not(.calm) .huddle { animation: slam 0.28s cubic-bezier(0.2, 1.4, 0.4, 1), jolt 0.4s 0.28s ease-out; }
+@keyframes slam {
+  from { scale: 1.7; opacity: 0; }
+}
+@keyframes jolt {
+  0%, 100% { rotate: 0deg; }
+  20% { rotate: -2.5deg; }
+  40% { rotate: 2deg; }
+  60% { rotate: -1.2deg; }
+  80% { rotate: 0.6deg; }
+}
+.huddle-flash {
+  position: absolute;
+  inset: 0;
+  background: #ffffff;
+  pointer-events: none;
+  animation: flash-out 0.35s ease-out forwards;
+}
+@keyframes flash-out {
+  from { opacity: 0.55; }
+  to { opacity: 0; }
 }
 .huddle.video { border-color: #8b8cf0; background: #22204a; }
 .huddle.video .huddle-yes { background: #6264c8; }

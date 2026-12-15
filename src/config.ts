@@ -74,7 +74,7 @@ export const INTERRUPTIONS = {
   cookieHeadroom: 64, // px from your feet to the banner: walk under it, bonk on a jump
   powerCutMs: 3000,
   huddleCostMs: 10000, // accepting the huddle: added to your time
-  ringGapMs: 1700, // huddle ringtone repeats this often
+  ringGapMs: 2200, // the call rings (buzz, then tune) this often
 } as const
 
 // Trap slots: stretches of flat road that get a random trap per run (levels/slots.ts).

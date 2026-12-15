@@ -36,14 +36,39 @@ function tone(a: AudioContext, wave: OscillatorType, from: number, to: number, m
   osc.stop(end)
 }
 
-/** An incoming-call ringtone (our own tunes), looping until the returned stop() is called. */
+/** A phone vibrating on a desk: a flat low rattle, no fade (tone() decays; this doesn't). */
+function buzz(a: AudioContext, ms: number, delayMs: number): void {
+  const t = a.currentTime + delayMs / 1000
+  const osc = a.createOscillator()
+  const gain = a.createGain()
+  osc.type = 'square'
+  osc.frequency.setValueAtTime(82, t)
+  gain.gain.setValueAtTime(0.16, t)
+  gain.gain.setValueAtTime(0.0001, t + ms / 1000)
+  osc.connect(gain).connect(a.destination)
+  osc.start(t)
+  osc.stop(t + ms / 1000 + 0.02)
+}
+
+/**
+ * An incoming call (our own tunes, shaped like a call, not copied from any app), looping until the
+ * returned stop() is called. Meant to startle: full volume from the first note, the phone buzzes first.
+ */
 export function ring(gapMs: number, video = false): () => void {
   const once = () => {
     if (settings().muted) return
     const a = audio()
     if (!a || a.state !== 'running') return
-    if (video) [523, 659, 523, 659, 784, 659].forEach((f, i) => tone(a, 'triangle', f, f, 110, 0.1, i * 95 + (i > 2 ? 160 : 0))) // two soft rising trills
-    else [659, 880, 1109, 880, 1319].forEach((f, i) => tone(a, 'sine', f, f, 140, 0.09, i * 120)) // huddle ding-ding
+    for (const d of [0, 200, 400]) buzz(a, 140, d)
+    const at = 620
+    if (video) {
+      // rising triad, then again a step higher
+      ;[523, 659, 784].forEach((f, i) => tone(a, 'triangle', f, f, 150, 0.22, at + i * 110))
+      ;[587, 740, 880].forEach((f, i) => tone(a, 'triangle', f, f, 150, 0.22, at + 400 + i * 110))
+    } else {
+      // two-tone up-step, twice
+      ;[784, 1047, 784, 1047].forEach((f, i) => tone(a, 'sine', f, f, 160, 0.24, at + i * 140 + (i > 1 ? 120 : 0)))
+    }
   }
   once()
   const id = setInterval(once, gapMs)

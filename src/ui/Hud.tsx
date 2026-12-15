@@ -140,6 +140,7 @@ export function Hud({ game, level, onExit }: { game: Phaser.Game; level: LevelDa
         </div>
       )}
 
+      {huddle !== null && <div className="huddle-flash" key={huddle.text} />}
       {huddle !== null && (
         <div className={huddle.video ? 'huddle video' : 'huddle'} role="alertdialog" aria-label={huddle.video ? 'Incoming video call' : 'Incoming huddle'}>
           <div className="huddle-ring">{huddle.video ? '📹' : '🎧'}</div>
