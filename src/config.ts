@@ -44,6 +44,8 @@ export const CRASH = {
   // Hazard hitbox inset from the tile, in px: forgiving, smaller than it looks.
   hazardInsetX: 7,
   hazardInsetTop: 14,
+  shakeMs: 180, // camera shake on crash, if the player hasn't turned it off
+  shakeIntensity: 0.008,
 } as const
 
 export const BODY = {

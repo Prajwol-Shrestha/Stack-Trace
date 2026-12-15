@@ -7,7 +7,19 @@ export interface InputState {
   restart: boolean
 }
 
-// Keyboard only for now. Touch buttons (Milestone 4) will OR their flags in here.
+/** Phones and tablets: touch buttons show, keyboard hints hide. */
+export const isTouch = typeof matchMedia === 'function' && matchMedia('(any-pointer: coarse)').matches
+
+/** Held by the on-screen buttons (ui/Touch.tsx). restart is a press: the reader clears it. */
+export const touch = { left: false, right: false, jump: false, restart: false }
+
+function takeTouchRestart(): boolean {
+  const pressed = touch.restart
+  touch.restart = false
+  return pressed
+}
+
+/** Keyboard and touch, merged. */
 export function createInput(scene: Phaser.Scene): () => InputState {
   const kb = scene.input.keyboard
   if (!kb) throw new Error('Keyboard input is not available')
@@ -21,9 +33,9 @@ export function createInput(scene: Phaser.Scene): () => InputState {
   }) as Record<'left' | 'a' | 'right' | 'd' | 'up' | 'w' | 'space' | 'r', Phaser.Input.Keyboard.Key>
 
   return () => ({
-    left: keys.left.isDown || keys.a.isDown,
-    right: keys.right.isDown || keys.d.isDown,
-    jump: keys.up.isDown || keys.w.isDown || keys.space.isDown,
-    restart: Phaser.Input.Keyboard.JustDown(keys.r),
+    left: keys.left.isDown || keys.a.isDown || touch.left,
+    right: keys.right.isDown || keys.d.isDown || touch.right,
+    jump: keys.up.isDown || keys.w.isDown || keys.space.isDown || touch.jump,
+    restart: Phaser.Input.Keyboard.JustDown(keys.r) || takeTouchRestart(),
   })
 }

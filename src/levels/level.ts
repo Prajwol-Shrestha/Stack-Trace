@@ -23,6 +23,8 @@ export interface LevelData {
   /** Finish ("Deployed") tile. */
   finish: Tile
   traps: TrapDef[]
+  /** The PM's message shown before the level. */
+  brief: { from: string; time: string; messages: string[] }
 }
 
 const SURFACE = 0 // solid with open space above: road

@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import { isTouch } from '../systems/input'
 
 export function Title({ onStart }: { onStart: () => void }) {
   useEffect(() => {
@@ -40,15 +41,20 @@ export function Title({ onStart }: { onStart: () => void }) {
 
           <button className="start" onClick={onStart} autoFocus>
             <span>▶ Start Monday</span>
-            <kbd>Enter</kbd>
+            {!isTouch && <kbd>Enter</kbd>}
           </button>
 
+          {isTouch ? (
+            <p className="controls">◀ ▶ bottom left to move · ⤒ bottom right to jump (hold for higher) · ↺ restart · turn your phone sideways</p>
+          ) : (
           <dl className="controls">
             <div><dt><kbd>←</kbd><kbd>→</kbd> / <kbd>A</kbd><kbd>D</kbd></dt><dd>move</dd></div>
             <div><dt><kbd>Space</kbd> / <kbd>W</kbd> / <kbd>↑</kbd></dt><dd>jump (hold for higher)</dd></div>
             <div><dt><kbd>R</kbd></dt><dd>restart</dd></div>
+            <div><dt><kbd>M</kbd></dt><dd>mute</dd></div>
             <div><dt><kbd>Esc</kbd></dt><dd>back to title</dd></div>
           </dl>
+          )}
         </div>
       </section>
       <footer className="title-foot">v0.1.0 · works on my machine</footer>

@@ -27,7 +27,7 @@ Phaser 4 differs from Phaser 3 in places. Before using a Phaser API, check the i
 src/
   main.tsx, App.tsx    React entry; App switches Title <-> Game
   config.ts            ALL tuning numbers (movement, camera, crash timing, knees, belly)
-  ui/                  React: Title, Game (owns the Phaser.Game), Hud, Results, format
+  ui/                  React: Title, Brief (PM message), Game (owns the Phaser.Game), Hud, Touch, Results, format
   game/
     LevelScene.ts      The one Phaser scene: builds a level from JSON, crash/respawn/finish
     events.ts          Typed game.events bridge, Phaser -> React
@@ -36,7 +36,7 @@ src/
   entities/Player.ts   Movement, coyote time, jump buffer, knee tracking, squash/stretch
   traps/               Trap base class, one file per trap, index.ts registry
   levels/              level.ts (format + loader), *.json levels
-  systems/             input.ts (keyboard; touch joins here), save.ts (localStorage)
+  systems/             input.ts (keyboard + touch), save.ts and settings.ts (localStorage), sound.ts (Web Audio blips)
 docs/                  architecture, levels, writing jokes, testing
 PLAN.md                Design: worlds, traps, surprises, milestones
 ```
@@ -58,6 +58,8 @@ These were each learned the hard way. Breaking one tends to produce bugs that on
 11. **`localStorage` access is always wrapped in try/catch** (`systems/save.ts`). A failed save must never break the game.
 12. **Trap hitboxes are separate invisible zones**, not the image's body. Resizing static Arcade bodies is fiddly; a zone sized exactly is clearer and forgiving by design.
 13. **Tells must be readable.** Speech bubbles go through `Trap.say()`, which keeps them on screen.
+14. **Phaser's sound system is off** (`audio.noAudio`). Sounds are synthesized in `systems/sound.ts`; call `play('name')`. No audio files.
+15. **HUD buttons blur after a click,** so Space (jump) can never press a focused button.
 
 ## Content rules
 

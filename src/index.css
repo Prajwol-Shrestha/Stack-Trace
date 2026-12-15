@@ -288,9 +288,9 @@ kbd {
 }
 
 .hud-trace {
-  /* Top centre: the player respawns bottom-left, so keep the message off them. */
+  /* Top centre, under the top bar: the player respawns bottom-left, so keep the message off them. */
   position: absolute;
-  top: 1.2em;
+  top: 4.2em;
   left: 50%;
   translate: -50% 0;
   max-width: 52%;
@@ -503,4 +503,186 @@ kbd {
 
 @media (prefers-reduced-motion: reduce) {
   .hud-belly { animation: none; }
+}
+
+/* ---------- PM message (before a level) ---------- */
+
+.brief {
+  height: 100%;
+  overflow-y: auto;
+  display: grid;
+  place-items: center;
+  padding: 1.5rem;
+  box-sizing: border-box;
+  background: linear-gradient(#151330 0%, #3a2a5c 60%, #7a3f4a 100%);
+}
+
+.chat {
+  width: min(560px, 100%);
+  border: 1px solid var(--panel-edge);
+  border-radius: 10px;
+  background: #1b1930;
+  box-shadow: 0 30px 80px rgb(0 0 0 / 0.5);
+  overflow: hidden;
+  animation: toast-in 0.25s ease-out;
+}
+
+.chat-head {
+  display: flex;
+  gap: 0.8rem;
+  align-items: baseline;
+  padding: 0.7rem 1.1rem;
+  border-bottom: 1px solid var(--panel-edge);
+}
+.chat-chan { font-weight: 800; }
+.chat-sub { color: var(--muted); font-size: 0.85rem; }
+
+.chat-body {
+  display: flex;
+  gap: 0.8rem;
+  padding: 1.1rem;
+  font-size: 0.95rem;
+}
+
+.chat-avatar {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.4rem;
+  height: 2.4rem;
+  border-radius: 8px;
+  background: var(--amber);
+  color: var(--ink);
+  font-weight: 800;
+}
+
+.chat-meta { margin: 0 0 0.3rem; }
+.chat-meta span { color: var(--muted); font-size: 0.8em; margin-left: 0.4em; }
+.chat-msg { margin: 0 0 0.35rem; line-height: 1.45; }
+.chat-typing { margin: 0.6rem 0 0; color: var(--muted); font-size: 0.8rem; font-style: italic; }
+
+.chat-foot {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.8rem 1.1rem 1.1rem;
+}
+
+.chat-reply {
+  padding: 0.6rem 1.1rem;
+  border: 1px solid var(--teal);
+  border-radius: 999px;
+  background: rgb(43 179 163 / 0.14);
+  color: var(--text);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.chat-reply:hover, .chat-reply:focus-visible { background: rgb(43 179 163 / 0.3); outline: none; }
+.chat-note { color: var(--muted); font-size: 0.75rem; }
+
+/* ---------- HUD buttons ---------- */
+
+.hud-btn {
+  pointer-events: auto;
+  min-width: 2.4em;
+  padding: 0.45em 0.6em;
+  border: 1px solid var(--panel-edge);
+  border-radius: 6px;
+  background: rgb(13 12 26 / 0.72);
+  color: var(--text);
+  font: inherit;
+  line-height: 1;
+  cursor: pointer;
+}
+.hud-btn[aria-pressed='false'] { color: var(--muted); }
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* Screen shake off: the crash card appears without its wobble. */
+.hud.calm .hud-trace { animation-name: toast-in, none, fade-out; }
+
+p.controls { display: block; line-height: 1.6; }
+
+/* ---------- Touch controls ---------- */
+
+.touch {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.touch-pad, .touch-jump {
+  position: absolute;
+  bottom: 3%;
+  pointer-events: auto;
+  touch-action: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid rgb(255 255 255 / 0.2);
+  background: rgb(13 12 26 / 0.18); /* see-through: the player often stands behind the pad at a respawn */
+  color: rgb(255 255 255 / 0.7);
+  font-size: clamp(18px, 4vh, 30px);
+}
+
+.touch-pad {
+  left: 3%;
+  width: 26%;
+  height: 18%;
+  border-radius: 20px;
+  justify-content: space-around;
+}
+.touch-pad span { padding: 0 0.6em; border-radius: 12px; }
+.touch-pad span.on { background: rgb(255 255 255 / 0.2); color: #fff; }
+
+.touch-jump {
+  right: 3%;
+  width: 13%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+}
+.touch-jump.on { background: rgb(43 179 163 / 0.45); color: #fff; }
+
+/* ---------- Phones ---------- */
+
+html { -webkit-text-size-adjust: 100%; }
+.stage { touch-action: none; }
+
+/* Landscape phones are short: tighten the title so it fits without scrolling. */
+@media (max-height: 520px) {
+  .title { height: 100%; overflow-y: auto; gap: 0.5rem; padding: 0.6rem; }
+  .term-body { padding-top: 0.6rem; padding-bottom: 0.8rem; }
+  .checks { display: none; }
+  .logo { margin-top: 0.3rem; font-size: 2.2rem; }
+  .tagline { margin-bottom: 0.8rem; }
+  .controls { margin-top: 0.8rem; }
+  .brief { padding: 0.6rem; }
+  .chat-body { padding: 0.7rem 1.1rem; }
+}
+
+/* The game needs landscape. */
+@media (orientation: portrait) and (any-pointer: coarse) {
+  #root { display: none; }
+  body::after {
+    content: '↻  Turn your phone sideways.\A\A The road to the office is wider than it is tall.';
+    white-space: pre-wrap;
+    position: fixed;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    padding: 2rem;
+    text-align: center;
+    color: var(--text);
+    font-family: var(--mono);
+  }
 }

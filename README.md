@@ -10,7 +10,7 @@ pnpm dev        # http://localhost:5173
 pnpm build      # type-check and production build
 ```
 
-**Controls:** arrows or A/D to move · Space, W or Up to jump (hold for higher) · R to restart from your checkpoint · Esc for the title screen.
+**Controls:** arrows or A/D to move · Space, W or Up to jump (hold for higher) · R to restart from your checkpoint · M to mute · Esc for the title screen. On a phone, turn it sideways: touch buttons appear.
 
 ## Status
 
@@ -19,7 +19,7 @@ pnpm build      # type-check and production build
 | 1. Movement | ✅ |
 | 2. Crashes, checkpoints, results | ✅ |
 | 3. Traps | ✅ |
-| 4. Level 1 and polish | next |
+| 4. Level 1 and polish | ✅ |
 
 ## Docs
 

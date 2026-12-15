@@ -2,9 +2,14 @@ import { useEffect, useState } from 'react'
 import type Phaser from 'phaser'
 import { on, type CrashInfo } from '../game/events'
 import type { LevelData } from '../levels/level'
+import { isTouch, touch } from '../systems/input'
+import { setSetting, settings, type Settings } from '../systems/settings'
 import { formatTime } from './format'
 
-export function Hud({ game, level }: { game: Phaser.Game; level: LevelData }) {
+export function Hud({ game, level, onExit }: { game: Phaser.Game; level: LevelData; onExit: () => void }) {
+  const [prefs, setPrefs] = useState<Settings>(settings)
+  const toggle = (key: keyof Settings) => setPrefs(setSetting(key, !prefs[key]))
+
   const [time, setTime] = useState({ ms: 0, crashes: 0 })
   const [crash, setCrash] = useState<CrashInfo | null>(null)
   const [commit, setCommit] = useState<number | null>(null)
@@ -35,6 +40,15 @@ export function Hud({ game, level }: { game: Phaser.Game; level: LevelData }) {
     return () => clearTimeout(t)
   }, [commit])
 
+  // M mutes, from anywhere in the level.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'm' || e.key === 'M') setPrefs(setSetting('muted', !settings().muted))
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [])
+
   useEffect(() => {
     if (belly === null) return
     const t = setTimeout(() => setBelly(null), 3200)
@@ -42,7 +56,7 @@ export function Hud({ game, level }: { game: Phaser.Game; level: LevelData }) {
   }, [belly])
 
   return (
-    <div className="hud" aria-live="polite">
+    <div className={prefs.shake ? 'hud' : 'hud calm'} aria-live="polite">
       <div className="hud-tab">
         <span className="hud-dot" />
         {level.id}.json
@@ -52,6 +66,24 @@ export function Hud({ game, level }: { game: Phaser.Game; level: LevelData }) {
       <div className="hud-stats">
         <span className={time.crashes ? 'hud-crashes bad' : 'hud-crashes'}>✗ {time.crashes} crash{time.crashes === 1 ? '' : 'es'}</span>
         <span className="hud-time">⏱ {formatTime(time.ms)}</span>
+        {/* Blur after click so Space (jump) can never press a focused button. */}
+        <button className="hud-btn" onClick={(e) => (toggle('muted'), e.currentTarget.blur())} aria-pressed={!prefs.muted} title="Sound (M)">
+          {prefs.muted ? '🔇' : '🔊'}
+        </button>
+        <button className="hud-btn" onClick={(e) => (toggle('shake'), e.currentTarget.blur())} aria-pressed={prefs.shake} title="Screen shake">
+          {prefs.shake ? '〰' : '—'}
+          <span className="sr-only">Screen shake {prefs.shake ? 'on' : 'off'}</span>
+        </button>
+        {isTouch && (
+          <>
+            <button className="hud-btn" onClick={() => (touch.restart = true)} title="Restart from checkpoint">
+              ↺
+            </button>
+            <button className="hud-btn" onClick={onExit} title="Back to title">
+              ⏏
+            </button>
+          </>
+        )}
       </div>
 
       {commit !== null && (
@@ -74,9 +106,11 @@ export function Hud({ game, level }: { game: Phaser.Game; level: LevelData }) {
         </div>
       )}
 
-      <div className="hud-hint">
-        <kbd>←</kbd><kbd>→</kbd> move · <kbd>Space</kbd> jump · <kbd>R</kbd> restart · <kbd>Esc</kbd> title
-      </div>
+      {!isTouch && (
+        <div className="hud-hint">
+          <kbd>←</kbd><kbd>→</kbd> move · <kbd>Space</kbd> jump · <kbd>R</kbd> restart · <kbd>M</kbd> mute · <kbd>Esc</kbd> title
+        </div>
+      )}
     </div>
   )
 }

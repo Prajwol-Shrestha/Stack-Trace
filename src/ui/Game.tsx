@@ -6,6 +6,8 @@ import { LevelScene, newRun, type LevelSceneData } from '../game/LevelScene'
 import type { LevelData } from '../levels/level'
 import { Hud } from './Hud'
 import { Results } from './Results'
+import { Touch } from './Touch'
+import { isTouch } from '../systems/input'
 
 export function Game({ level, onExit }: { level: LevelData; onExit: () => void }) {
   const parent = useRef<HTMLDivElement>(null)
@@ -23,6 +25,7 @@ export function Game({ level, onExit }: { level: LevelData; onExit: () => void }
       scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
       physics: { default: 'arcade', arcade: { gravity: { x: 0, y: 0 }, fps: PHYSICS.fps } },
       render: { roundPixels: true },
+      audio: { noAudio: true }, // sounds are our own Web Audio blips (systems/sound.ts)
     })
     g.scene.add('level', LevelScene, true, { level, run: newRun() } satisfies LevelSceneData)
     const off = on(g, 'complete', setResult)
@@ -42,6 +45,16 @@ export function Game({ level, onExit }: { level: LevelData; onExit: () => void }
     return () => window.removeEventListener('keydown', onKey)
   }, [onExit])
 
+  // Phone held upright: the CSS hides the game behind "turn your phone sideways", so stop the clock too.
+  useEffect(() => {
+    if (!game) return
+    const upright = matchMedia('(orientation: portrait) and (any-pointer: coarse)') // same query as index.css
+    const sync = () => (upright.matches ? game.pause() : game.resume())
+    sync()
+    upright.addEventListener('change', sync)
+    return () => upright.removeEventListener('change', sync)
+  }, [game])
+
   const retry = () => {
     setResult(null)
     ;(game?.scene.getScene('level') as LevelScene | undefined)?.restartRun()
@@ -50,7 +63,8 @@ export function Game({ level, onExit }: { level: LevelData; onExit: () => void }
   return (
     <div className="stage">
       <div ref={parent} className="game" />
-      {game && <Hud game={game} level={level} />}
+      {game && <Hud game={game} level={level} onExit={onExit} />}
+      {isTouch && !result && <Touch />}
       {result && <Results result={result} onRetry={retry} onExit={onExit} />}
     </div>
   )

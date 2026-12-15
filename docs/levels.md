@@ -7,7 +7,8 @@ Levels are JSON in `src/levels/`. Adding a level, or moving things around in one
 ```json
 {
   "id": "monday-01",
-  "name": "Movement test",
+  "name": "Commute",
+  "brief": { "from": "PM", "time": "9:12 AM", "messages": ["small change before standup 🙏"] },
   "tiles": [
     "#....................#",
     "#........###.........#",
@@ -23,6 +24,7 @@ Levels are JSON in `src/levels/`. Adding a level, or moving things around in one
 |---|---|
 | `id` | File name without `.json`. Shown in the HUD and in crash traces. Also the save key. |
 | `name` | Short human name, shown next to the id in the HUD. |
+| `brief` | The PM's chat message shown before the level. Keep it to 2–4 short lines, in a PM's voice. |
 | `tiles` | ASCII rows, all the same length. The loader throws if they aren't. |
 | `spawn` | `[x, y]` tile the player stands in at the start. |
 | `checkpoints` | Tiles in the order they're reached. A flag stands on each. |
@@ -50,6 +52,22 @@ The full rules are in [PLAN.md](../PLAN.md).
 - **Jump reach:** a full jump rises about **3.2 tiles** and clears a gap of about **4 tiles** at a run. A 3-tile ledge is reachable; a 4-tile one isn't.
 - **Knees:** drops over **7 tiles** crash the player, and past 5 tiles they see a "!" tell. Give long drops stairs, or make the drop the joke on purpose.
 - **Introduce, then combine:** each new trap first appears alone, with a checkpoint right before it.
+
+## Level 1 (monday-01) layout
+
+About 300 tiles. The fastest clean run is 43.7 s; a first clean run takes about a minute. Each section starts with a checkpoint:
+
+| Tiles | Section |
+|---|---|
+| 0–42 | Intro: run, hop, climb; one rebar |
+| 42–55 | Tech Debt alone |
+| 55–102 | Cow alone, then up floating stairs to a rooftop and down its steps (knees: jumping off the roof crashes you) |
+| 102–138 | Microbus alone |
+| 138–166 | Patch, then a cow right after, then rebar |
+| 166–222 | Tech debt compounds (patch, pit, patch), then rooftops of different heights |
+| 222–262 | Rebar, then the microbus |
+| 262–280 | A Tech Debt patch on a floating platform over rebar |
+| 280–end | The fake Done flag, one last cow, the real finish |
 
 ## Adding a level
 

@@ -4,6 +4,8 @@ import { Player } from '../entities/Player'
 import { SOLID_TILES, findTiles, toTileGrid, type LevelData, type Tile } from '../levels/level'
 import { recordRun } from '../systems/save'
 import { createInput, type InputState } from '../systems/input'
+import { settings } from '../systems/settings'
+import { play } from '../systems/sound'
 import { createTrap } from '../traps'
 import type { Trap } from '../traps/Trap'
 import { BELLY_STAGES, LAYERS, PALETTE, makeArt } from './art'
@@ -98,6 +100,7 @@ export class LevelScene extends Phaser.Scene {
         if (i <= this.run.checkpoint) return
         this.run.checkpoint = i
         flags[i].setTexture('flag-on')
+        play('checkpoint')
         emit(this.game, 'checkpoint', { index: i })
       })
     })
@@ -148,6 +151,8 @@ export class LevelScene extends Phaser.Scene {
     this.player.syncVisual()
     this.burst(this.player.visual.x, this.player.visual.y - PLAYER.height / 2)
     this.player.hide()
+    play('crash')
+    if (settings().shake) this.cameras.main.shake(CRASH.shakeMs, CRASH.shakeIntensity)
 
     const tile: Tile = [Math.floor(this.player.x / TILE), Math.floor(this.player.y / TILE)]
     emit(this.game, 'crash', {
@@ -167,6 +172,7 @@ export class LevelScene extends Phaser.Scene {
     this.player.syncVisual()
     const { crashes, timeMs } = this.run
     const best = recordRun(this.level.id, { crashes, timeMs })
+    play('complete')
     emit(this.game, 'complete', { levelId: this.level.id, crashes, timeMs, best })
   }
 

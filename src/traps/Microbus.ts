@@ -1,6 +1,7 @@
 import Phaser from 'phaser'
 import { TILE, TRAPS } from '../config'
 import type { TrapDef } from '../levels/level'
+import { play } from '../systems/sound'
 import { Trap, type TrapContext } from './Trap'
 
 /**
@@ -30,6 +31,7 @@ export class Microbus extends Trap {
 
     this.onTrigger(() => {
       const front = cx + dir * 56
+      play('horn')
       this.say(front, bottom - 62, 'Pom pom!', warnMs + 400, '#ffcf73')
       this.say(cx - dir * 30, bottom - 92, 'Khali cha! (there’s space!)', warnMs + 900)
       this.scene.tweens.add({ targets: this.bus, y: bottom - 2, duration: 50, yoyo: true, repeat: Math.floor(warnMs / 100) })

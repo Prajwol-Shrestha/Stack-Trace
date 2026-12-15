@@ -1,6 +1,7 @@
 import Phaser from 'phaser'
 import { BODY, PLAYER, TILE } from '../config'
 import type { InputState } from '../systems/input'
+import { play } from '../systems/sound'
 
 export class Player extends Phaser.Physics.Arcade.Sprite {
   declare body: Phaser.Physics.Arcade.Body
@@ -70,6 +71,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
       this.lastGroundedAt = -Infinity
       this.canCutJump = true
       this.squash(0.75, 1.25, 160) // take-off stretch
+      play('jump')
     }
 
     // Release early: cut the jump short (once per jump).

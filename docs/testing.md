@@ -50,12 +50,48 @@ Known baselines (update them when you tune `config.ts` on purpose):
 | Cow | Walking into it stops you without a crash; jumping clears it |
 | Microbus | Walking on crashes you; a jump started 70–160 px before it clears; after a respawn it's parked again |
 | Done flag | Walking on drops you into the pit; jumping clears it and the real finish completes the level |
+| monday-01 bot run | 0 crashes, 43.7 s, identical at 60, 120 and 144 Hz |
+| Knees on the roof | Walking down the steps is safe; jumping off the roof edge (tile 91+) falls 9.2 tiles and crashes |
+| Touch | Pad moves both ways (sliding the thumb switches direction); held jump rises 3.22 tiles, same as keyboard |
 
 To check that respawn leaks nothing, compare `sc().children.list.length`, `sc().events.listenerCount('preupdate')` and `sc().physics.world.colliders.length` before and after a few crashes. They must be equal.
+
+## Can the level be finished?
+
+This bot holds right and jumps over gaps, walls, rebar, cows, fake road and the microbus. It walks off ledges that have ground within 3 tiles below, so it takes the stairs, not the knee-breaking jump. Paste it after the helpers above, from inside a level. A level is finishable if `done` comes back with 0 crashes at 60, 120 and 144 Hz.
+
+```js
+async function bot(hz) {
+  let crashes = [], done = null, jumpHeld = 0, frames = 0, last = null
+  const offC = (c) => crashes.push(c.trace.split('\n')[0]), offD = (r) => (done = r)
+  g.events.on('crash', offC); g.events.on('complete', offD)
+  while (!done && frames < hz * 200 && crashes.length < 5) {
+    const s = sc(), b = s.player.body, at = (r, c) => (s.level.tiles[r] ?? '')[c] ?? '.'
+    if (s.player !== last) { last = s.player; key('keyup', 32); key('keydown', 39); jumpHeld = 0 } // keys reset on respawn
+    const feet = Math.round(b.bottom / 32), cx = Math.floor((b.right + 10) / 32)
+    const trap = (types, dy) => s.level.traps.some((t) => types.includes(t.type) && t.y === feet + dy && cx >= t.x - (dy ? 1 : 0) && cx < t.x + 3)
+    if ((b.blocked.down || b.touching.down) && !jumpHeld) {
+      const gap = trap(['techDebt', 'doneFlag'], 0) || [0, 1, 2, 3].every((d) => at(feet + d, cx) !== '#')
+      const wall = '#^'.includes(at(feet - 1, cx)) || at(feet - 2, cx) === '#'
+      const stairs = s.level.id === 'monday-01' && Math.floor(b.right / 32) === 75 && feet === 12 // floating stairs
+      const bus = s.traps.some((t) => t.bus?.active && t.driving && t.bus.x - 56 - b.right > 0 && t.bus.x - 56 - b.right < 110)
+      if (gap || wall || stairs || bus || trap(['cow'], -1)) { key('keydown', 32); jumpHeld = hz / 2 }
+    }
+    if (jumpHeld > 0 && --jumpHeld <= 0) key('keyup', 32)
+    T += 1000 / hz; g.step(T, 1000 / hz); frames++
+    if (frames % 600 === 0) await new Promise((r) => setTimeout(r, 0))
+  }
+  key('keyup', 39); key('keyup', 32); g.events.off('crash', offC); g.events.off('complete', offD)
+  return { hz, crashes, done: done && { crashes: done.crashes, s: done.timeMs / 1000 } }
+}
+// sc().restartRun(); run(60, 50); await bot(60)
+```
 
 ## What only a human can judge
 
 - Does the jump feel tight, not floaty or heavy?
 - Are tells readable at full speed, on a phone as well as a desktop?
+- Do the touch buttons sit where thumbs rest? Is anything important hidden behind them?
+- Are the sounds fun, or annoying by the tenth crash?
 - Is the crash message readable before it fades (currently 5 s)?
 - Does each joke land? Read [writing-jokes.md](writing-jokes.md) and be honest.

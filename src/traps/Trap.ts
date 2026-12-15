@@ -3,6 +3,7 @@ import { TILE } from '../config'
 import type { Player } from '../entities/Player'
 import type { CrashCause } from '../game/crashes'
 import type { TrapDef } from '../levels/level'
+import { play } from '../systems/sound'
 
 /** What the level scene hands every trap. */
 export interface TrapContext {
@@ -110,5 +111,6 @@ export function fakeRoad(scene: Phaser.Scene, player: Player, tx: number, ty: nu
 /** The road gives way: the player falls through, the tiles tumble down. */
 export function dropRoad(scene: Phaser.Scene, road: FakeRoad): void {
   ;(road.floor.body as Phaser.Physics.Arcade.StaticBody).enable = false
+  play('drop')
   scene.tweens.add({ targets: road.parts, y: '+=320', angle: { getEnd: () => Phaser.Math.Between(-25, 25) }, duration: 650, ease: 'Quad.easeIn' })
 }
