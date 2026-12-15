@@ -66,10 +66,12 @@ export function Hud({ game, level }: { game: Phaser.Game; level: LevelData }) {
         </div>
       )}
 
+      {crash && <div className="hud-flash" key={`f${crash.crashes}`} />}
       {crash && (
-        <pre className="hud-trace" key={`x${crash.crashes}`} style={{ animationDelay: `0s, ${CRASH_TOAST_MS - 500}ms` }}>
-          {crash.trace}
-        </pre>
+        <div className="hud-trace" key={`x${crash.crashes}`} role="alert" style={{ animationDelay: `0s, 0s, ${CRASH_TOAST_MS - 500}ms` }}>
+          <div className="hud-trace-head">✗ BUILD CRASHED · #{crash.crashes}</div>
+          <pre>{crash.trace}</pre>
+        </div>
       )}
 
       <div className="hud-hint">

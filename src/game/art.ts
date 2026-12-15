@@ -55,6 +55,10 @@ export function makeArt(scene: Phaser.Scene): void {
   paint(scene, 'flag-off', 24, 48, (c, w, h) => flag(c, w, h, false))
   paint(scene, 'flag-on', 24, 48, (c, w, h) => flag(c, w, h, true))
   paint(scene, 'finish', 72, 72, finish)
+  paint(scene, 'patch', TILE, TILE, patch)
+  paint(scene, 'cow', 64, 40, cow)
+  paint(scene, 'bus', 112, 60, microbus)
+  paint(scene, 'done-flag', 44, 56, doneFlag)
 }
 
 function paint(scene: Phaser.Scene, key: string, w: number, h: number, draw: (c: CanvasRenderingContext2D, w: number, h: number) => void) {
@@ -334,4 +338,106 @@ function finish(c: CanvasRenderingContext2D, w: number, h: number) {
   c.font = 'bold 10px monospace'
   c.textAlign = 'center'
   c.fillText('DEPLOYED', w / 2, 21)
+}
+
+/** Tech Debt patch: looks like road, but the asphalt is a shade off and hairline-cracked. */
+function patch(c: CanvasRenderingContext2D) {
+  const T = TILE
+  c.fillStyle = PALETTE.mortar
+  c.fillRect(0, 10, T, T - 10)
+  for (let row = 0; row * 8 < T - 10; row++) {
+    const off = row % 2 ? 8 : 0
+    for (let bx = -off; bx < T; bx += 16) {
+      c.fillStyle = PALETTE.brick
+      c.fillRect(Math.max(bx, 0) + 1, 10 + row * 8 + 1, Math.min(14, bx + 15 - Math.max(bx, 0)), 6)
+    }
+  }
+  c.fillStyle = '#3b3b4a' // a touch lighter and bluer than real road
+  c.fillRect(0, 0, T, 10)
+  c.fillStyle = PALETTE.asphaltEdge
+  c.fillRect(0, 0, T, 2)
+  c.strokeStyle = '#22222b'
+  c.lineWidth = 1
+  c.beginPath()
+  c.moveTo(3, 3); c.lineTo(9, 7); c.lineTo(14, 4); c.lineTo(22, 8); c.lineTo(29, 5)
+  c.stroke()
+}
+
+/** A cow lying in the road, as they do. Wears a "BLOCKER" ticket tag. Faces left. */
+function cow(c: CanvasRenderingContext2D, _w: number, h: number) {
+  const cream = '#e9e1cf', shade = '#c9bfa8', dark = '#3a3330'
+  c.fillStyle = shade
+  c.fillRect(10, h - 6, 14, 6) // folded legs
+  c.fillRect(42, h - 6, 14, 6)
+  c.fillStyle = cream
+  c.beginPath(); c.ellipse(36, h - 15, 24, 13, 0, 0, Math.PI * 2); c.fill() // body
+  c.fillStyle = '#b9ae98'
+  c.beginPath(); c.ellipse(44, h - 20, 7, 5, 0, 0, Math.PI * 2); c.fill() // spot
+  c.fillStyle = cream
+  c.fillRect(4, h - 30, 14, 14) // head
+  c.fillStyle = shade
+  c.fillRect(2, h - 22, 8, 7) // muzzle
+  c.fillStyle = dark
+  c.fillRect(8, h - 26, 2, 2) // eye, half shut
+  c.fillStyle = '#d8cfa8'
+  c.fillRect(5, h - 34, 2, 5) // horns
+  c.fillRect(14, h - 34, 2, 5)
+  c.fillStyle = shade
+  c.fillRect(59, h - 18, 3, 12) // tail
+  // Ticket tag.
+  c.fillStyle = '#d9453d'
+  c.fillRect(24, h - 25, 30, 9)
+  c.fillStyle = '#ffffff'
+  c.font = 'bold 7px monospace'
+  c.fillText('BLOCKER', 25, h - 18)
+}
+
+/** Kathmandu microbus, white with a blue stripe, route board up front. Faces left. */
+function microbus(c: CanvasRenderingContext2D, w: number, h: number) {
+  const body = '#eeeef2', stripe = '#2f5fb3', glass = '#26314a'
+  c.fillStyle = body
+  c.fillRect(4, 10, w - 6, h - 22)
+  c.fillRect(0, 22, 10, h - 34) // snout
+  c.fillStyle = stripe
+  c.fillRect(0, h - 26, w - 2, 5)
+  c.fillStyle = glass
+  c.fillRect(4, 14, 14, 12) // windscreen
+  for (let x = 24; x < w - 12; x += 18) c.fillRect(x, 14, 14, 11) // side windows
+  c.fillStyle = '#f2c53d'
+  c.fillRect(0, h - 20, 4, 4) // headlight
+  // Route board.
+  c.fillStyle = '#1b1820'
+  c.fillRect(6, 2, 40, 9)
+  c.fillStyle = '#ffcf73'
+  c.font = 'bold 7px monospace'
+  c.fillText('RING ROAD', 8, 9)
+  // Open door with the conductor leaning out.
+  c.fillStyle = glass
+  c.fillRect(w - 22, 14, 12, h - 30)
+  c.fillStyle = PALETTE.skin
+  c.fillRect(w - 18, 18, 6, 6)
+  c.fillRect(w - 24, 26, 8, 3) // waving arm
+  c.fillStyle = '#1b1820'
+  c.beginPath(); c.arc(20, h - 10, 8, 0, Math.PI * 2); c.fill() // wheels
+  c.beginPath(); c.arc(w - 22, h - 10, 8, 0, Math.PI * 2); c.fill()
+  c.fillStyle = '#8a8f9c'
+  c.beginPath(); c.arc(20, h - 10, 3, 0, Math.PI * 2); c.fill()
+  c.beginPath(); c.arc(w - 22, h - 10, 3, 0, Math.PI * 2); c.fill()
+}
+
+/** The fake finish: says DONE, not DEPLOYED. A tiny bug sits on the cloth. That's the tell. */
+function doneFlag(c: CanvasRenderingContext2D, _w: number, h: number) {
+  c.fillStyle = '#c9c4dd'
+  c.fillRect(2, 2, 3, h - 2)
+  c.fillStyle = '#5cc27a'
+  c.fillRect(5, 4, 38, 18)
+  c.fillStyle = '#0d0c1a'
+  c.font = 'bold 10px monospace'
+  c.fillText('DONE \u2713', 8, 17)
+  // The bug.
+  c.fillStyle = '#d9453d'
+  c.beginPath(); c.ellipse(38, 19, 3, 2, 0, 0, Math.PI * 2); c.fill()
+  c.fillStyle = '#0d0c1a'
+  c.fillRect(36, 18, 1, 3)
+  c.fillRect(39, 18, 1, 3)
 }

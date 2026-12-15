@@ -17,6 +17,7 @@ g.loop.sleep() // stop the real loop
 let T = 1e6
 const run = (hz, ms) => { const d = 1000 / hz; for (let t = 0; t < ms; t += d) { T += d; g.step(T, d) } }
 const sc = () => g.scene.getScene('level') // re-fetch: scene objects are rebuilt on every respawn
+// sc().traps[i] is the i-th trap in the level JSON
 const key = (type, code) => { // synthetic key with a keyCode Phaser can read
   const e = new KeyboardEvent(type)
   Object.defineProperty(e, 'keyCode', { get: () => code })
@@ -45,6 +46,10 @@ Known baselines (update them when you tune `config.ts` on purpose):
 | Run speed | 220 px/s, starts and stops instantly |
 | Knee drop | 6 tiles: safe with "!"; 7.5 tiles: crash |
 | Respawn | Under 500 ms. Object count and listener counts are the same after every crash. |
+| Tech Debt | Walking across crashes you; jumping clears it; after a respawn it's solid again |
+| Cow | Walking into it stops you without a crash; jumping clears it |
+| Microbus | Walking on crashes you; a jump started 70–160 px before it clears; after a respawn it's parked again |
+| Done flag | Walking on drops you into the pit; jumping clears it and the real finish completes the level |
 
 To check that respawn leaks nothing, compare `sc().children.list.length`, `sc().events.listenerCount('preupdate')` and `sc().physics.world.colliders.length` before and after a few crashes. They must be equal.
 

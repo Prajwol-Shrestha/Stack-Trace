@@ -31,6 +31,8 @@ React to Phaser is a direct method call on the scene: `restartRun()` starts the 
 - `level` is the parsed JSON (`levels/level.ts`).
 - `run` is the only state that outlives a respawn: `crashes`, `checkpoint` (index, `-1` = spawn) and `timeMs`.
 
+**Traps:** after the player, `create()` builds one `Trap` per entry in `level.traps` through `traps/index.ts`. A trap gets `{ scene, player, crash }` and its JSON definition. Traps are thrown away with the scene on respawn, which is why they have no reset code.
+
 **Crash:** freeze, show the burst, emit `crash`, then after `CRASH.freezeMs` call `scene.restart({ level, run })`. `create()` rebuilds everything from the JSON, so traps can never stay half-triggered.
 
 **Finish:** freeze, record the run with `systems/save.ts`, emit `complete`. The scene stays frozen until React calls `restartRun()`.

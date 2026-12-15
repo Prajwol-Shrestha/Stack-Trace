@@ -34,6 +34,7 @@ src/
     crashes.ts         Crash causes and their stack-trace messages
     art.ts             All placeholder art, drawn in code onto canvas textures
   entities/Player.ts   Movement, coyote time, jump buffer, knee tracking, squash/stretch
+  traps/               Trap base class, one file per trap, index.ts registry
   levels/              level.ts (format + loader), *.json levels
   systems/             input.ts (keyboard; touch joins here), save.ts (localStorage)
 docs/                  architecture, levels, writing jokes, testing
@@ -45,7 +46,7 @@ PLAN.md                Design: worlds, traps, surprises, milestones
 These were each learned the hard way. Breaking one tends to produce bugs that only show up on some machines.
 
 1. **Tuning numbers live in `src/config.ts`.** No magic numbers for speeds, timings, distances or sizes elsewhere.
-2. **Levels are data.** A new level or a new placement of an existing trap must not need scene code. See [docs/levels.md](docs/levels.md).
+2. **Levels are data.** A new level or a new placement of an existing trap must not need scene code. New trap types are a class in `src/traps/` plus one line in its registry. See [docs/levels.md](docs/levels.md).
 3. **Respawn rebuilds the scene from JSON.** `scene.restart({ level, run })`. Only `Run` (crashes, checkpoint, time) survives. Never write per-object "reset" code; if something can be half-triggered after a respawn, it's created in the wrong place.
 4. **Player logic runs per physics step, not per frame.** It is called from the world's `WORLD_STEP` event at a fixed 120 Hz, using a step clock, never frame counts or `time.now`. This keeps jumps identical at 60, 120 and 144 Hz.
 5. **Input is read on the scene's `PRE_UPDATE`**, before physics runs on `UPDATE`. Reading it in `update()` makes every press a frame late.
@@ -55,6 +56,8 @@ These were each learned the hard way. Breaking one tends to produce bugs that on
 9. **React StrictMode mounts twice in dev.** The Phaser game is created in an effect and destroyed in its cleanup. Expect Phaser's banner to log twice.
 10. **Phaser talks to React only through `game/events.ts`.** React calls into the scene only via public methods such as `restartRun()`.
 11. **`localStorage` access is always wrapped in try/catch** (`systems/save.ts`). A failed save must never break the game.
+12. **Trap hitboxes are separate invisible zones**, not the image's body. Resizing static Arcade bodies is fiddly; a zone sized exactly is clearer and forgiving by design.
+13. **Tells must be readable.** Speech bubbles go through `Trap.say()`, which keeps them on screen.
 
 ## Content rules
 

@@ -231,7 +231,7 @@ Hazards, pits, instant respawn, checkpoint, crash counter, stack-trace crash mes
 Done when: every trap resets fully on respawn.
 
 ### 3. Traps
-- **Tech Debt patch:** looks like road with a `// TODO` stencil, drops shortly after being stepped on.
+- **Tech Debt patch:** looks like road with a `// TODO` stencil, drops shortly after being stepped on. (3 tiles wide and 120 ms, so you can't just walk across it.)
 - **The Cow (Blocker):** sits still forever; jump over it.
 - **Microbus:** waits, then charges when the player passes a trigger. Can be jumped.
 - **"Done" flag:** slides away once ("Reopened by QA"), then a pit opens. The real finish ("Deployed") is further on.

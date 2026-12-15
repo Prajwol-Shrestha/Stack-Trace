@@ -293,23 +293,54 @@ kbd {
   top: 1.2em;
   left: 50%;
   translate: -50% 0;
-  margin: 0;
-  padding: 0.7em 1em;
-  max-width: 44%;
-  border-left: 3px solid var(--red);
-  border-radius: 4px;
-  background: rgb(13 12 26 / 0.85);
-  color: #c9c4dd;
-  font: inherit;
-  font-size: 0.95em;
-  line-height: 1.5;
-  white-space: pre-wrap;
-  animation: toast-in 0.15s ease-out, fade-out 0.5s ease forwards; /* fade delay set in Hud.tsx */
+  max-width: 52%;
+  border: 1px solid rgb(226 87 76 / 0.7);
+  border-left: 4px solid var(--red);
+  border-radius: 6px;
+  background: rgb(28 12 18 / 0.96);
+  box-shadow: 0 12px 32px rgb(0 0 0 / 0.6), 0 0 24px rgb(226 87 76 / 0.25);
+  overflow: hidden;
+  font-size: 1.1em;
+  animation: toast-in 0.12s ease-out, shake 0.35s ease-out, fade-out 0.5s ease forwards; /* fade delay set in Hud.tsx */
 }
 
-.hud-trace::first-line {
-  color: #ff8b80;
+.hud-trace-head {
+  padding: 0.35em 0.9em;
+  background: var(--red);
+  color: #fff;
+  font-weight: 800;
+  font-size: 0.8em;
+  letter-spacing: 0.08em;
+}
+
+.hud-trace pre {
+  margin: 0;
+  padding: 0.6em 0.9em 0.7em;
+  color: #d8d3ea;
+  font: inherit;
+  line-height: 1.5;
+  white-space: pre-wrap;
+}
+
+.hud-trace pre::first-line {
+  color: #ff9a90;
   font-weight: 700;
+}
+
+/* A quick red pulse at the screen edges on every crash. */
+.hud-flash {
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 0 0 90px rgb(226 87 76 / 0.75);
+  animation: fade-out 0.45s ease-out forwards;
+}
+
+@keyframes shake {
+  0%, 100% { translate: -50% 0; }
+  20% { translate: calc(-50% - 8px) 0; }
+  40% { translate: calc(-50% + 6px) 0; }
+  60% { translate: calc(-50% - 4px) 0; }
+  80% { translate: calc(-50% + 2px) 0; }
 }
 
 @keyframes toast-in {
@@ -453,7 +484,9 @@ kbd {
 .pr-actions button:focus-visible { box-shadow: 0 0 0 3px rgb(43 179 163 / 0.45); }
 
 @media (prefers-reduced-motion: reduce) {
-  .hud-trace, .hud-commit, .results-backdrop { animation: none; }
+  .hud-commit, .results-backdrop { animation: none; }
+  .hud-trace { animation: none; } /* removed after 5 s by Hud.tsx */
+  .hud-flash { display: none; }
 }
 
 .hud-belly {

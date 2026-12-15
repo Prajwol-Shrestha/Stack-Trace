@@ -52,3 +52,21 @@ export const BODY = {
   kneeWarnFallTiles: 5, // the "!" tell appears past this
   crashesPerBellyStage: 5, // "years at a desk"; purely visual, the hitbox never changes
 } as const
+
+// Trap defaults. A level can override any of these per placement with "params".
+export const TRAPS = {
+  techDebt: {
+    width: 3, // tiles; wide enough that you can't just walk across before it drops
+    delayMs: 120, // standing on it -> it drops after this long
+  },
+  cow: {},
+  microbus: {
+    warnMs: 600, // horn + "Khali cha!" + shaking before it pulls out
+    speed: 360, // px/s
+    direction: -1, // -1 drives left (towards a player coming from the left)
+  },
+  doneFlag: {
+    pitWidth: 3, // tiles of road that drop when the flag runs away
+    slideTiles: 6,
+  },
+} as const

@@ -1,5 +1,16 @@
 export type Tile = [x: number, y: number]
 
+/** A trap placed in a level. Positions and trigger are in tiles. */
+export interface TrapDef {
+  type: string
+  x: number
+  y: number
+  /** Trigger zone [x, y, width, height] in tiles, for traps that react to the player passing a point. */
+  trigger?: [x: number, y: number, w: number, h: number]
+  /** Per-placement overrides for this trap type's defaults in config.ts (TRAPS). */
+  params?: Record<string, number>
+}
+
 export interface LevelData {
   id: string
   name: string
@@ -11,6 +22,7 @@ export interface LevelData {
   checkpoints: Tile[]
   /** Finish ("Deployed") tile. */
   finish: Tile
+  traps: TrapDef[]
 }
 
 const SURFACE = 0 // solid with open space above: road

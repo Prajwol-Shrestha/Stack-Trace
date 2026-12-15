@@ -4,6 +4,8 @@ import { Player } from '../entities/Player'
 import { SOLID_TILES, findTiles, toTileGrid, type LevelData, type Tile } from '../levels/level'
 import { recordRun } from '../systems/save'
 import { createInput, type InputState } from '../systems/input'
+import { createTrap } from '../traps'
+import type { Trap } from '../traps/Trap'
 import { BELLY_STAGES, LAYERS, PALETTE, makeArt } from './art'
 import { stackTrace, type CrashCause } from './crashes'
 import { emit } from './events'
@@ -30,6 +32,7 @@ export class LevelScene extends Phaser.Scene {
   private stepClock = 0 // ms of simulated time, advanced per physics step
   private mapHeight = 0
   private frozen = false // crashed or finished: no input, no timer
+  private traps: Trap[] = []
 
   constructor() {
     super('level')
@@ -86,6 +89,10 @@ export class LevelScene extends Phaser.Scene {
       this.overlapZone(x * TILE + TILE / 2, y * TILE + CRASH.hazardInsetTop + h / 2, w, h, () => this.crash('rebar'))
     }
 
+    // Traps: built fresh from JSON on every (re)spawn, so they never need resetting.
+    const ctx = { scene: this, player: this.player, crash: (cause: CrashCause) => this.crash(cause) }
+    this.traps = (this.level.traps ?? []).map((def) => createTrap(ctx, def))
+
     this.level.checkpoints.forEach((t, i) => {
       this.overlapZone(...tileColumn(t), () => {
         if (i <= this.run.checkpoint) return
@@ -124,6 +131,7 @@ export class LevelScene extends Phaser.Scene {
     this.run.timeMs += delta
     if (this.input_.restart) return this.crash('restart')
     if (this.player.y > this.mapHeight + TILE) return this.crash('pit')
+    for (const trap of this.traps) trap.update(delta)
     this.player.syncVisual()
   }
 

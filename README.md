@@ -18,8 +18,8 @@ pnpm build      # type-check and production build
 |---|---|
 | 1. Movement | ✅ |
 | 2. Crashes, checkpoints, results | ✅ |
-| 3. Traps | next |
-| 4. Level 1 and polish | |
+| 3. Traps | ✅ |
+| 4. Level 1 and polish | next |
 
 ## Docs
 
