@@ -10,9 +10,13 @@ const MESSAGES: Record<CrashCause, [error: string, message: string][]> = {
     ['OffByOneError', 'the road ended one tile earlier than expected'],
   ],
   rebar: [
-    ['UnfinishedFloorError', "rebar left for the 'next floor', since 2014"],
-    ['TechnicalDebtException', 'someone will finish this roof later. Not today.'],
-    ['RebarError', 'scope: next floor. Status: you.'],
+    ['UnfinishedFloorError', "rebar left out for the 'next floor', since 2014"],
+    ['RoadmapException', 'floor 4 is on the roadmap. You are on the rebar.'],
+    ['TechnicalDebtException', 'someone will finish this roof later. Not today. Not ever.'],
+    ['FundingPendingError', 'the next floor goes up when the son abroad sends money. You went up first.'],
+    ['TetanusWarning', 'rusty, uncapped, and older than the codebase'],
+    ['WontFixError', 'rebar reported in 2016. Closed: works as intended.'],
+    ['ScopeCreepException', 'started as one floor. The rebar is for floors 2 to 6.'],
   ],
   knees: [
     ['KneeError', 'ten years of sitting, one drop too many'],

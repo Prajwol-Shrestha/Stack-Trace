@@ -93,7 +93,14 @@ export function Hud({ game, level, onExit }: { game: Phaser.Game; level: LevelDa
 
       <div className="hud-stats">
         <span className={time.crashes ? 'hud-crashes bad' : 'hud-crashes'}>✗ {time.crashes} crash{time.crashes === 1 ? '' : 'es'}</span>
-        <span className="hud-time">⏱ {formatTime(time.ms)}</span>
+        <span className="hud-time">
+          ⏱ {formatTime(time.ms)}
+          {note?.costMs && (
+            <span className="hud-cost" key={note.id}>
+              +{note.costMs / 1000}s
+            </span>
+          )}
+        </span>
         {/* Blur after click so Space (jump) can never press a focused button. */}
         <button className="hud-btn" onClick={(e) => (toggle('muted'), e.currentTarget.blur())} aria-pressed={!prefs.muted} title="Sound (M)">
           {prefs.muted ? '🔇' : '🔊'}
@@ -128,7 +135,7 @@ export function Hud({ game, level, onExit }: { game: Phaser.Game; level: LevelDa
 
       {note && (
         <div className={`hud-note ${note.kind}`} key={note.id} style={{ animationDelay: `0s, ${INTERRUPTIONS.notifyMs - 400}ms` }}>
-          <b>{note.kind === 'breach' ? '✉ security@' : '💬 PM'}</b>
+          <b>{note.title ?? (note.kind === 'breach' ? '✉ security@' : '💬 PM')}</b>
           <span>{note.text}</span>
         </div>
       )}

@@ -19,8 +19,38 @@ const BREACHES = [
 ]
 const HUDDLES = ['quick sync on the login button, 5 mins', 'can everyone see my screen?', 'hopping on to align 🙌', 'just a quick one before standup']
 const CALLS = ['Sprint Sync · camera on please 🙂', 'you\'re presenting next', 'can you hear me? I\'m on my phone', 'Login Button Alignment (recurring)']
-const ACCEPTED = ['47 mins. Nothing decided. Follow-up huddle booked.', 'You were on mute the whole time. Nobody noticed.', '"Let\'s take this offline." It was already online.']
-const DECLINED = ['ok, I\'ll just type it out then 📝 (6 paragraphs incoming)', 'np! scheduled a 1-hour meeting instead 📅', 'PM is typing…']
+// What happens after you answer. {title} is the toast's header, {text} its line.
+const ACCEPTED = {
+  huddle: [
+    'Nothing decided. Follow-up huddle booked.',
+    'You were on mute the whole time. Nobody noticed.',
+    '"Let\'s take this offline." It was already online.',
+    'Screen share was the wrong window. Everyone saw your 41 tabs.',
+    'Someone\'s kid joined. Best contribution of the call.',
+  ],
+  call: [
+    '14 people. 2 talked. Action items: "sync again".',
+    'Camera on. Shirt: formal. Shorts: no.',
+    '"Can you hear me now?" ×9. Then the Wi-Fi dropped.',
+    'Recording saved. Nobody will watch it.',
+    'Ended 20 mins late. Next call already started.',
+  ],
+}
+const DECLINED = {
+  huddle: [
+    'ok, I\'ll just type it out then 📝 (6 paragraphs incoming)',
+    'np! I\'ll just huddle the whole channel 👋',
+    'PM is typing…',
+    'cool cool cool. 👍 (the scary 👍)',
+  ],
+  call: [
+    'np! moved it to 6 PM so everyone can join 📅',
+    'declined → "can we talk?" in DMs',
+    'recording sent. 58 minutes. "the important bit is at the end"',
+    'seen. no reply. 😐',
+  ],
+}
+const CALL_LENGTHS = ['47:12', '1:02:33', '38:05', '58:41', '1:21:09']
 const LOADSHEDDING = ['Inverter beeping. Laptop at 12%.', 'Power back at 6 PM. Maybe.', 'Router died first. Of course.', 'Neighbour\'s generator just started.']
 
 /** When and what. Pure: the run's seed gives the same day every respawn. */
@@ -51,6 +81,7 @@ export class Interruptions {
   private readonly plan: { at: number; kind: Kind }[]
   private readonly startedAt: number
   private quietUntil = 0
+  private callKind: 'huddle' | 'call' = 'huddle'
 
   private readonly scene: Phaser.Scene
   private readonly player: Player
@@ -90,15 +121,24 @@ export class Interruptions {
 
   /** A huddle or a video meeting call: the game pauses until React's popup is answered (LevelScene.answerHuddle). */
   private huddle(): void {
-    const video = Math.random() < 0.5 // which app rings doesn't change play
-    emit(this.scene.game, 'interrupt', video ? { kind: 'call', text: pick(CALLS) } : { kind: 'huddle', text: pick(HUDDLES) })
+    this.callKind = Math.random() < 0.5 ? 'call' : 'huddle' // which app rings doesn't change play
+    emit(this.scene.game, 'interrupt', { kind: this.callKind, text: pick(this.callKind === 'call' ? CALLS : HUDDLES) })
     this.scene.scene.pause()
   }
 
   answer(accept: boolean): void {
     if (accept) this.run.timeMs += I.huddleCostMs
+    this.run.lastInterruptMs = this.run.timeMs // the call's cost moves the clock; the next one still waits its gap
     play('ping')
-    emit(this.scene.game, 'interrupt', { kind: 'ping', text: accept ? `${pick(ACCEPTED)} (+${I.huddleCostMs / 1000}s)` : pick(DECLINED) })
+    const k = this.callKind
+    const name = k === 'call' ? 'Call' : 'Huddle'
+    emit(
+      this.scene.game,
+      'interrupt',
+      accept
+        ? { kind: 'callEnded', title: `📞 ${name} ended · ${pick(CALL_LENGTHS)}`, text: pick(ACCEPTED[k]), costMs: I.huddleCostMs }
+        : { kind: 'callDeclined', title: `📵 ${name} declined · PM`, text: pick(DECLINED[k]) },
+    )
   }
 
   private ping(): void {

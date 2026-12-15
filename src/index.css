@@ -714,6 +714,27 @@ html { -webkit-text-size-adjust: 100%; }
 .hud-note.breach { border-color: var(--red); box-shadow: 0 0 0 4px rgb(226 87 76 / 0.25), 0 12px 28px rgb(0 0 0 / 0.6); }
 .hud-note b { font-size: 0.8em; color: var(--amber); letter-spacing: 0.04em; }
 .hud-note.breach b { color: #ff8b80; }
+.hud-note.callEnded { border-color: var(--green); box-shadow: 0 0 0 4px rgb(92 194 122 / 0.2), 0 12px 28px rgb(0 0 0 / 0.6); }
+.hud-note.callEnded b { color: #9be3b1; }
+.hud-note.callDeclined { border-color: var(--red); box-shadow: 0 0 0 4px rgb(226 87 76 / 0.2), 0 12px 28px rgb(0 0 0 / 0.6); }
+.hud-note.callDeclined b { color: #ff8b80; }
+
+/* The time a call cost you, rising off the timer. */
+.hud-time { position: relative; }
+.hud-cost {
+  position: absolute;
+  right: 0;
+  top: 100%;
+  color: var(--red);
+  font-weight: 700;
+  animation: cost-rise 1.6s ease-out forwards;
+}
+@keyframes cost-rise {
+  0% { opacity: 0; translate: 0 -0.4em; scale: 1.6; }
+  15% { opacity: 1; scale: 1; }
+  80% { opacity: 1; }
+  100% { opacity: 0; translate: 0 0.9em; }
+}
 
 .huddle {
   position: absolute;
