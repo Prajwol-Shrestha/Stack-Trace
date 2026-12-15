@@ -32,8 +32,9 @@ export class Microbus extends Trap {
     this.onTrigger(() => {
       const front = cx + dir * 56
       play('horn')
-      this.say(front, bottom - 62, 'Pom pom!', warnMs + 400, '#ffcf73')
-      this.say(cx - dir * 30, bottom - 92, 'Khali cha! (there’s space!)', warnMs + 900)
+      // Bubbles ride with the bus (offsets from its origin: bottom centre).
+      this.say(front - cx, -62, 'Pom pom!', '#ffcf73', this.bus)
+      this.say(-dir * 30, -92, 'Khali cha! (there’s space!)', '#ffffff', this.bus)
       this.scene.tweens.add({ targets: this.bus, y: bottom - 2, duration: 50, yoyo: true, repeat: Math.floor(warnMs / 100) })
       this.scene.time.delayedCall(warnMs, () => {
         this.driving = true

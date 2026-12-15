@@ -55,6 +55,12 @@ export const BODY = {
   crashesPerBellyStage: 5, // "years at a desk"; purely visual, the hitbox never changes
 } as const
 
+// Speech bubbles (trap tells): on screen long enough to read. Time = base + per character.
+export const SPEECH = {
+  baseMs: 1200,
+  msPerChar: 60, // ~16 characters a second, a relaxed reading pace mid-jump
+} as const
+
 // Trap defaults. A level can override any of these per placement with "params".
 export const TRAPS = {
   techDebt: {
@@ -63,7 +69,7 @@ export const TRAPS = {
   },
   cow: {},
   microbus: {
-    warnMs: 600, // horn + "Khali cha!" + shaking before it pulls out
+    warnMs: 800, // horn + "Khali cha!" + shaking before it pulls out
     speed: 360, // px/s
     direction: -1, // -1 drives left (towards a player coming from the left)
   },

@@ -21,7 +21,7 @@ export class DoneFlag extends Trap {
 
     this.onTrigger(() => {
       dropRoad(this.scene, road)
-      this.say(flagX, def.y * TILE - 64, 'Reopened by QA 🐞', 1800, '#ff8b80')
+      this.say(flagX, def.y * TILE - 64, 'Reopened by QA 🐞', '#ff8b80')
       this.scene.tweens.add({ targets: flag, x: flagX + slide, duration: 700, ease: 'Cubic.easeOut' })
     })
   }

@@ -1,5 +1,5 @@
 import Phaser from 'phaser'
-import { TILE } from '../config'
+import { SPEECH, TILE } from '../config'
 import type { Player } from '../entities/Player'
 import type { CrashCause } from '../game/crashes'
 import type { TrapDef } from '../levels/level'
@@ -64,9 +64,13 @@ export abstract class Trap {
   }
 
   /** A speech bubble, for tells: horns, shouts, QA comments. */
-  protected say(x: number, y: number, text: string, ms: number, color = '#ffffff'): Phaser.GameObjects.Text {
+  /**
+   * A speech bubble, shown long enough to read (SPEECH in config) and kept on screen.
+   * With `follow`, it rides along with that object (e.g. a moving bus), offset by (x, y).
+   */
+  protected say(x: number, y: number, text: string, color = '#ffffff', follow?: { x: number; y: number }): Phaser.GameObjects.Text {
     const t = this.scene.add
-      .text(x, y, text, {
+      .text(0, 0, text, {
         fontFamily: 'monospace',
         fontSize: '13px',
         fontStyle: 'bold',
@@ -77,10 +81,15 @@ export abstract class Trap {
       .setOrigin(0.5, 1)
       .setDepth(10)
     // Keep it on screen: a tell you can't read isn't a tell.
-    const view = this.scene.cameras.main.worldView
-    const half = t.width / 2 + 8
-    t.x = Phaser.Math.Clamp(x, view.left + half, view.right - half)
-    this.scene.time.delayedCall(ms, () => t.destroy())
+    const place = () => {
+      const view = this.scene.cameras.main.worldView
+      const half = t.width / 2 + 8
+      t.setPosition(Phaser.Math.Clamp((follow?.x ?? 0) + x, view.left + half, view.right - half), (follow?.y ?? 0) + y)
+    }
+    place()
+    this.scene.events.on(Phaser.Scenes.Events.UPDATE, place)
+    t.once(Phaser.GameObjects.Events.DESTROY, () => this.scene.events.off(Phaser.Scenes.Events.UPDATE, place)) // scene events outlive a restart
+    this.scene.time.delayedCall(SPEECH.baseMs + text.length * SPEECH.msPerChar, () => t.destroy())
     return t
   }
 }

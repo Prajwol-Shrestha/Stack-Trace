@@ -94,7 +94,7 @@ Traps are listed in the level's `traps` array. Each one is built from its defini
 |---|---|---|---|---|
 | `techDebt` | First tile of the patch, **on the road row**. Leave those cells `.` with a pit below. | No: standing on it sets it off | `width` 3, `delayMs` 120 | Off-colour, cracked asphalt stencilled `// TODO` |
 | `cow` | Left tile it lies in (takes 2), resting on the tile below | No | none | It's a cow wearing a BLOCKER tag. It never moves. |
-| `microbus` | Front tile it stands in, resting on the tile below | Yes | `warnMs` 600, `speed` 360, `direction` -1 (drives left) | Shakes, "Pom pom!", "Khali cha! (there's space!)" |
+| `microbus` | Front tile it stands in, resting on the tile below | Yes | `warnMs` 800, `speed` 360, `direction` -1 (drives left) | Shakes, "Pom pom!", "Khali cha! (there's space!)" |
 | `doneFlag` | First tile of the road that drops, **on the road row**. Leave those cells `.` with a pit below. | Yes: put it just before the pit | `pitWidth` 3, `slideTiles` 6 | Says DONE, not DEPLOYED; a bug sits on the cloth |
 
 ## Adding a trap type
