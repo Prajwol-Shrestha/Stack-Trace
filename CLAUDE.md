@@ -67,7 +67,7 @@ The full guide is [docs/writing-jokes.md](docs/writing-jokes.md). In short:
 - **Truthful.** If a working developer wouldn't recognise it, cut it.
 - **Generic names only.** "Framework of the Week", "Model v7", "a popular chat app". No real companies, products, logos or real incidents.
 - **Original.** Genre tropes are fine; copying levels, traps, characters or art from any existing game is not.
-- **Fair.** Every trap and surprise has a tell and can be beaten once understood. It kills you at most once before you can know it.
+- **Random but fair.** Which trap shows up where is random per run (a seed in `Run`), never per respawn: a respawn keeps the layout. Every trap and interruption has a tell, kills you at most once per run, and every seed the bot tests must be beatable.
 - **One level per day, one story.** The week is a single release (the 2px login button) that grows each day; a new day's PM message continues from the last.
 - **Kathmandu details must be accurate** (rebar on roofs, water tanks, tangled wires, cows that never move).
 

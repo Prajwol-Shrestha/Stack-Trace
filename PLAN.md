@@ -31,7 +31,7 @@ Comedic and truthful. Every trap must be something a working developer has actua
 The level should keep breaking the player's expectations, like a codebase does. Original ideas only; genre tropes (hidden blocks, fake exits) are fine, specific levels or traps from other games are not.
 
 **Rules**
-- **Rule of one:** a surprise kills you once. After that you know it, and the next time it shows up it should be the *same* tell, so learning pays off.
+- **Rule of one:** a surprise kills you once *per run*. After that you know it, and the next time it shows up it should be the *same* tell, so learning pays off. (Which trap shows up where is random per run; see "A random day" below.)
 - **Double-cross, sparingly:** once per level, reuse a trap the player has learned and change it. They dodge the known pothole and the safe-looking road after it drops.
 - **About one surprise every 10 seconds**, with a checkpoint right before each new one.
 - **Every surprise is something devs have lived.** If it needs explaining, cut it.
@@ -76,7 +76,31 @@ The game is one sprint week, told as a story. **Each day is one level** (about 9
 | **Friday: Deploy** | 99% progress bars, Friday deploy, production down | Power cut: only your laptop glows |
 | **Weekend: The Trek** (bonus) | Paged while on call on a mountain trail, one bar of signal | Mountain trail |
 
-The trap lists under each day below are a **pool**: each day's level uses the best 5 to 8 of them, introduced alone and then combined, like Monday.
+The trap lists under each day below are a **pool**: each day uses its best 5 to 8, and which one shows up where is random per run (next section).
+
+### A random day
+
+A developer never knows what the day will throw at them, so neither does the player. Two kinds of randomness, both fair:
+
+**1. Random trap slots, shuffled per run**
+- Each day is a hand-built level with **slots**: stretches of road marked in the level JSON, each with the day's trap pool.
+- At the start of a run, a **seed** picks one trap for each slot. Each trap type has a **slot stamp**: the few tiles it needs (a hole under a patch, a pit after a Done flag) plus its placement, pasted into the slot.
+- **The seed lives in `Run`, so a respawn keeps the same layout.** You crash, you respawn at your checkpoint, the same trap waits for you. It kills you once per run, like now.
+- **A fresh run reshuffles:** Retry from the results card, or replaying a day. Every attempt plays differently.
+- Shuffle rules: no trap in two slots in a row; every trap in the pool appears at least once per run; **a checkpoint before every slot.**
+- Fixed set pieces stay hand-made where the joke needs a fixed spot: Monday's rooftop knee lesson, the fake Done flag before the real finish.
+- The results card shows the build number (the seed), e.g. `build #4f2a`, so a good or terrible run can be talked about.
+
+**2. Random interruptions**
+Events that hit at random moments (seeded too, every 12 to 25 s), like a real day:
+- **PM ping:** "quick call? 🙏" slides in over a corner of the screen for 2 s. Harmless, just in the way.
+- **Breach email:** "We take your security seriously." A toast. Harmless.
+- **Cookie banner:** slides in mid-air; bonk your head on it. Tell: a 🍪 peeks in from the screen edge for 1 s first.
+- **Load-shedding:** power cut, the screen goes dark for 3 s except your laptop's glow around you. Tell: the lights flicker twice.
+
+Interruption rules: each has a tell of at least 1 s before it can hurt you; none fire in the 2 s after a respawn or while a trap is going off; at most one at a time. Later days add their own (rate-limit 429s on Wednesday, 2FA codes on Thursday, prod alerts on Friday).
+
+**Guaranteed beatable.** The bot from `docs/testing.md` plays **50 seeds per day at 60 and 144 Hz**, interruptions included. Every seed must finish with 0 crashes, or the day isn't done.
 
 ### The story: one "small change" that grows all week
 
@@ -279,7 +303,16 @@ Playtest notes become changes: jump feel, trap timings, checkpoint spacing, read
 Done when: Monday feels fair and funny to a first-time player.
 *Skipped: Monday is kept as it is. A developer's day isn't tuned either.*
 
-### 6. The week loop
+### 6. A random day (on Monday)
+- Seed in `Run` and a small seeded random function; same seed, same day
+- Trap slots in level JSON, a slot stamp per trap type, the shuffle rules above
+- Monday rebuilt as fixed set pieces plus slots, with a checkpoint before each slot
+- Interruptions: a seeded scheduler plus PM ping, breach email, cookie banner, load-shedding
+- Build number on the results card
+- The bot plays 50 seeds at 60 and 144 Hz, all finished with 0 crashes
+Done when: two fresh runs of Monday play differently, a respawn never changes the layout, and every tested seed is beatable.
+
+### 7. The week loop
 The structure every day plugs into, built with Monday and a rough Tuesday stand-in:
 - Day list and order; a "Next day" button on the results card
 - End-of-day sequence and the day title card (skippable)
@@ -288,8 +321,8 @@ The structure every day plugs into, built with Monday and a rough Tuesday stand-
 - Sprint Retro screen after the last day
 Done when: you can play Monday, go through the transition into Tuesday, quit, and continue where you left off.
 
-### 7 to 11. One day each: Tuesday, Wednesday, Thursday, Friday, Weekend
-Each: its new traps (as classes, from the pool above), its look, its PM message, its level. Same rules as Monday: introduce alone, then combine; a checkpoint before each new trap; a bot run finishes it at 60, 120 and 144 Hz.
+### 8 to 12. One day each: Tuesday, Wednesday, Thursday, Friday, Weekend
+Each: its new traps (as classes with slot stamps, from the pool above), its interruptions, its look, its PM message, its level of set pieces and slots. A checkpoint before each slot; the bot finishes 50 seeds at 60 and 144 Hz.
 
 ### Later (do not build yet)
 - Patch Notes screen: every new day or trap gets a fake changelog entry in the same joking style ("Fixed: cow. Cow is not fixed.")
