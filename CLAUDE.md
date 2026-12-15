@@ -1,0 +1,74 @@
+# CLAUDE.md
+
+Guidance for AI coding agents (Claude Code and others) working in this repository. Humans are welcome too.
+
+**Stack Trace** is a browser troll platformer about developer life in Kathmandu: the level lies to the player, every death is a "crash" shown as a stack trace, and every joke must be something a working developer has actually lived through. The full design is in [PLAN.md](PLAN.md); read it before adding content.
+
+## Commands
+
+```bash
+pnpm install      # pnpm only; there is a pnpm-lock.yaml
+pnpm dev          # Vite dev server on http://localhost:5173
+pnpm build        # tsc -b (strict) + vite build. Must pass before every commit.
+pnpm lint         # oxlint. Must be clean.
+```
+
+There are no unit tests by design. Verification is the build, a clean console, and playtesting (see [docs/testing.md](docs/testing.md)).
+
+## Stack
+
+React 19 + Vite + TypeScript (strict) + Phaser 4. No backend, no accounts, no other frameworks or runtime dependencies. Ask before adding a dependency.
+
+Phaser 4 differs from Phaser 3 in places. Before using a Phaser API, check the installed docs: `node_modules/phaser/skills/<topic>/SKILL.md` (physics-arcade, tilemaps, input-keyboard-mouse-touch, scale-and-responsive, tweens, ...).
+
+## Map
+
+```
+src/
+  main.tsx, App.tsx    React entry; App switches Title <-> Game
+  config.ts            ALL tuning numbers (movement, camera, crash timing, knees, belly)
+  ui/                  React: Title, Game (owns the Phaser.Game), Hud, Results, format
+  game/
+    LevelScene.ts      The one Phaser scene: builds a level from JSON, crash/respawn/finish
+    events.ts          Typed game.events bridge, Phaser -> React
+    crashes.ts         Crash causes and their stack-trace messages
+    art.ts             All placeholder art, drawn in code onto canvas textures
+  entities/Player.ts   Movement, coyote time, jump buffer, knee tracking, squash/stretch
+  levels/              level.ts (format + loader), *.json levels
+  systems/             input.ts (keyboard; touch joins here), save.ts (localStorage)
+docs/                  architecture, levels, writing jokes, testing
+PLAN.md                Design: worlds, traps, surprises, milestones
+```
+
+## Rules that keep the game working
+
+These were each learned the hard way. Breaking one tends to produce bugs that only show up on some machines.
+
+1. **Tuning numbers live in `src/config.ts`.** No magic numbers for speeds, timings, distances or sizes elsewhere.
+2. **Levels are data.** A new level or a new placement of an existing trap must not need scene code. See [docs/levels.md](docs/levels.md).
+3. **Respawn rebuilds the scene from JSON.** `scene.restart({ level, run })`. Only `Run` (crashes, checkpoint, time) survives. Never write per-object "reset" code; if something can be half-triggered after a respawn, it's created in the wrong place.
+4. **Player logic runs per physics step, not per frame.** It is called from the world's `WORLD_STEP` event at a fixed 120 Hz, using a step clock, never frame counts or `time.now`. This keeps jumps identical at 60, 120 and 144 Hz.
+5. **Input is read on the scene's `PRE_UPDATE`**, before physics runs on `UPDATE`. Reading it in `update()` makes every press a frame late.
+6. **Listeners you add to `this.events` survive a scene restart.** Remove them on `SHUTDOWN`. (The physics world removes its own.)
+7. **The physics world survives a restart too, including being paused.** `create()` calls `this.physics.resume()`.
+8. **The player's visual is separate from its physics body** (`player.visual`). Scale, tint and squash the visual; never scale the physics sprite (Arcade bodies scale with it).
+9. **React StrictMode mounts twice in dev.** The Phaser game is created in an effect and destroyed in its cleanup. Expect Phaser's banner to log twice.
+10. **Phaser talks to React only through `game/events.ts`.** React calls into the scene only via public methods such as `restartRun()`.
+11. **`localStorage` access is always wrapped in try/catch** (`systems/save.ts`). A failed save must never break the game.
+
+## Content rules
+
+The full guide is [docs/writing-jokes.md](docs/writing-jokes.md). In short:
+- **Truthful.** If a working developer wouldn't recognise it, cut it.
+- **Generic names only.** "Framework of the Week", "Model v7", "a popular chat app". No real companies, products, logos or real incidents.
+- **Original.** Genre tropes are fine; copying levels, traps, characters or art from any existing game is not.
+- **Fair.** Every trap and surprise has a tell and can be beaten once understood. It kills you at most once before you can know it.
+- **Kathmandu details must be accurate** (rebar on roofs, water tanks, tangled wires, cows that never move).
+
+## Workflow
+
+- **Milestones** are in [PLAN.md](PLAN.md). Build only the current one, then stop so it can be playtested. Don't build "later" items early.
+- **Before committing:** `pnpm build` and `pnpm lint` pass, no console errors in the browser, and anything touching movement is checked at 60 and 120 Hz ([docs/testing.md](docs/testing.md)).
+- **When you finish a milestone,** list what still needs a human playtest. Feel can't be verified by an agent.
+- **Commits:** one per milestone or coherent change. The subject says what changed (`Milestone 2: crashes, checkpoints and results`); the body says why if it isn't obvious.
+- **Shortcuts:** mark a deliberate shortcut with a `ponytail:` comment naming its limit and the upgrade path.

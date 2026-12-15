@@ -1,10 +1,38 @@
 # Stack Trace
 
-*Ship it or crash trying.* A troll platformer about developer life in Kathmandu. See [PLAN.md](PLAN.md).
+*Ship it or crash trying.*
+
+A browser troll platformer about developer life in Kathmandu. You're a developer trying to ship one release across a single sprint week, and the level lies to you the whole way. Every death is a crash with its own stack trace. Every trap is something a working developer has actually lived through.
 
 ```bash
 pnpm install
-pnpm dev
+pnpm dev        # http://localhost:5173
+pnpm build      # type-check and production build
 ```
 
-Controls: arrows or A/D to move; Space, W or Up to jump; R to restart.
+**Controls:** arrows or A/D to move · Space, W or Up to jump (hold for higher) · R to restart from your checkpoint · Esc for the title screen.
+
+## Status
+
+| Milestone | |
+|---|---|
+| 1. Movement | ✅ |
+| 2. Crashes, checkpoints, results | ✅ |
+| 3. Traps | next |
+| 4. Level 1 and polish | |
+
+## Docs
+
+- [PLAN.md](PLAN.md): game design, worlds, traps, milestones
+- [docs/architecture.md](docs/architecture.md): how React and Phaser fit together, the frame order, respawn
+- [docs/levels.md](docs/levels.md): level JSON format and design rules
+- [docs/writing-jokes.md](docs/writing-jokes.md): the bar every joke has to clear
+- [docs/testing.md](docs/testing.md): how changes are verified
+
+## Built with AI
+
+This game is built with [Claude Code](https://claude.com/claude-code), one milestone at a time, with a human playtesting between milestones. [CLAUDE.md](CLAUDE.md) holds the rules the agent works by, and [AGENTS.md](AGENTS.md) points other agents to the same rules.
+
+## Stack
+
+React 19, Vite, TypeScript (strict), Phaser 4. All art is drawn in code. No backend.
