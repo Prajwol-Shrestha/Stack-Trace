@@ -36,10 +36,10 @@ export class Estimate extends Trap {
       ;(z.body as Phaser.Physics.Arcade.StaticBody).enable = i < this.length
       this.segments.push(z)
     }
-    this.scene.add.rectangle(def.x * TILE, top, this.span * TILE, 14, 0x000000, 0.25).setOrigin(0) // the track: where it'll end up
-    this.fill = this.scene.add.rectangle(def.x * TILE, top, TILE, 14, LABELS[0][2]).setOrigin(0).setScale(this.length, 1)
+    this.scene.add.rectangle(def.x * TILE, top, this.span * TILE, 16, 0x000000, 0.25).setOrigin(0) // the track: where it'll end up
+    this.fill = this.scene.add.rectangle(def.x * TILE, top, TILE, 16, LABELS[0][2]).setOrigin(0).setScale(this.length, 1)
     this.label = this.scene.add
-      .text(def.x * TILE + 4, top + 7, LABELS[0][1], { fontFamily: 'monospace', fontSize: '9px', fontStyle: 'bold', color: '#0d0c1a' })
+      .text(def.x * TILE + 4, top + 8, LABELS[0][1], { fontFamily: 'monospace', fontSize: '11px', fontStyle: 'bold', color: '#0d0c1a' })
       .setOrigin(0, 0.5)
     this.onTrigger(() => (this.growing = true))
   }

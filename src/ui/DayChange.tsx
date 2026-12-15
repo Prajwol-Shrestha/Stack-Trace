@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { STORY } from '../config'
 import type { Day } from '../levels/week'
+import { isTouch } from '../systems/input'
 
 /**
  * Between days: walk home at night, the late commit, the clock flips to 09:00, then the day's title card.
@@ -62,7 +63,7 @@ export function DayChange({ day, index, walkHome, onDone }: { day: Day; index: n
           )}
         </div>
       )}
-      <p className="story-skip">any key to skip</p>
+      <p className="story-skip">{isTouch ? 'tap' : 'any key'} to skip</p>
     </main>
   )
 }

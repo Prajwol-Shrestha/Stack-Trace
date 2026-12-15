@@ -25,7 +25,7 @@ export class TechDebt extends Trap {
     })
 
     const stencil = this.scene.add
-      .text((def.x + width / 2) * TILE, def.y * TILE + 6, '// TODO', { fontFamily: 'monospace', fontSize: '9px', fontStyle: 'bold', color: '#c9c4dd' })
+      .text((def.x + width / 2) * TILE, def.y * TILE + 6, '// TODO', { fontFamily: 'monospace', fontSize: '10px', fontStyle: 'bold', color: '#c9c4dd' })
       .setOrigin(0.5)
     this.road.parts.push(stencil)
   }

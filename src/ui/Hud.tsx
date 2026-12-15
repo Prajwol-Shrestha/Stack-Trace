@@ -121,24 +121,36 @@ export function Hud({ game, level, onExit }: { game: Phaser.Game; level: LevelDa
         )}
       </div>
 
-      {commit !== null && (
-        <div className="hud-commit" key={`c${commit}`}>
-          ✓ committed: checkpoint {commit + 1}
-        </div>
-      )}
+      {crash && <div className="hud-flash" key={`f${crash.crashes}`} />}
 
-      {belly !== null && (
-        <div className="hud-belly" key={`b${belly}`}>
-          {BELLY_NOTES[belly]}
-        </div>
-      )}
+      <div className="hud-stack left">
+        {commit !== null && (
+          <div className="hud-commit" key={`c${commit}`}>
+            ✓ committed: checkpoint {commit + 1}
+          </div>
+        )}
 
-      {note && (
-        <div className={`hud-note ${note.kind}`} key={note.id} style={{ animationDelay: `0s, ${INTERRUPTIONS.notifyMs - 400}ms` }}>
-          <b>{note.title ?? (note.kind === 'breach' ? '✉ security@' : '💬 PM')}</b>
-          <span>{note.text}</span>
-        </div>
-      )}
+        {crash && (
+          <div className="hud-trace" key={`x${crash.crashes}`} role="alert" style={{ animationDelay: `0s, 0s, ${CRASH_TOAST_MS - 500}ms` }}>
+            <div className="hud-trace-head">✗ BUILD CRASHED · #{crash.crashes}</div>
+            <pre>{crash.trace}</pre>
+          </div>
+        )}
+      </div>
+
+      <div className="hud-stack right">
+        {note && (
+          <div className={`hud-note ${note.kind}`} key={note.id} style={{ animationDelay: `0s, ${INTERRUPTIONS.notifyMs - 400}ms` }}>
+            <b>{note.title ?? (note.kind === 'breach' ? '✉ security@' : '💬 PM')}</b>
+            <span>{note.text}</span>
+          </div>
+        )}
+        {belly !== null && (
+          <div className="hud-belly" key={`b${belly}`}>
+            {BELLY_NOTES[belly]}
+          </div>
+        )}
+      </div>
 
       {huddle !== null && <div className="huddle-flash" key={huddle.text} />}
       {huddle !== null && (
@@ -151,14 +163,6 @@ export function Hud({ game, level, onExit }: { game: Phaser.Game; level: LevelDa
             <button className="huddle-no" onClick={() => answer(false)}>Decline <kbd>N</kbd></button>
             <button className="huddle-yes" onClick={() => answer(true)}>{huddle.video ? 'Join' : 'Accept'} <kbd>Y</kbd></button>
           </div>
-        </div>
-      )}
-
-      {crash && <div className="hud-flash" key={`f${crash.crashes}`} />}
-      {crash && (
-        <div className="hud-trace" key={`x${crash.crashes}`} role="alert" style={{ animationDelay: `0s, 0s, ${CRASH_TOAST_MS - 500}ms` }}>
-          <div className="hud-trace-head">✗ BUILD CRASHED · #{crash.crashes}</div>
-          <pre>{crash.trace}</pre>
         </div>
       )}
 

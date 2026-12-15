@@ -124,7 +124,7 @@ Traps are listed in the level's `traps` array. Each one is built from its defini
 | `doneFlag` | First tile of the road that drops, **on the road row**. Leave those cells `.` with a pit below. | Yes: put it just before the pit | `pitWidth` 3, `slideTiles` 6 | Says DONE, not DEPLOYED; a bug sits on the cloth |
 | `puddle` | First water tile, **on the road row**. Leave those cells `.` with a pit below. | No: falling in is the crash | `width` 3 | Rain rings on the water, a chappal floating in it |
 | `coffee` | Tile the cup stands in | No: touching it | `boost` 1.4, `boostMs` 2500, `slow` 0.85, `slowMs` 2000 | It's free coffee. Nothing is free. |
-| `meeting` | Left tile of the room, the row it stands in (2 tall) | Yes: the invite | `width` 4, `lockMs` 3000 | 📅 calendar invite bubble |
+| `meeting` | Left tile of the room, the row it stands in (2 tall) | Yes: the invite | `width` 4, `lockMs` 2500 | 📅 calendar invite bubble |
 | `estimate` | First tile of the bar, **on the road row**, over a gap of `span` | Yes: a few tiles before | `start` 3, `span` 10, `growTilesPerSec` 6 | The bar's label: 2 days → Q3 (probably) |
 | `deadline` | Left pole's tile, standing on the row below (8 tiles wide) | Yes | `flipMs` 900 | Harmless: the deadline moves earlier as you pass |
 | `smallChange` | The fake finish tile | Yes: a few tiles before | `slideTiles` (to the real finish) | Harmless: the PM moves the finish |

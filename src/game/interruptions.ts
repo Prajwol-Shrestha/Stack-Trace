@@ -60,7 +60,8 @@ function schedule(seed: number): { at: number; kind: Kind }[] {
   const out: { at: number; kind: Kind }[] = []
   let at = between(I.firstMs)
   for (let i = 0; i < 40; i++) {
-    const options = KINDS.filter((k) => k !== out[i - 1]?.kind) // never the same one twice in a row
+    // Never the same one twice in a row, and one call a day: it stops the game, so a second one is a chore, not a joke.
+    const options = KINDS.filter((k) => k !== out[i - 1]?.kind && !(k === 'huddle' && out.some((o) => o.kind === 'huddle')))
     out.push({ at, kind: options[Math.floor(rnd() * options.length)] })
     at += between(I.gapMs)
   }

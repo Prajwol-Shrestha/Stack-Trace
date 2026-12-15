@@ -25,7 +25,7 @@ export class Meeting extends Trap {
     g.fillStyle(0xcfe6ee, 1).fillRect(left - 2, top - 6, right - left + 4, 8) // roof
     g.fillStyle(0xcfe6ee, 0.7).fillRect(right - 4, top, 4, floor - top) // far door, shut
     g.fillStyle(0x6b5a4a, 1).fillRect(cx - 18, floor - 14, 36, 4) // the table
-    this.scene.add.text(cx, top - 8, 'Room 2B · free', { fontFamily: 'monospace', fontSize: '9px', color: '#cfe6ee' }).setOrigin(0.5, 1)
+    this.scene.add.text(cx, top - 8, 'Room 2B · free', { fontFamily: 'monospace', fontSize: '11px', color: '#cfe6ee' }).setOrigin(0.5, 1)
     const near = this.scene.add.rectangle(left + 2, (top + floor) / 2, 4, floor - top, 0xcfe6ee, 0.7).setVisible(false) // door behind you
 
     this.solid(cx, top - 2, right - left + 4, 8) // roof: walk across it

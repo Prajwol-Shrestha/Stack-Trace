@@ -37,6 +37,7 @@ export const CAMERA = {
   lerp: 0.15,
   deadzoneWidth: 120,
   deadzoneHeight: 80,
+  lookAheadX: 72, // px: you run right into most traps, so the camera shows more road ahead
 } as const
 
 export const CRASH = {
@@ -112,7 +113,7 @@ export const TRAPS = {
   },
   meeting: {
     width: 4, // tiles; 2 tall. Jump onto the roof and across.
-    lockMs: 3000, // walk in: the doors lock for a "quick sync"
+    lockMs: 2500, // walk in: the doors lock for a "quick sync"
   },
   estimate: {
     start: 3, // tiles of bar at "2 days"

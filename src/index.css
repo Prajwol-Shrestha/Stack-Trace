@@ -275,10 +275,19 @@ kbd {
   border-color: rgb(226 87 76 / 0.5);
 }
 
-.hud-commit {
+/* Toasts stack in two columns under the top bar, so two at once never overlap:
+   your own progress and crashes on the left, everyone else (PM, security, your body) on the right. */
+.hud-stack {
   position: absolute;
   top: 4.2em;
-  left: 1.2em;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5em;
+}
+.hud-stack.left { left: 1.2em; align-items: flex-start; max-width: 55%; }
+.hud-stack.right { right: 1.2em; align-items: stretch; width: min(32%, 22em); }
+
+.hud-commit {
   padding: 0.4em 0.8em;
   border-radius: 6px;
   background: rgb(92 194 122 / 0.18);
@@ -288,12 +297,7 @@ kbd {
 }
 
 .hud-trace {
-  /* Top centre, under the top bar: the player respawns bottom-left, so keep the message off them. */
-  position: absolute;
-  top: 4.2em;
-  left: 50%;
-  translate: -50% 0;
-  max-width: 52%;
+  /* Top left, under the top bar; the player respawns near the ground, so it stays off them. */
   border: 1px solid rgb(226 87 76 / 0.7);
   border-left: 4px solid var(--red);
   border-radius: 6px;
@@ -493,9 +497,6 @@ kbd {
 }
 
 .hud-belly {
-  position: absolute;
-  top: 4.2em;
-  right: 1.2em;
   padding: 0.4em 0.8em;
   border-radius: 6px;
   background: rgb(242 180 90 / 0.16);
@@ -694,10 +695,6 @@ html { -webkit-text-size-adjust: 100%; }
 
 /* PM pings and breach emails: OS-style notifications on the right, under the top bar. */
 .hud-note {
-  position: absolute;
-  top: 4.2em;
-  right: 1.2em;
-  width: min(30%, 22em);
   display: flex;
   flex-direction: column;
   gap: 0.3em;

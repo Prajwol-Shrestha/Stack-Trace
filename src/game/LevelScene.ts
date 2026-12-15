@@ -123,6 +123,7 @@ export class LevelScene extends Phaser.Scene {
     cam.setBounds(0, 0, map.widthInPixels, map.heightInPixels)
     cam.startFollow(this.player, true, CAMERA.lerp, CAMERA.lerp)
     cam.setDeadzone(CAMERA.deadzoneWidth, CAMERA.deadzoneHeight)
+    cam.setFollowOffset(-CAMERA.lookAheadX, 0)
 
     // Read input before physics steps this frame (physics runs on UPDATE), so presses aren't a frame late.
     const readInput = createInput(this)
