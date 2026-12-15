@@ -9,7 +9,12 @@ import { Results } from './Results'
 import { Touch } from './Touch'
 import { isTouch } from '../systems/input'
 
-export function Game({ level, onExit }: { level: LevelData; onExit: () => void }) {
+export interface NextStep {
+  label: string
+  go: () => void
+}
+
+export function Game({ level, carried, onComplete, next, onExit }: { level: LevelData; carried: number; onComplete: (r: LevelResult) => void; next: NextStep; onExit: () => void }) {
   const parent = useRef<HTMLDivElement>(null)
   const [game, setGame] = useState<Phaser.Game | null>(null)
   const [result, setResult] = useState<LevelResult | null>(null)
@@ -27,7 +32,7 @@ export function Game({ level, onExit }: { level: LevelData; onExit: () => void }
       render: { roundPixels: true },
       audio: { noAudio: true }, // sounds are our own Web Audio blips (systems/sound.ts)
     })
-    g.scene.add('level', LevelScene, true, { level, run: newRun() } satisfies LevelSceneData)
+    g.scene.add('level', LevelScene, true, { level, run: newRun(carried) } satisfies LevelSceneData)
     const off = on(g, 'complete', setResult)
     setGame(g)
     if (import.meta.env.DEV) Object.assign(window, { game: g }) // for poking at it from devtools
@@ -35,7 +40,12 @@ export function Game({ level, onExit }: { level: LevelData; onExit: () => void }
       off()
       g.destroy(true)
     }
-  }, [level])
+  }, [level]) // eslint-disable-line react-hooks/exhaustive-deps -- carried is read once, at the start of the day
+
+  // Saved the moment the day is finished, before any button on the results card.
+  useEffect(() => {
+    if (result) onComplete(result)
+  }, [result]) // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -65,7 +75,7 @@ export function Game({ level, onExit }: { level: LevelData; onExit: () => void }
       <div ref={parent} className="game" />
       {game && <Hud game={game} level={level} onExit={onExit} />}
       {isTouch && !result && <Touch />}
-      {result && <Results result={result} onRetry={retry} onExit={onExit} />}
+      {result && <Results result={result} onRetry={retry} next={next} onExit={onExit} />}
     </div>
   )
 }

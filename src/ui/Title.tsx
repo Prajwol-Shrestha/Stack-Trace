@@ -1,14 +1,18 @@
 import { useEffect } from 'react'
+import { WEEK } from '../levels/week'
 import { isTouch } from '../systems/input'
+import type { WeekProgress } from '../systems/save'
 
-export function Title({ onStart }: { onStart: () => void }) {
+export function Title({ week, onPlay, onNewWeek, onRetro }: { week: WeekProgress; onPlay: (day: number) => void; onNewWeek: () => void; onRetro: () => void }) {
+  const started = week.reached > 0 || week.done
+  const resume = () => onPlay(week.reached)
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Enter') onStart()
+      if (e.key === 'Enter' && document.activeElement?.tagName !== 'BUTTON') resume() // a focused button handles its own Enter
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [onStart])
+  })
 
   return (
     <main className="title">
@@ -39,10 +43,25 @@ export function Title({ onStart }: { onStart: () => void }) {
           <h1 className="logo">STACK TRACE</h1>
           <p className="tagline">Ship it or crash trying.</p>
 
-          <button className="start" onClick={onStart} autoFocus>
-            <span>▶ Start Monday</span>
+          <button className="start" onClick={resume} autoFocus>
+            <span>{started ? `▶ Continue · ${WEEK[week.reached].name}` : `▶ Start ${WEEK[0].name}`}</span>
             {!isTouch && <kbd>Enter</kbd>}
           </button>
+
+          {started && (
+            <nav className="days" aria-label="Replay a day">
+              {WEEK.slice(0, week.reached + 1).map((d, i) => (
+                <button key={d.id} onClick={() => onPlay(i)} title={`Replay ${d.name}`}>
+                  {week.days[d.id] ? '✓ ' : ''}
+                  {d.name.slice(0, 3)}
+                </button>
+              ))}
+              {week.done && <button onClick={onRetro}>Retro</button>}
+              <button className="days-new" onClick={onNewWeek} title="Start over from Monday; carried crashes are cleared">
+                New week
+              </button>
+            </nav>
+          )}
 
           {isTouch ? (
             <p className="controls">◀ ▶ bottom left to move · ⤒ bottom right to jump (hold for higher) · ↺ restart · turn your phone sideways</p>

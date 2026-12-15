@@ -101,3 +101,10 @@ export const TRAPS = {
     slideTiles: 6,
   },
 } as const
+
+// Between days (ui/DayChange.tsx). Any key or tap skips.
+export const STORY = {
+  walkHomeMs: 3600, // dusk to night, walking home, the late commit
+  clockFlipMs: 700, // 23:47 shown before it flips to 09:00
+  cardMs: 2400, // the day's title card
+} as const

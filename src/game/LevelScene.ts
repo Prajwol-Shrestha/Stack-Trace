@@ -17,7 +17,8 @@ import { Interruptions } from './interruptions'
 
 /** Survives respawns. Everything else in the scene is rebuilt from the level JSON on every respawn. */
 export interface Run {
-  crashes: number
+  crashes: number // this day's
+  carried: number // crashes from earlier days this week: the belly keeps them
   checkpoint: number // index into level.checkpoints, -1 = spawn
   timeMs: number
   seed: number // picks this run's traps and interruptions; a respawn keeps it, a new run rolls a new one
@@ -25,7 +26,7 @@ export interface Run {
   lastInterruptMs: number
 }
 
-export const newRun = (seed = newSeed()): Run => ({ crashes: 0, checkpoint: -1, timeMs: 0, seed, interrupts: 0, lastInterruptMs: -Infinity })
+export const newRun = (carried = 0, seed = newSeed()): Run => ({ crashes: 0, carried, checkpoint: -1, timeMs: 0, seed, interrupts: 0, lastInterruptMs: -Infinity })
 
 export interface LevelSceneData {
   level: LevelData
@@ -88,7 +89,7 @@ export class LevelScene extends Phaser.Scene {
     this.add.image(fx * TILE + TILE / 2, (fy + 1) * TILE, 'finish').setOrigin(0.5, 1)
 
     const start = this.level.checkpoints[this.run.checkpoint] ?? this.level.spawn
-    this.player = new Player(this, start[0] * TILE + TILE / 2, (start[1] + 1) * TILE - PLAYER.height / 2, bellyStage(this.run.crashes))
+    this.player = new Player(this, start[0] * TILE + TILE / 2, (start[1] + 1) * TILE - PLAYER.height / 2, bellyStage(this.run.carried + this.run.crashes))
     this.player.setCollideWorldBounds(true)
     this.physics.add.collider(this.player, ground)
 
@@ -151,7 +152,7 @@ export class LevelScene extends Phaser.Scene {
 
   /** Called from React: start the level over with a fresh run. */
   restartRun(): void {
-    this.scene.restart({ level: this.source, run: newRun() } satisfies LevelSceneData)
+    this.scene.restart({ level: this.source, run: newRun(this.run.carried) } satisfies LevelSceneData)
   }
 
   /** Called from React when the huddle popup is answered: the scene was paused while it rang. */
@@ -176,8 +177,8 @@ export class LevelScene extends Phaser.Scene {
       trace: stackTrace(cause, this.run.crashes, this.level.id, tile, this.run.checkpoint),
       crashes: this.run.crashes,
     })
-    const belly = bellyStage(this.run.crashes)
-    if (belly > bellyStage(this.run.crashes - 1)) emit(this.game, 'belly', { stage: belly })
+    const belly = bellyStage(this.run.carried + this.run.crashes)
+    if (belly > bellyStage(this.run.carried + this.run.crashes - 1)) emit(this.game, 'belly', { stage: belly })
     // Respawn = rebuild the whole level from JSON, so nothing can stay half-triggered.
     this.time.delayedCall(CRASH.freezeMs, () => this.scene.restart({ level: this.source, run: this.run } satisfies LevelSceneData))
   }

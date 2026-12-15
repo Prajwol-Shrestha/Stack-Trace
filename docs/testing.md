@@ -87,7 +87,7 @@ async function bot(hz) {
 }
 // One seed: sc().restartRun(); run(60, 50); await bot(60)
 // Many seeds (a level with slots must pass all of them):
-const startSeed = (seed) => { const s = sc(); s.scene.restart({ level: s.source, run: { crashes: 0, checkpoint: -1, timeMs: 0, seed, interrupts: 0, lastInterruptMs: -Infinity } }); run(60, 50) }
+const startSeed = (seed) => { const s = sc(); s.scene.restart({ level: s.source, run: { crashes: 0, carried: 0, checkpoint: -1, timeMs: 0, seed, interrupts: 0, lastInterruptMs: -Infinity } }); run(60, 50) }
 const results = []
 for (let i = 1; i <= 50; i++) for (const hz of [60, 144]) {
   startSeed(i * 1237 % 65536); const picks = sc().level.slotPicks?.join(',')

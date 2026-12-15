@@ -1,0 +1,19 @@
+import type { LevelData } from './level'
+import monday01 from './monday-01.json'
+import tuesday01 from './tuesday-01.json'
+
+/** One level per day, in order. The Sprint Retro comes after the last one. */
+export interface Day {
+  id: string // also the git branch on the results card: dev/<id>
+  name: string // the title card: MONDAY
+  level: LevelData
+}
+
+// JSON imports are typed from their contents (an empty trap list types as never[]); the scene checks levels at load.
+const asLevel = (json: unknown) => json as LevelData
+
+// ponytail: Tuesday is a stand-in (Monday's traps, shorter road) until Milestone 8 gives it its own.
+export const WEEK: Day[] = [
+  { id: 'monday', name: 'Monday', level: asLevel(monday01) },
+  { id: 'tuesday', name: 'Tuesday', level: asLevel(tuesday01) },
+]

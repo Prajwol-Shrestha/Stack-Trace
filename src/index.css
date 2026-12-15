@@ -757,3 +757,153 @@ html { -webkit-text-size-adjust: 100%; }
 
 .pr-build { margin: 0.35em 0 0; color: var(--muted); font-size: 0.85em; }
 .pr-build code { color: var(--text); }
+
+/* Title: replay a reached day */
+.days { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.7rem; }
+.days button {
+  padding: 0.35rem 0.7rem;
+  border: 1px solid var(--panel-edge);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+.days button:hover, .days button:focus-visible { border-color: var(--teal); outline: none; }
+.days .days-new { margin-left: auto; color: var(--muted); }
+
+/* Between days */
+.story {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  background: #0b0a18;
+  cursor: pointer;
+}
+.story-sky {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(#0b0a18 0%, #1d1838 35%, #3a2a5c 55%, #b8593f 80%, #e7a15e 100%);
+  background-size: 100% 300%;
+  background-position: 0 100%;
+  animation: dusk-to-night var(--walk) ease-in forwards;
+}
+@keyframes dusk-to-night { to { background-position: 0 0; } }
+.story-city {
+  position: absolute;
+  inset: auto 0 12% 0;
+  height: 38%;
+  display: flex;
+  align-items: flex-end;
+  gap: 2%;
+  padding: 0 4%;
+}
+.story-city span { position: relative; flex: 1; background: #120f24; }
+.story-city span:nth-child(odd)::before { /* a water tank on every other roof, as in Kathmandu */
+  content: '';
+  position: absolute;
+  bottom: 100%;
+  left: 30%;
+  width: 22%;
+  height: 1.1em;
+  border-radius: 3px 3px 0 0;
+  background: #120f24;
+}
+.story-window {
+  position: absolute;
+  top: 22%;
+  left: 38%;
+  width: 22%;
+  height: 12%;
+  background: #ffe2a8;
+  box-shadow: 0 0 24px 6px rgb(255 214 140 / 0.55);
+  animation: glow 1.4s ease-in-out infinite alternate;
+}
+@keyframes glow { from { opacity: 0.75; } }
+.story-walker {
+  position: absolute;
+  bottom: 12%;
+  left: 0;
+  font-size: clamp(1.6rem, 5vw, 2.6rem);
+  scale: -1 1; /* the emoji faces left; walk home to the right */
+  animation: walk-home var(--walk) linear forwards;
+}
+@keyframes walk-home { from { left: -6%; } to { left: 104%; } }
+.story-commit {
+  position: absolute;
+  top: 16%;
+  margin: 0;
+  padding: 0.6em 1em;
+  border-radius: 6px;
+  background: rgb(23 21 43 / 0.85);
+  font-size: clamp(0.8rem, 2vw, 1.05rem);
+  opacity: 0;
+  animation: appear 0.3s ease-out forwards;
+  animation-delay: calc(var(--walk) * 0.3);
+}
+@keyframes appear { to { opacity: 1; } }
+.story-card { text-align: center; }
+.story-clock {
+  margin: 0;
+  font-size: clamp(1.6rem, 6vw, 3rem);
+  font-weight: 700;
+  color: var(--amber);
+  animation: flip 0.35s ease-out;
+}
+.story.clock .story-clock { color: var(--muted); }
+@keyframes flip { from { transform: rotateX(90deg); opacity: 0; } }
+.story-card h1 {
+  margin: 0.2em 0 0;
+  font-size: clamp(2.6rem, 12vw, 6rem);
+  letter-spacing: 0.12em;
+  animation: toast-in 0.4s ease-out;
+}
+.story-sub { margin: 0.4em 0 0; color: var(--muted); }
+.story-skip { position: absolute; bottom: 1rem; right: 1.2rem; margin: 0; font-size: 0.75rem; color: rgb(255 255 255 / 0.4); }
+
+/* Sprint Retro */
+.retro {
+  height: 100%;
+  overflow-y: auto;
+  display: grid;
+  place-items: center;
+  padding: 1.5rem;
+  box-sizing: border-box;
+  background: linear-gradient(#151330 0%, #3a2a5c 60%, #7a3f4a 100%);
+}
+.retro-card {
+  width: min(640px, 100%);
+  border: 1px solid var(--panel-edge);
+  border-radius: 10px;
+  background: var(--panel);
+  box-shadow: 0 30px 80px rgb(0 0 0 / 0.5);
+  overflow: hidden;
+  animation: toast-in 0.25s ease-out;
+}
+.retro-card header { padding: 1.1rem 1.3rem 0.4rem; }
+.retro-card h1 { margin: 0; font-size: 1.5rem; }
+.retro-card .muted { color: var(--muted); }
+.retro-days { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+.retro-days th, .retro-days td { white-space: nowrap; padding: 0.45rem 1.3rem 0.45rem 0; text-align: left; border-top: 1px solid var(--panel-edge); }
+.retro-days th { padding-left: 1.3rem; }
+.retro-days td:last-child { white-space: normal; }
+.retro-board { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.8rem; padding: 1rem 1.3rem; }
+.retro-board h2 { margin: 0 0 0.5rem; font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+.sticky {
+  margin: 0;
+  padding: 0.7rem;
+  background: #f2d974;
+  color: #2a2410;
+  font-size: 0.85rem;
+  rotate: -1.5deg;
+  box-shadow: 0 4px 10px rgb(0 0 0 / 0.35);
+}
+.retro-board div:nth-child(2) .sticky { background: #f2a3a3; rotate: 1deg; }
+.sticky.faded { background: #cfcbe0; opacity: 0.6; rotate: 2deg; }
+
+@media (prefers-reduced-motion: reduce) {
+  .story-sky, .story-walker, .story-window, .story-commit, .story-clock, .story-card h1, .retro-card { animation-duration: 0.01ms; }
+}

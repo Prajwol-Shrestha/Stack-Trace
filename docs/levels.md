@@ -95,7 +95,7 @@ About 330 tiles; the bot's fastest clean run is about 45 to 50 s depending on th
 ## Adding a level
 
 1. Create `src/levels/<id>.json`.
-2. Import it where levels are chosen (currently `App.tsx`; a level list will come with more levels).
+2. Add it to `WEEK` in `src/levels/week.ts` (one entry per day, in order; the retro follows the last). Its `brief` continues the story from the day before.
 3. `pnpm build`, then play it through.
 
 ## Traps
