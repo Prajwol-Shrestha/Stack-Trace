@@ -18,19 +18,24 @@ export class Monkey extends Trap {
     super(ctx, def)
     const M = TRAPS.monkey
     const ground = (def.y + 1) * TILE
-    const monkey = this.scene.add.text((def.x + 0.5) * TILE, ground, '🐒', { fontSize: '22px' }).setOrigin(0.5, 1)
-    this.scene.physics.add.existing(monkey)
-    const body = monkey.body as Phaser.Physics.Arcade.Body
-    body.setAllowGravity(false).setSize(18, 18).setOffset(4, 8)
-    this.scene.physics.add.overlap(this.player, monkey, () => this.ctx.crash('monkey'))
+    // A troop: the first one sits in plain view, the rest wait behind it, further up the trail.
+    const troop = Array.from({ length: this.param(M, 'count') }, (_, i) => {
+      const monkey = this.scene.add.text((def.x + 0.5) * TILE + i * this.param(M, 'spacing'), ground, '🐒', { fontSize: '22px' }).setOrigin(0.5, 1)
+      this.scene.physics.add.existing(monkey)
+      ;(monkey.body as Phaser.Physics.Arcade.Body).setAllowGravity(false).setSize(18, 18).setOffset(4, 8)
+      this.scene.physics.add.overlap(this.player, monkey, () => this.ctx.crash('monkey'))
+      return monkey
+    })
 
     this.onTrigger(() => {
       play('ping')
-      this.say(monkey.x, ground - 40, '🐒 wants your phone', '#ffcf73')
+      this.say(troop[0].x, ground - 40, '🐒 wants your phone', '#ffcf73')
       this.scene.time.delayedCall(this.param(M, 'warnMs'), () => {
-        body.setVelocityX(-this.param(M, 'speed'))
-        this.scene.tweens.add({ targets: monkey, angle: -12, duration: 90, yoyo: true, repeat: -1 })
-        this.movers.push(monkey)
+        for (const monkey of troop) {
+          ;(monkey.body as Phaser.Physics.Arcade.Body).setVelocityX(-this.param(M, 'speed'))
+          this.scene.tweens.add({ targets: monkey, angle: -12, duration: 90, yoyo: true, repeat: -1 })
+          this.movers.push(monkey)
+        }
       })
     })
   }

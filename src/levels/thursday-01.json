@@ -121,6 +121,47 @@
     "legacy",
     "typosquat",
     "techDebt",
-    "rebar"
+    "rebar",
+    "repaved"
+  ],
+  "ambushes": [
+    [
+      8,
+      15
+    ],
+    [
+      17,
+      15
+    ],
+    [
+      40,
+      15
+    ],
+    [
+      63,
+      15
+    ],
+    [
+      86,
+      15
+    ],
+    [
+      119,
+      15
+    ],
+    [
+      142,
+      15
+    ],
+    [
+      165,
+      15
+    ]
+  ],
+  "ambushPool": [
+    "none",
+    "sinkhole",
+    "popRebar",
+    "overlay"
   ]
 }

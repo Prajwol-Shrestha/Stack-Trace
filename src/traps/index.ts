@@ -10,6 +10,9 @@ import { Freeze } from './Freeze'
 import { FridayDeploy } from './FridayDeploy'
 import { Monkey } from './Monkey'
 import { NoSignal } from './NoSignal'
+import { Overlay } from './Overlay'
+import { PopRebar } from './PopRebar'
+import { Sinkhole } from './Sinkhole'
 import { Popup } from './Popup'
 import { ProdDown } from './ProdDown'
 import { Progress } from './Progress'
@@ -62,6 +65,10 @@ const TRAP_TYPES = {
   monkey: Monkey,
   bridge: Bridge,
   noSignal: NoSignal,
+  // Ambushes
+  sinkhole: Sinkhole,
+  popRebar: PopRebar,
+  overlay: Overlay,
 } satisfies Record<string, new (ctx: TrapContext, def: TrapDef) => Trap>
 
 export function createTrap(ctx: TrapContext, def: TrapDef): Trap {

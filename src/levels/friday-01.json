@@ -146,6 +146,47 @@
     "popup",
     "freeze",
     "techDebt",
-    "legacy"
+    "legacy",
+    "repaved"
+  ],
+  "ambushes": [
+    [
+      8,
+      15
+    ],
+    [
+      17,
+      15
+    ],
+    [
+      40,
+      15
+    ],
+    [
+      63,
+      15
+    ],
+    [
+      86,
+      15
+    ],
+    [
+      134,
+      15
+    ],
+    [
+      157,
+      15
+    ],
+    [
+      180,
+      15
+    ]
+  ],
+  "ambushPool": [
+    "none",
+    "sinkhole",
+    "popRebar",
+    "overlay"
   ]
 }

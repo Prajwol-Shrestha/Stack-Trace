@@ -130,13 +130,9 @@ export function Hud({ game, level, onExit }: { game: Phaser.Game; level: LevelDa
           </div>
         )}
 
-        {crash && (
-          <div className="hud-trace" key={`x${crash.crashes}`} role="alert" style={{ animationDelay: `0s, 0s, ${CRASH_TOAST_MS - 500}ms` }}>
-            <div className="hud-trace-head">✗ BUILD CRASHED · #{crash.crashes}</div>
-            <pre>{crash.trace}</pre>
-          </div>
-        )}
       </div>
+
+      {crash && <CrashCard key={`x${crash.crashes}`} crash={crash} />}
 
       <div className="hud-stack right">
         {note && (
@@ -183,4 +179,21 @@ const BELLY_NOTES: Record<number, string> = {
   1: '+1 belly · 5 crashes ≈ 5 years of sitting',
   2: '+1 belly · chair now shaped like you',
   3: 'Back pain unlocked · standing desk ordered, never used',
+}
+
+/**
+ * The crash, centre top, big: the joke is the error message, so it's the first thing you read.
+ * "Name: message" is split so the message is the headline; the stack frames stay small.
+ */
+function CrashCard({ crash }: { crash: CrashInfo }) {
+  const [first, ...frames] = crash.trace.split('\n')
+  const at = first.indexOf(': ')
+  return (
+    <div className="hud-trace" role="alert" style={{ animationDelay: `0s, 0s, ${CRASH_TOAST_MS - 500}ms` }}>
+      <div className="hud-trace-head">✗ BUILD CRASHED · #{crash.crashes}</div>
+      <div className="hud-trace-error">{first.slice(0, at)}</div>
+      <div className="hud-trace-message">{first.slice(at + 2)}</div>
+      <pre>{frames.join('\n')}</pre>
+    </div>
+  )
 }

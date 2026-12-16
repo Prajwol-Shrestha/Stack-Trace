@@ -21,6 +21,8 @@ const BOTTOMLESS = 32 // rows; deeper than any level
  */
 const STAMPS: Record<string, Stamp> = {
   pothole: { tiles: hole(6, 3) },
+  // A one-tile pothole, freshly "repaved" on the far side: the small hop lands on the patch. Clear all three.
+  repaved: { tiles: hole(6, 3), traps: (x, y) => [{ type: 'techDebt', x: x + 7, y, params: { width: 2 } }] },
   rebar: { tiles: [[7, -1, '^'], [8, -1, '^']] },
   techDebt: { tiles: hole(6, 3), traps: (x, y) => [{ type: 'techDebt', x: x + 6, y }] },
   cow: { traps: (x, y) => [{ type: 'cow', x: x + 7, y: y - 1 }] },
@@ -43,7 +45,8 @@ const STAMPS: Record<string, Stamp> = {
   // Friday
   progress: { tiles: hole(4, 10), traps: (x, y) => [{ type: 'progress', x: x + 4, y, trigger: [x + 1, 0, 1, 99] }] },
   popup: { tiles: hole(4, 7), traps: (x, y) => [{ type: 'popup', x: x + 4, y }] },
-  freeze: { traps: (x, y) => [{ type: 'freeze', x: x + 10, y: y - 1, trigger: [x + 4, 0, 1, 99] }] },
+  // Close enough that, running flat out, it lands on you. The shadow marks the spot.
+  freeze: { traps: (x, y) => [{ type: 'freeze', x: x + 10, y: y - 1, trigger: [x + 8, 0, 1, 99] }] },
   // Floating steps up to a ledge over the road; the road underneath stays clear. The incident waits at the ledge's end.
   fridayDeploy: {
     tiles: [...[3, 4].map((dx): [number, number, string] => [dx, -3, '#']), ...[6, 7, 8, 9, 10, 11, 12].map((dx): [number, number, string] => [dx, -6, '#'])],
@@ -55,6 +58,18 @@ const STAMPS: Record<string, Stamp> = {
     tiles: [...hole(4, 8), ...[5, 6, 7, 8, 9, 10].map((dx): [number, number, string] => [dx, -2, '#'])],
     traps: (x, y) => [{ type: 'typosquat', x: x + 4, y }],
   },
+}
+
+/**
+ * Ambushes: small traps on the calm road between the obvious ones (the run-up, the landing after a
+ * trap, the stretch before a checkpoint). Each fits in AMBUSH_WIDTH tiles of flat road.
+ */
+const AMBUSH_WIDTH = 4
+const AMBUSHES: Record<string, Stamp> = {
+  none: {},
+  sinkhole: { tiles: hole(1, 2), traps: (x, y) => [{ type: 'sinkhole', x: x + 1, y }] },
+  popRebar: { traps: (x, y) => [{ type: 'popRebar', x: x + 2, y: y - 1 }] },
+  overlay: { tiles: hole(2, 2), traps: (x, y) => [{ type: 'overlay', x: x + 2, y }] },
 }
 
 /**
@@ -76,6 +91,8 @@ export function rollLevel(source: LevelData, seed: number): LevelData {
   const slots = source.slots ?? []
   if (!slots.length) return source
   const pool = source.pool ?? []
+  const ambushPool = source.ambushPool ?? []
+  for (const name of ambushPool) if (!AMBUSHES[name]) throw new Error(`${source.id}: ambush "${name}" unknown. Known: ${Object.keys(AMBUSHES).join(', ')}`)
   for (const name of pool) if (!STAMPS[name]) throw new Error(`${source.id}: pool item "${name}" has no stamp. Known: ${Object.keys(STAMPS).join(', ')}`)
   if (!pool.length) throw new Error(`${source.id}: has slots but no pool`)
 
@@ -88,13 +105,21 @@ export function rollLevel(source: LevelData, seed: number): LevelData {
     for (const [dx, dy, ch] of stamp.tiles ?? []) if (rows[y + dy]) rows[y + dy][x + dx] = ch
     traps.push(...(stamp.traps?.(x, y) ?? []))
   })
-  return { ...source, tiles: rows.map((r) => r.join('')), traps, slotPicks: picks }
+  const spots = ambushPool.length ? (source.ambushes ?? []) : []
+  const ambushPicks = pickSlots(ambushPool, spots.length, seeded(seed ^ 0x5bd1e995))
+  spots.forEach(([x, y], i) => {
+    assertFlatRoad(source, [x, y], AMBUSH_WIDTH)
+    const stamp = AMBUSHES[ambushPicks[i]]
+    for (const [dx, dy, ch] of stamp.tiles ?? []) if (rows[y + dy]) rows[y + dy][x + dx] = ch
+    traps.push(...(stamp.traps?.(x, y) ?? []))
+  })
+  return { ...source, tiles: rows.map((r) => r.join('')), traps, slotPicks: picks, ambushPicks }
 }
 
 /** A slot must be plain road with headroom, so every stamp fits. Throws at load if a level breaks that. */
-function assertFlatRoad(level: LevelData, [x, y]: Tile): void {
-  for (let dx = 0; dx < SLOT.width; dx++) {
+function assertFlatRoad(level: LevelData, [x, y]: Tile, width: number = SLOT.width): void {
+  for (let dx = 0; dx < width; dx++) {
     const ok = level.tiles[y]?.[x + dx] === '#' && [1, 2, 3, 4].every((up) => level.tiles[y - up]?.[x + dx] === '.')
-    if (!ok) throw new Error(`${level.id}: slot at ${x},${y} needs ${SLOT.width} tiles of flat road with 4 tiles of headroom (column ${x + dx})`)
+    if (!ok) throw new Error(`${level.id}: slot at ${x},${y} needs ${width} tiles of flat road with 4 tiles of headroom (column ${x + dx})`)
   }
 }

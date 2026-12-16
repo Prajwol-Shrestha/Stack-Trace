@@ -159,7 +159,7 @@ export const TRAPS = {
   flaky: {
     width: 4, // tiles of platform
     gap: 2, // tiles of pit each side (for the crash zone)
-    passMs: 2400, // ✓ PASS: solid
+    passMs: 1900, // ✓ PASS: solid
     warnMs: 800, // ⚠ flaky?: still solid, flickering. Enough to cross if you're already on it.
     failMs: 1200, // ✗ FAIL: not there
     flickerMs: 90,
@@ -167,8 +167,8 @@ export const TRAPS = {
   envLeak: {
     warnMs: 900, // from the key dropping to the bots arriving
     count: 3, // bots in the swarm
-    spacing: 26, // px between them
-    speed: 240, // px/s, leftwards to the key
+    spacing: 60, // px between them: one jump clears the swarm only if you jump late
+    speed: 260, // px/s, leftwards to the key
   },
   typosquat: {
     width: 8, // tiles of fake bridge (the pit)
@@ -182,20 +182,22 @@ export const TRAPS = {
   // Friday
   progress: {
     span: 10, // tiles: the pit, and where 100% would be
-    missingTiles: 2, // the 1% that never comes; one jump clears it
+    missingTiles: 3, // the 1% that never comes; a full jump clears it
     start: 1, // tiles filled at first
     fillTilesPerSec: 10, // well ahead of you
     etaMs: 900, // the ETA changes this often once it's stuck
   },
   prodDown: {
     width: 24, // tiles of road that fall away
-    collapseTilesPerSec: 5.5, // you run ~6.9 tiles/s: keep running and it never catches you
-    headStartTiles: 1.5, // it starts this far behind the first tile
+    collapseTilesPerSec: 6.2, // you run ~6.9 tiles/s: keep running and it never catches you
+    headStartTiles: 1, // it starts this far behind the first tile
     flashMs: 400, // the red flash with the siren
+    gapAt: 13, // a hole this many tiles in, already gone: jump it mid-panic (0: none)
+    gapW: 2,
   },
   dns: {
     gateMs: 4500, // how long the gate is "resolving" while DNS fires at you
-    shotMs: 1100, // one NXDOMAIN this often
+    shotMs: 1100, // one NXDOMAIN about this often, on an uneven beat (RHYTHM in Dns.ts)
     shotSpeed: 180, // px/s
     shotRangePx: 600, // a shot is gone this far left of DNS
   },
@@ -211,7 +213,23 @@ export const TRAPS = {
   },
   freeze: {
     fallPx: 260, // drops from this high
-    fallMs: 350,
+    fallMs: 350, // the trigger is close enough that, running flat out, it lands on you
+  },
+  // Ambushes: on the calm road between the obvious traps
+  sinkhole: {
+    width: 2, // tiles that cave
+    delayMs: 60, // you can't walk off it in time
+    markAlpha: 0.35, // the spray-paint tell, half worn off
+  },
+  popRebar: {
+    rangePx: 70, // it springs when you're this close
+    riseMs: 110,
+    tipsPx: 5, // how much shows before it springs
+  },
+  overlay: {
+    width: 2, // tiles of gap (a short hop clears it)
+    upTiles: 2, // empty rows between the road and the block: a full jump bonks, a hop goes under
+    outlineAlpha: 0.08, // the 1px border nobody removed
   },
   noSignal: {
     width: 26, // tiles with no signal
@@ -219,13 +237,17 @@ export const TRAPS = {
   },
   // Weekend
   monkey: {
-    warnMs: 700, // "wants your phone" before it charges
-    speed: 200, // px/s toward you
+    warnMs: 450, // "wants your phone" before it charges
+    speed: 230, // px/s toward you
+    count: 2, // a troop: you land from the first one into the second
+    spacing: 400, // px between them: you land, and the second one is right there
     goneBehindPx: 400, // it leaves once this far behind you
   },
   bridge: {
     width: 18, // planks
-    dropMs: 380, // a touched plank drops this long after; you cross one in ~145 ms
+    dropMs: 260, // a touched plank drops this long after; you cross one in ~145 ms
+    missingAt: 10, // these planks are already gone (0: none): jump mid-bridge
+    missingW: 2,
     sagPx: 10, // the ropes' sag (drawn only)
   },
 } as const

@@ -85,11 +85,31 @@ A day is hand-built set pieces plus **slots**: stretches of flat road that get o
 | `envLeak` | A leaked key at the slot start; scraper bots run in from the far end to grab it |
 | `legacy` | A "DO NOT TOUCH" legacy door in the road |
 | `typosquat` | An 8-tile pit: `left-padd` at road level (fake), the real `left-pad` bridge 2 rows up |
-| `monkey` | A temple monkey on the road that charges you for your phone after a tell |
-| `progress` | A 10-tile pit with a deploy progress bar that fills to 99% and stops 2 tiles short |
+| `monkey` | A troop of two temple monkeys that charge you for your phone after a tell; you land from the first into the second |
+| `repaved` | A 1-tile pothole whose far side is a fresh 2-tile patch that drops: the small hop lands on it. Clear all three |
+| `progress` | A 10-tile pit with a deploy progress bar that fills to 99% and stops 3 tiles short |
 | `popup` | A 7-tile pit with an update dialog over it: the big blue "Restart now" drops you, the small grey "Later" holds |
 | `freeze` | A giant ⏸ CODE FREEZE drops onto the road ahead of you (its shadow is there all along); jump it |
 | `fridayDeploy` | Floating steps up to a ledge over the road, ending in a 🔥 incident; the road underneath is safe |
+
+## Ambushes
+
+The slots are where a player expects a trap. Ambushes are where they don't: the calm 4 tiles of road
+right after a trap (just before the next checkpoint, so dying there sends you back past the trap you
+just beat) and the spawn run-up. A level lists the spots in `ambushes` (`[x, y]`, y = road row, 4 tiles
+of flat road with headroom) and what may go there in `ambushPool`; each run fills every spot from the
+seed, like slots (`ambushPicks`). Tells are subtle on purpose, but every one has one, and it's learnable
+after one death.
+
+| Ambush | What happens | Tell | Beat it |
+|---|---|---|---|
+| `none` | Nothing. Keeps you guessing | | |
+| `sinkhole` | 2 tiles of normal-looking road cave in as you step on them | A faint orange "PIPE" spray mark | Jump it |
+| `popRebar` | Rebar springs out of the road when you walk up to it (not when you land near it) | The tips poke out of the road | Jump before you're on it |
+| `overlay` | A 2-tile gap with an invisible block 2 tiles up; a full jump bonks your head and drops you in | A 1px outline at 8% opacity | Walk to the very edge, tap jump |
+
+Add spots by hand: the 4 tiles before each checkpoint and
+one in the spawn run-up, wherever that's flat, clear road. Monday's pool leaves out `overlay`.
 
 ## Level 1 (monday-01) layout
 
@@ -150,6 +170,9 @@ Traps are listed in the level's `traps` array. Each one is built from its defini
 | `fridayDeploy` | Tile the fire stands in, at the end of the ledge; the steps and ledge are tiles | No: touching the fire | none | "🚀 shortcut: just deploy it, it's Friday →", INCIDENT #1 |
 | `monkey` | Tile it sits in, standing on the row below | Yes: "🐒 wants your phone", then it charges | `warnMs` 700, `speed` 200, `goneBehindPx` 400 | The tell, then it runs left at you |
 | `bridge` | First plank, **on the road row** (cells empty, gorge below) | No: each plank drops `dropMs` after you touch it; the pager goes off on the first | `width` 18, `dropMs` 380, `sagPx` 10 | Ropes, "📶 1 bar here", "📟 PAGER" |
+| `sinkhole` | First tile, **on the road row** (cells empty, pit below) | No: stepping on it | `width` 2, `delayMs` 60, `markAlpha` 0.35 | Faint "PIPE" mark |
+| `popRebar` | The tile it stands in (on the road row below) | No: walking up within `rangePx` | `rangePx` 70, `riseMs` 110, `tipsPx` 5 | Tips in the road |
+| `overlay` | First tile of the gap, **on the road row** (the block starts a tile before) | No | `width` 2, `upTiles` 2, `outlineAlpha` 0.08 | Faint outline; shows itself once hit |
 | `dns` | Bottom tile of the gate (3 tall); DNS sits 3 tiles past it | Yes: it starts resolving and firing | `gateMs` 4500, `shotMs` 1100, `shotSpeed` 180, `shotRangePx` 600 | The boss and its "resolving…" label; shots roll along the road. Then "it was DNS" |
 | `womm` | First tile, **on the road row**, over a 3-tile pit | Yes: where it counts as reached (kept in `run.seen`) | `width` 3, `delayMs` 120 | First time: "✓ works on my machine", solid. After a respawn behind it: "🚀 deployed to prod", drops |
 | `popup` | First tile of the pit, **on the road row** | No: landing on "Restart now" | `restartW` 3, `laterAt` 4, `laterW` 3, `delayMs` 120 | Big blue button vs small grey one |

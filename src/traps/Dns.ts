@@ -6,6 +6,8 @@ import { Trap, type TrapContext } from './Trap'
 
 const RESOLVING = ['resolving prod.button…', 'TTL: 300 s. Waiting.', 'flushed cache. Still no.', 'it’s not DNS', 'there’s no way it’s DNS']
 const SHOTS = ['NXDOMAIN', 'SERVFAIL', 'TIMEOUT', 'REFUSED']
+/** Gaps between shots, as multiples of shotMs: uneven, so you can't jump on a beat. */
+const RHYTHM = [1, 0.55, 1.3, 0.5, 1.1, 0.6]
 
 /**
  * It's DNS (the boss): the gate before the finish is "resolving", and DNS sits behind it firing
@@ -42,7 +44,12 @@ export class Dns extends Trap {
       const shotMs = this.param(D, 'shotMs')
       let i = 0
       const tick = this.scene.time.addEvent({ delay: gateMs / RESOLVING.length, loop: true, callback: () => label.setText(`🌐 ${RESOLVING[i++ % RESOLVING.length]}`) })
-      const fire = this.scene.time.addEvent({ delay: shotMs, startAt: shotMs / 2, loop: true, callback: () => this.shoot(ground) })
+      let n = 0
+      const next = () => {
+        this.shoot(ground)
+        fire = this.scene.time.delayedCall(shotMs * RHYTHM[n++ % RHYTHM.length], next)
+      }
+      let fire = this.scene.time.delayedCall(shotMs / 2, next)
       this.scene.time.delayedCall(gateMs, () => {
         tick.remove()
         fire.remove()

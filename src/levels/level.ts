@@ -29,6 +29,11 @@ export interface LevelData {
   slotPicks?: string[]
   /** Slot contents this level draws from, e.g. ["techDebt", "cow", "microbus", "rebar", "pothole"]. */
   pool?: string[]
+  /** Spots of 4 tiles of flat road between the obvious traps, each given a small ambush per run from `ambushPool`. */
+  ambushes?: Tile[]
+  ambushPool?: string[]
+  /** Set by rollLevel: what this run put in each ambush spot. */
+  ambushPicks?: string[]
   /** The day's weather and backdrop. Default: dusk. */
   look?: 'dusk' | 'monsoon' | 'cowork' | 'night' | 'blackout' | 'trek'
   /** Interruptions only this day has, on top of everyone's (e.g. ["rateLimit"]). */

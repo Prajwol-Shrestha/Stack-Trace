@@ -1,6 +1,6 @@
 // Death messages, written as stack traces. Each cause has a few so repeat crashes stay funny.
 
-export type CrashCause = 'pit' | 'rebar' | 'knees' | 'microbus' | 'cow' | 'puddle' | 'hallucination' | 'deprecated' | 'flaky' | 'bots' | 'legacy' | 'typosquat' | 'lgtm' | 'progress' | 'prodDown' | 'friday' | 'monkey' | 'bridge' | 'womm' | 'popup' | 'freeze' | 'escalated' | 'dns' | 'restart'
+export type CrashCause = 'pit' | 'rebar' | 'knees' | 'microbus' | 'cow' | 'puddle' | 'hallucination' | 'deprecated' | 'flaky' | 'bots' | 'legacy' | 'typosquat' | 'lgtm' | 'progress' | 'prodDown' | 'friday' | 'monkey' | 'bridge' | 'womm' | 'popup' | 'freeze' | 'escalated' | 'dns' | 'sinkhole' | 'overlay' | 'restart'
 
 const MESSAGES: Record<CrashCause, [error: string, message: string][]> = {
   pit: [
@@ -120,6 +120,16 @@ const MESSAGES: Record<CrashCause, [error: string, message: string][]> = {
     ['NXDOMAIN', 'it was DNS. It is always DNS.'],
     ['DNSResolutionError', '"it can\u2019t be DNS" (it was DNS)'],
     ['SERVFAIL', 'hit by a DNS error. Propagation: up to 48 hours.'],
+  ],
+  sinkhole: [
+    ['PipelineError', 'the pipeline crew dug here in 2019. They\u2019ll fill it in next fiscal year.'],
+    ['RoadNotFound', 'it looked like road. So did the last PR.'],
+    ['UndefinedBehavior', 'the road was there. Then it was a hole. Both are valid.'],
+  ],
+  overlay: [
+    ['ClickInterceptedError', 'element <div class="overlay"> would receive the click'],
+    ['ZIndexWar', 'z-index: 9999 vs your head. z-index won.'],
+    ['InvisibleElementException', 'opacity: 0 is not display: none'],
   ],
   escalated: [
     ['IncidentEscalated', 'no signal for 6 s. The VP of Engineering has joined the call.'],

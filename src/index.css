@@ -297,15 +297,19 @@ kbd {
 }
 
 .hud-trace {
-  /* Top left, under the top bar; the player respawns near the ground, so it stays off them. */
-  border: 1px solid rgb(226 87 76 / 0.7);
-  border-left: 4px solid var(--red);
-  border-radius: 6px;
-  background: rgb(28 12 18 / 0.96);
-  box-shadow: 0 12px 32px rgb(0 0 0 / 0.6), 0 0 24px rgb(226 87 76 / 0.25);
+  /* Centre top, big: the error message is the joke. The player respawns near the ground, below it. */
+  position: absolute;
+  top: 14%;
+  left: 50%;
+  translate: -50% 0;
+  width: min(78%, 40em);
+  border: 2px solid var(--red);
+  border-radius: 8px;
+  background: rgb(28 12 18 / 0.97);
+  box-shadow: 0 16px 48px rgb(0 0 0 / 0.7), 0 0 40px rgb(226 87 76 / 0.45);
   overflow: hidden;
-  font-size: 1.1em;
-  animation: toast-in 0.12s ease-out, shake 0.35s ease-out, fade-out 0.5s ease forwards; /* fade delay set in Hud.tsx */
+  text-align: center;
+  animation: slam 0.18s cubic-bezier(0.2, 1.6, 0.4, 1), shake 0.35s ease-out, fade-out 0.5s ease forwards; /* fade delay set in Hud.tsx */
 }
 
 .hud-trace-head {
@@ -313,22 +317,38 @@ kbd {
   background: var(--red);
   color: #fff;
   font-weight: 800;
-  font-size: 0.8em;
-  letter-spacing: 0.08em;
+  font-size: 0.9em;
+  letter-spacing: 0.12em;
+}
+
+.hud-trace-error {
+  margin-top: 0.7em;
+  padding: 0 1em;
+  color: #ff9a90;
+  font-weight: 800;
+  font-size: 1.15em;
+  letter-spacing: 0.02em;
+}
+
+.hud-trace-message {
+  padding: 0.25em 1em 0.2em;
+  color: #fff;
+  font-weight: 800;
+  font-size: 1.9em;
+  line-height: 1.2;
+  text-wrap: balance;
 }
 
 .hud-trace pre {
   margin: 0;
-  padding: 0.6em 0.9em 0.7em;
-  color: #d8d3ea;
+  padding: 0.4em 1em 0.8em;
+  color: #8f89a8;
   font: inherit;
-  line-height: 1.5;
-  white-space: pre-wrap;
-}
-
-.hud-trace pre::first-line {
-  color: #ff9a90;
-  font-weight: 700;
+  font-size: 0.85em;
+  line-height: 1.45;
+  white-space: pre;
+  text-align: left;
+  display: inline-block;
 }
 
 /* A quick red pulse at the screen edges on every crash. */

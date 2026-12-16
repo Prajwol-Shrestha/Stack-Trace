@@ -33,6 +33,9 @@ export class Freeze extends Trap {
       // Landing runs on the scene clock, not the tween's, so it's the same at any frame rate (and for the bot).
       // While it falls it can't hit you: it lands before you get there (the trigger is far enough back).
       this.scene.time.delayedCall(fallMs, () => {
+        // Running flat out, you're under it now.
+        const b = this.player.body
+        if (b.right > cx - 13 && b.left < cx + 13 && b.bottom > ground - 28) this.ctx.crash('freeze')
         this.scene.tweens.killTweensOf(block)
         block.y = ground - TILE / 2
         play('drop')

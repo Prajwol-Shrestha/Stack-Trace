@@ -74,11 +74,11 @@ async function bot(hz) {
     const feet = Math.round(b.bottom / 32), cx = Math.floor((b.right + 10) / 32)
     const trap = (types, dy) => s.level.traps.some((t) => types.includes(t.type) && t.y === feet + dy && cx >= t.x - (dy ? 1 : 0) && cx < t.x + 3)
     if ((b.blocked.down || b.touching.down) && !jumpHeld) {
-      const gap = trap(['techDebt', 'doneFlag', 'approve'], 0) || [0, 1, 2, 3].every((d) => !solid(feet + d, cx))
+      let gap = trap(['techDebt', 'doneFlag', 'approve', 'sinkhole'], 0) || [0, 1, 2, 3].every((d) => !solid(feet + d, cx))
       const wall = '#^'.includes(at(feet - 1, cx)) || at(feet - 2, cx) === '#'
       const stairs = at(feet, cx) !== '#' && [1, 2, 3].some((u) => [0, 1, 2].some((d) => at(feet - u, cx + d) === '#')) // road ends, something higher ahead
       const bus = s.traps.some((t) => t.bus?.active && t.driving && t.bus.x - 56 - b.right > 0 && t.bus.x - 56 - b.right < 110)
-      const bots = s.traps.some((t) => t.movers?.some((m) => m.active && m.x - 10 - b.right > 0 && m.x - 10 - b.right < 120)) // .env scrapers, monkeys, DNS shotss
+      const bots = s.traps.some((t) => t.movers?.some((m) => m.active && m.x - 10 - b.right > 0 && m.x - 10 - b.right < 70)) // .env scrapers, monkeys, DNS shots: jump late
       const bar = s.level.traps.some((t) => t.type === 'estimate' && cx >= t.x - 1 && cx < t.x + 11) // walk the Estimate bar, never jump it
       const room = s.level.traps.some((t) => t.type === 'meeting' && cx >= t.x - 2 && cx < t.x) // over the meeting room's roof
       // Platforms that come and go (Model of the Week, Flaky Test, the 99% bar): only jump to one that's up, not warning, with time left.
@@ -87,7 +87,10 @@ async function bot(hz) {
         const next = t.platforms.find((p) => p.x0 >= cx)
         if (next && !(next.live && !next.warn && (next.leftMs ?? Infinity) > 1100)) wait = true
       }
-      if (!wait && !bar && (gap || wall || stairs || bus || bots || room || trap(['cow', 'coffee', 'legacy', 'freeze'], -1))) { key('keydown', 32); jumpHeld = hz / 2 }
+      // Invisible overlay: a full jump bonks; walk to the very edge and tap jump (a tiny hop goes under it).
+      const ov = s.level.traps.find((t) => t.type === 'overlay' && t.y === feet && b.right > t.x * 32 - 40 && b.right < t.x * 32 + 40)
+      if (ov) { gap = false; if (b.right >= ov.x * 32 + 10) { key('keydown', 32); jumpHeld = 2 } }
+      else if (!wait && !bar && (gap || wall || stairs || bus || bots || room || trap(['cow', 'coffee', 'legacy', 'freeze', 'popRebar'], -1))) { key('keydown', 32); jumpHeld = hz / 2 }
     }
     if (jumpHeld > 0 && --jumpHeld <= 0) key('keyup', 32)
     if (right === wait) { right = !wait; key(right ? 'keydown' : 'keyup', 39) }

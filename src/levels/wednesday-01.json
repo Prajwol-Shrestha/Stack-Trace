@@ -144,6 +144,46 @@
     "techDebt",
     "cow",
     "rebar",
-    "pothole"
+    "repaved"
+  ],
+  "ambushes": [
+    [
+      8,
+      15
+    ],
+    [
+      35,
+      15
+    ],
+    [
+      58,
+      15
+    ],
+    [
+      81,
+      15
+    ],
+    [
+      104,
+      15
+    ],
+    [
+      142,
+      15
+    ],
+    [
+      165,
+      15
+    ],
+    [
+      188,
+      15
+    ]
+  ],
+  "ambushPool": [
+    "none",
+    "sinkhole",
+    "popRebar",
+    "overlay"
   ]
 }

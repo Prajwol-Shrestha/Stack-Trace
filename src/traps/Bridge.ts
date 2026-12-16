@@ -34,7 +34,13 @@ export class Bridge extends Trap {
     }
     this.scene.add.text(x0 - 4, top - 40, '📶 1 bar here', { fontFamily: 'monospace', fontSize: '10px', color: '#ffcf73', backgroundColor: '#0d0c1acc', padding: { x: 3, y: 1 } }).setOrigin(0, 1)
 
+    const missingAt = this.param(B, 'missingAt')
+    const missingW = this.param(B, 'missingW')
     for (let i = 0; i < width; i++) {
+      if (missingAt > 0 && i >= missingAt && i < missingAt + missingW) {
+        this.platforms.push({ x0: def.x + i, x1: def.x + i + 1, y: def.y, live: false, warn: true }) // already gone
+        continue
+      }
       const plank = this.scene.add.rectangle((def.x + i + 0.5) * TILE, top + 4, TILE - 4, 8, 0x8a6a42).setStrokeStyle(1, 0x4a3420)
       const zone = this.solid((def.x + i + 0.5) * TILE, top + 4, TILE, 8, () => this.step(i, plank, zone))
       this.platforms.push({ x0: def.x + i, x1: def.x + i + 1, y: def.y, live: true, warn: false })

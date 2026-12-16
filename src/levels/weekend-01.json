@@ -114,6 +114,46 @@
     "monkey",
     "cow",
     "angryCow",
-    "pothole"
+    "repaved"
+  ],
+  "ambushes": [
+    [
+      8,
+      15
+    ],
+    [
+      17,
+      15
+    ],
+    [
+      40,
+      15
+    ],
+    [
+      94,
+      15
+    ],
+    [
+      117,
+      15
+    ],
+    [
+      148,
+      15
+    ],
+    [
+      171,
+      15
+    ],
+    [
+      194,
+      15
+    ]
+  ],
+  "ambushPool": [
+    "none",
+    "sinkhole",
+    "popRebar",
+    "overlay"
   ]
 }
