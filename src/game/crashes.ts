@@ -1,6 +1,6 @@
 // Death messages, written as stack traces. Each cause has a few so repeat crashes stay funny.
 
-export type CrashCause = 'pit' | 'rebar' | 'knees' | 'microbus' | 'cow' | 'puddle' | 'hallucination' | 'deprecated' | 'flaky' | 'bots' | 'legacy' | 'typosquat' | 'lgtm' | 'progress' | 'prodDown' | 'friday' | 'monkey' | 'bridge' | 'restart'
+export type CrashCause = 'pit' | 'rebar' | 'knees' | 'microbus' | 'cow' | 'puddle' | 'hallucination' | 'deprecated' | 'flaky' | 'bots' | 'legacy' | 'typosquat' | 'lgtm' | 'progress' | 'prodDown' | 'friday' | 'monkey' | 'bridge' | 'womm' | 'popup' | 'freeze' | 'escalated' | 'dns' | 'restart'
 
 const MESSAGES: Record<CrashCause, [error: string, message: string][]> = {
   pit: [
@@ -100,6 +100,31 @@ const MESSAGES: Record<CrashCause, [error: string, message: string][]> = {
     ['UnhandledPageError', 'you stopped to read the page. The bridge did not wait.'],
     ['RopeBridgeTimeout', 'acked the alert, lost the plank'],
     ['ServiceDegraded', 'single plank of failure'],
+  ],
+  womm: [
+    ['WorksOnMyMachineError', 'it worked on localhost. This is not localhost.'],
+    ['EnvironmentMismatch', 'prod has a different Node version, a different OS, and a different floor'],
+    ['ItWorkedYesterday', 'same code as last time. Different result. Welcome to prod.'],
+  ],
+  popup: [
+    ['ForcedUpdateError', 'restarting to install update 1 of 47. Do not turn off your computer.'],
+    ['UnsavedChangesLost', 'you clicked the big blue button. Everyone clicks the big blue button.'],
+    ['DarkPatternException', '"Later" was the small grey one'],
+  ],
+  freeze: [
+    ['CodeFreezeException', 'the freeze started 5 minutes ago. You were mid-deploy.'],
+    ['ChangeFreezeViolation', 'no changes after Thursday. It is Friday. You are a change.'],
+    ['DeployBlockedError', 'paused by: release manager. Reason: vibes.'],
+  ],
+  dns: [
+    ['NXDOMAIN', 'it was DNS. It is always DNS.'],
+    ['DNSResolutionError', '"it can\u2019t be DNS" (it was DNS)'],
+    ['SERVFAIL', 'hit by a DNS error. Propagation: up to 48 hours.'],
+  ],
+  escalated: [
+    ['IncidentEscalated', 'no signal for 6 s. The VP of Engineering has joined the call.'],
+    ['PagerTimeout', 'page not acknowledged. Escalation policy: everyone.'],
+    ['SLABreach', 'one bar of signal was all it needed'],
   ],
   restart: [
     ['ManualRestartError', 'turned it off and on again'],

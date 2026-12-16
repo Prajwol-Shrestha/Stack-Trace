@@ -24,6 +24,7 @@ export interface Run {
   seed: number // picks this run's traps and interruptions; a respawn keeps it, a new run rolls a new one
   interrupts: number // how many interruptions have happened (index of the next one)
   lastInterruptMs: number
+  seen?: string[] // traps reached this run ("x,y"): Works on My Machine turns on the second time
 }
 
 export const newRun = (carried = 0, seed = newSeed()): Run => ({ crashes: 0, carried, checkpoint: -1, timeMs: 0, seed, interrupts: 0, lastInterruptMs: -Infinity })
@@ -106,7 +107,7 @@ export class LevelScene extends Phaser.Scene {
 
     // Traps: built fresh from JSON on every (re)spawn, so they never need resetting.
     this.interruptions = new Interruptions(this, this.player, this.run, this.level)
-    const ctx = { scene: this, player: this.player, crash: (cause: CrashCause) => this.crash(cause), triggered: () => this.interruptions.hush() }
+    const ctx = { scene: this, player: this.player, run: this.run, crash: (cause: CrashCause) => this.crash(cause), triggered: () => this.interruptions.hush() }
     this.traps = (this.level.traps ?? []).map((def) => createTrap(ctx, def))
 
     this.level.checkpoints.forEach((t, i) => {

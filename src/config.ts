@@ -72,6 +72,7 @@ export const INTERRUPTIONS = {
   trapQuietMs: 2500, // nothing while a trap is going off
   notifyMs: 4500, // PM ping and breach email on screen
   cookieMs: 3000, // cookie banner in the air
+  cookieSlideMs: 350, // it slides in this fast, then it's solid
   cookieHeadroom: 64, // px from your feet to the banner: walk under it, bonk on a jump
   powerCutMs: 3000,
   huddleCostMs: 10000, // accepting the huddle: added to your time
@@ -193,7 +194,28 @@ export const TRAPS = {
     flashMs: 400, // the red flash with the siren
   },
   dns: {
-    gateMs: 3200, // how long the gate is "resolving"
+    gateMs: 4500, // how long the gate is "resolving" while DNS fires at you
+    shotMs: 1100, // one NXDOMAIN this often
+    shotSpeed: 180, // px/s
+    shotRangePx: 600, // a shot is gone this far left of DNS
+  },
+  womm: {
+    width: 3, // tiles of road: solid the first time, gone in prod
+    delayMs: 120, // in prod it drops this long after you land
+  },
+  popup: {
+    restartW: 3, // "Restart now": fake, drops when you land (pit tiles 0..)
+    laterAt: 4, // "Later": real, from this pit tile
+    laterW: 3,
+    delayMs: 120,
+  },
+  freeze: {
+    fallPx: 260, // drops from this high
+    fallMs: 350,
+  },
+  noSignal: {
+    width: 26, // tiles with no signal
+    graceMs: 6000, // in it this long and the incident escalates
   },
   // Weekend
   monkey: {

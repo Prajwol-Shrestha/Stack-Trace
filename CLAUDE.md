@@ -62,6 +62,7 @@ These were each learned the hard way. Breaking one tends to produce bugs that on
 14. **Phaser's sound system is off** (`audio.noAudio`). Sounds are synthesized in `systems/sound.ts`; call `play('name')`. No audio files.
 15. **HUD buttons blur after a click,** so Space (jump) can never press a focused button.
 16. **Anything random goes through the run's seed** (`systems/random.ts`), so a respawn rebuilds the same day. `Math.random` is only for things that don't change play (which joke text shows).
+17. **Gameplay timing runs on the scene clock** (`this.scene.time`), never a tween's `onComplete`. Tweens keep their own clock; a hitbox that appears when a tween ends drifts from the physics (and the bot never meets it). Tween the picture, `time.delayedCall` the hitbox.
 
 ## Content rules
 

@@ -225,20 +225,18 @@ export class Interruptions {
       peek.destroy()
       // The picture slides in; the solid part is a static zone at the checked spot (rule 12: hitboxes are zones).
       const banner = this.scene.add.image(cam.worldView.right + 130, y, 'cookie-banner').setDepth(15)
-      this.scene.tweens.add({
-        targets: banner,
-        x,
-        duration: 350,
-        ease: 'Quad.easeOut',
-        onComplete: () => {
-          const zone = this.scene.add.zone(x, y, banner.width, banner.height)
-          this.scene.physics.add.existing(zone, true)
-          this.scene.physics.add.collider(this.player, zone)
-          this.scene.time.delayedCall(I.cookieMs, () => {
-            zone.destroy()
-            this.scene.tweens.add({ targets: banner, alpha: 0, duration: 250, onComplete: () => banner.destroy() })
-          })
-        },
+      this.scene.tweens.add({ targets: banner, x, duration: I.cookieSlideMs, ease: 'Quad.easeOut' })
+      // The solid part arrives on the scene clock (tweens run on their own), so play doesn't depend on frame timing.
+      this.scene.time.delayedCall(I.cookieSlideMs, () => {
+        this.scene.tweens.killTweensOf(banner)
+        banner.x = x
+        const zone = this.scene.add.zone(x, y, banner.width, banner.height)
+        this.scene.physics.add.existing(zone, true)
+        this.scene.physics.add.collider(this.player, zone)
+        this.scene.time.delayedCall(I.cookieMs, () => {
+          zone.destroy()
+          this.scene.tweens.add({ targets: banner, alpha: 0, duration: 250, onComplete: () => banner.destroy() })
+        })
       })
     })
   }

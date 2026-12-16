@@ -204,7 +204,7 @@ Everyone is getting hacked:
 ### Friday: Deploy (built)
 
 Power cut all day: dark except your laptop's warm glow (no load-shedding interruption: it's already off). Set pieces: **Production Is Down** (siren, red flash, then the road falls away behind you once you're on it, a little slower than you run), and **It's DNS** (the gate before the finish is "resolving…" for 3 s, then "✓ resolved. It was DNS."). Pool: 99% Bridge, Friday Deploy shortcut, Tech Debt, Legacy, cow, rebar. Day interruption: prod alerts (red flash + toast, harmless).
-Not built yet: Works on My Machine (needs state that survives a respawn), Fake Popups, the falling pause button, DNS as a real boss.
+Also built: Works on My Machine (set piece before Production Is Down: solid the first time, "deployed to prod" and dropping after a respawn behind it; the run remembers), the fake update popup and the falling code freeze (pool), and DNS as the boss (it fires NXDOMAIN/SERVFAIL along the road while the gate resolves).
 
 
 - **99% Bridge:** a progress-bar bridge that stops at 99%.
@@ -217,7 +217,7 @@ Not built yet: Works on My Machine (needs state that survives a respawn), Fake P
 ### Weekend: The Trek (bonus, built)
 
 Unlocks after the retro (a button on the retro and a "Wkd" day on the title); not part of the week, so the retro never waits for it. A clear morning on a trail above the valley: stupa, prayer flags, a tea house whose WIFI sign is a lie. Set pieces: stone steps over a ridge, and the suspension bridge (each plank drops a moment after you touch it; the pager goes off on the first). Pool: temple monkey (charges you for your phone), cow, angry cow, pothole. Day interruption: prod alerts.
-Not built yet: signal bars as the timer.
+Also built: a no-signal stretch over the stone steps; stay in it 6 s and the page escalates to the VP.
 
 Temple Trek, reframed: you're on call while hiking.
 - Monkeys steal your phone (pager).

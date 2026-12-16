@@ -87,6 +87,8 @@ A day is hand-built set pieces plus **slots**: stretches of flat road that get o
 | `typosquat` | An 8-tile pit: `left-padd` at road level (fake), the real `left-pad` bridge 2 rows up |
 | `monkey` | A temple monkey on the road that charges you for your phone after a tell |
 | `progress` | A 10-tile pit with a deploy progress bar that fills to 99% and stops 2 tiles short |
+| `popup` | A 7-tile pit with an update dialog over it: the big blue "Restart now" drops you, the small grey "Later" holds |
+| `freeze` | A giant ⏸ CODE FREEZE drops onto the road ahead of you (its shadow is there all along); jump it |
 | `fridayDeploy` | Floating steps up to a ledge over the road, ending in a 🔥 incident; the road underneath is safe |
 
 ## Level 1 (monday-01) layout
@@ -148,7 +150,11 @@ Traps are listed in the level's `traps` array. Each one is built from its defini
 | `fridayDeploy` | Tile the fire stands in, at the end of the ledge; the steps and ledge are tiles | No: touching the fire | none | "🚀 shortcut: just deploy it, it's Friday →", INCIDENT #1 |
 | `monkey` | Tile it sits in, standing on the row below | Yes: "🐒 wants your phone", then it charges | `warnMs` 700, `speed` 200, `goneBehindPx` 400 | The tell, then it runs left at you |
 | `bridge` | First plank, **on the road row** (cells empty, gorge below) | No: each plank drops `dropMs` after you touch it; the pager goes off on the first | `width` 18, `dropMs` 380, `sagPx` 10 | Ropes, "📶 1 bar here", "📟 PAGER" |
-| `dns` | Bottom tile of the gate (3 tall) | Yes: it starts resolving | `gateMs` 3200 | Harmless: "resolving…", then "it was DNS" |
+| `dns` | Bottom tile of the gate (3 tall); DNS sits 3 tiles past it | Yes: it starts resolving and firing | `gateMs` 4500, `shotMs` 1100, `shotSpeed` 180, `shotRangePx` 600 | The boss and its "resolving…" label; shots roll along the road. Then "it was DNS" |
+| `womm` | First tile, **on the road row**, over a 3-tile pit | Yes: where it counts as reached (kept in `run.seen`) | `width` 3, `delayMs` 120 | First time: "✓ works on my machine", solid. After a respawn behind it: "🚀 deployed to prod", drops |
+| `popup` | First tile of the pit, **on the road row** | No: landing on "Restart now" | `restartW` 3, `laterAt` 4, `laterW` 3, `delayMs` 120 | Big blue button vs small grey one |
+| `freeze` | Tile it lands in, standing on the row below | Yes: it falls (lands before you arrive) | `fallPx` 260, `fallMs` 350 | Its shadow on the road |
+| `noSignal` | First column of the stretch (row: where its sign goes) | No: being in it | `width` 26, `graceMs` 6000 | "📶 ✗ no signal ahead"; inside, the page escalates P2 → P1 → manager → VP |
 | `approve` | First tile of the trapdoor, **on the road row** (cells empty, pit below) | No: standing on it | `width` 3, `delayMs` 120, `wallX/wallY/wallW/wallH` (the diff to paint on a wall) | A big green "✓ Approve" in front of a wall of diff |
 
 A level's `look` is `"dusk"` (default), `"monsoon"` (grey sky, rain), `"night"` (the office after hours), `"blackout"` (power cut: dark except a warm glow around you), `"trek"` (clear morning on a trail above the valley) or `"cowork"` (clear day, co-working space, framework graveyard). `interruptions` adds a day's own interruptions to everyone's: `["rateLimit"]` (Wednesday's 429: no jumping for a moment, only with flat road ahead) `["twoFactor"]` (Thursday's 2FA codes: a harmless toast) and `["prodAlert"]` (the pager, Friday and the Weekend: a red flash and a toast). `noInterruptions` drops everyone's, e.g. `["powerCut"]` when the power is already off.

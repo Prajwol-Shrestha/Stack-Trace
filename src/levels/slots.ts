@@ -42,6 +42,8 @@ const STAMPS: Record<string, Stamp> = {
   // The fake at road level over the pit; the real bridge 2 rows up, a tile in from each edge.
   // Friday
   progress: { tiles: hole(4, 10), traps: (x, y) => [{ type: 'progress', x: x + 4, y, trigger: [x + 1, 0, 1, 99] }] },
+  popup: { tiles: hole(4, 7), traps: (x, y) => [{ type: 'popup', x: x + 4, y }] },
+  freeze: { traps: (x, y) => [{ type: 'freeze', x: x + 10, y: y - 1, trigger: [x + 4, 0, 1, 99] }] },
   // Floating steps up to a ledge over the road; the road underneath stays clear. The incident waits at the ledge's end.
   fridayDeploy: {
     tiles: [...[3, 4].map((dx): [number, number, string] => [dx, -3, '#']), ...[6, 7, 8, 9, 10, 11, 12].map((dx): [number, number, string] => [dx, -6, '#'])],

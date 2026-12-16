@@ -2,6 +2,7 @@ import Phaser from 'phaser'
 import { SPEECH, TILE } from '../config'
 import type { Player } from '../entities/Player'
 import type { CrashCause } from '../game/crashes'
+import type { Run } from '../game/LevelScene'
 import type { TrapDef } from '../levels/level'
 import { play } from '../systems/sound'
 
@@ -9,6 +10,8 @@ import { play } from '../systems/sound'
 export interface TrapContext {
   scene: Phaser.Scene
   player: Player
+  /** This run (survives respawns). Read-only for traps, except `seen`. */
+  run: Run
   crash: (cause: CrashCause) => void
   /** Tell the scene a trap just went off (so interruptions hold off for a moment). */
   triggered: () => void

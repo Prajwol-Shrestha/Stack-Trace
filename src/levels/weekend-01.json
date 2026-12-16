@@ -78,6 +78,11 @@
   ],
   "traps": [
     {
+      "type": "noSignal",
+      "x": 69,
+      "y": 10
+    },
+    {
       "type": "bridge",
       "x": 125,
       "y": 15
