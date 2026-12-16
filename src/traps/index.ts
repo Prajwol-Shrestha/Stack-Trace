@@ -2,6 +2,8 @@ import type { TrapDef } from '../levels/level'
 import { Coffee } from './Coffee'
 import { Cow } from './Cow'
 import { Deadline } from './Deadline'
+import { Deprecated } from './Deprecated'
+import { Hallucination } from './Hallucination'
 import { Estimate } from './Estimate'
 import { Meeting } from './Meeting'
 import { Puddle } from './Puddle'
@@ -24,6 +26,9 @@ const TRAP_TYPES = {
   estimate: Estimate,
   deadline: Deadline,
   smallChange: SmallChange,
+  // Wednesday
+  hallucination: Hallucination,
+  deprecated: Deprecated,
 } satisfies Record<string, new (ctx: TrapContext, def: TrapDef) => Trap>
 
 export function createTrap(ctx: TrapContext, def: TrapDef): Trap {

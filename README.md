@@ -24,8 +24,9 @@ pnpm build      # type-check and production build
 | 6. A random day: trap slots shuffled per run, random interruptions (on Monday) | ✅ |
 | 7. The week loop (day transitions, carry-over, save, retro) | ✅ |
 | 8. Tuesday: monsoon, Estimate bridge, puddles, coffee, meeting rooms | ✅ |
-| 9. Wednesday | next |
-| 10–12. Thursday, Friday, Weekend | |
+| 9. Wednesday: the AI feed, hallucinated road, deprecated platforms, 429s | ✅ |
+| 10. Thursday | next |
+| 11–12. Friday, Weekend | |
 
 ## Docs
 

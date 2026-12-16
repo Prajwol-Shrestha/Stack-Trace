@@ -1,6 +1,7 @@
 import type { LevelData } from './level'
 import monday01 from './monday-01.json'
 import tuesday01 from './tuesday-01.json'
+import wednesday01 from './wednesday-01.json'
 
 /** One level per day, in order. The Sprint Retro comes after the last one. */
 export interface Day {
@@ -15,4 +16,5 @@ const asLevel = (json: unknown) => json as LevelData
 export const WEEK: Day[] = [
   { id: 'monday', name: 'Monday', level: asLevel(monday01) },
   { id: 'tuesday', name: 'Tuesday', level: asLevel(tuesday01) },
+  { id: 'wednesday', name: 'Wednesday', level: asLevel(wednesday01) },
 ]

@@ -65,7 +65,12 @@ export function makeArt(scene: Phaser.Scene): void {
   paint(scene, 'bg-sky-monsoon', W, H, monsoonSky)
   paint(scene, 'rain', 128, 128, rain)
   paint(scene, 'water', TILE, TILE, water)
+  paint(scene, 'bg-sky-cowork', W, H, coworkSky)
+  paint(scene, 'bg-cowork', W, COWORK_LAYER.h, cowork)
 }
+
+/** Wednesday's near layer: in front of the city, behind the road. */
+export const COWORK_LAYER = { key: 'bg-cowork', y: 280, h: 200, factor: 0.6 } as const
 
 function paint(scene: Phaser.Scene, key: string, w: number, h: number, draw: (c: CanvasRenderingContext2D, w: number, h: number) => void) {
   const tex = scene.textures.createCanvas(key, w, h)
@@ -513,4 +518,88 @@ function water(c: CanvasRenderingContext2D, w: number, h: number) {
   c.fillStyle = 'rgba(255,255,255,0.25)'
   c.fillRect(4, 9, 10, 1)
   c.fillRect(18, 15, 8, 1)
+}
+
+/** Wednesday: the one clear day after the rain. The mountains are out; nobody looks up from the feed. */
+function coworkSky(c: CanvasRenderingContext2D, w: number, h: number) {
+  const g = c.createLinearGradient(0, 0, 0, h)
+  g.addColorStop(0, '#2c5a8c')
+  g.addColorStop(0.6, '#6f9fc9')
+  g.addColorStop(1, '#c9dcea')
+  c.fillStyle = g
+  c.fillRect(0, 0, w, h)
+  const r = seeded(31)
+  c.fillStyle = '#ffffff'
+  for (let i = 0; i < 7; i++) {
+    c.globalAlpha = 0.35 + r() * 0.3
+    const x = r() * w, y = 40 + r() * 120
+    for (let k = 0; k < 4; k++) { c.beginPath(); c.ellipse(x + k * 22, y + (k % 2) * 6, 30, 12, 0, 0, Math.PI * 2); c.fill() }
+  }
+  c.globalAlpha = 1
+}
+
+/**
+ * Co-working space, framework graveyard, and the billboard that is always up. Tiles horizontally:
+ * nothing crosses the edges.
+ */
+function cowork(c: CanvasRenderingContext2D, w: number, h: number) {
+  c.textAlign = 'center'
+  // Co-working: glass front, a laptop on every table, a neon sign.
+  const bx = 30, bw = 360, by = 40
+  c.fillStyle = '#2d3445'
+  c.fillRect(bx, by, bw, h - by)
+  c.fillStyle = '#9fd3e6'
+  c.globalAlpha = 0.25
+  for (let f = 0; f < 3; f++) c.fillRect(bx + 12, by + 40 + f * 50, bw - 24, 38)
+  c.globalAlpha = 1
+  for (let f = 0; f < 3; f++) {
+    for (let t = 0; t < 6; t++) {
+      const tx = bx + 30 + t * 55, ty = by + 72 + f * 50
+      c.fillStyle = '#6b5a4a'; c.fillRect(tx, ty, 34, 3) // table
+      c.fillStyle = '#cfe6ee'; c.fillRect(tx + 10, ty - 9, 14, 9) // laptop glow
+      c.fillStyle = '#1b1820'; c.fillRect(tx + 2, ty - 16, 6, 16) // someone, hunched
+    }
+  }
+  c.font = 'bold 22px monospace'
+  c.fillStyle = '#ff5fa2'
+  c.shadowColor = '#ff5fa2'; c.shadowBlur = 12
+  c.fillText('HUSTLE', bx + bw / 2, by + 28)
+  c.shadowBlur = 0
+  c.font = 'bold 11px monospace'
+  c.fillStyle = '#ffcf73'
+  c.fillText('cold brew Rs 450 · wifi pw on the fridge', bx + bw / 2, h - 6)
+
+  // The billboard. It has said this every week for years.
+  const ox = 440, ow = 300
+  c.fillStyle = '#16121f'
+  c.fillRect(ox + 40, 90, 6, h - 90); c.fillRect(ox + ow - 46, 90, 6, h - 90)
+  c.fillStyle = '#f2f2f2'
+  c.fillRect(ox, 20, ow, 74)
+  c.fillStyle = '#d9453d'
+  c.font = 'bold 17px monospace'
+  c.fillText('AI WILL REPLACE ALL', ox + ow / 2, 46)
+  c.fillText('DEVELOPERS BY FRIDAY', ox + ow / 2, 66)
+  c.fillStyle = '#56487a'
+  c.font = '10px monospace'
+  c.fillText('(posted by a developer, on a Wednesday)', ox + ow / 2, 86)
+
+  // Framework graveyard.
+  const graves = ['FrameworkJS', 'Hype.js', 'v1 · LTS 3 wks', 'blockchain todo']
+  graves.forEach((name, i) => {
+    const gx = 770 + i * 44, gy = h - 56 + (i % 2) * 8
+    c.fillStyle = '#8f8aa3'
+    c.beginPath(); c.moveTo(gx, h); c.lineTo(gx, gy + 12); c.arc(gx + 18, gy + 12, 18, Math.PI, 0); c.lineTo(gx + 36, h); c.fill()
+    c.fillStyle = '#2d2a3a'
+    c.font = 'bold 9px monospace'
+    c.fillText('RIP', gx + 18, gy + 18)
+    c.font = '7px monospace'
+    c.fillText(name.slice(0, 8), gx + 18, gy + 30)
+    c.fillText('2016-2016', gx + 18, gy + 40)
+  })
+  c.textAlign = 'left'
+  // Behind the road: push it back a little.
+  c.globalCompositeOperation = 'source-atop'
+  c.fillStyle = 'rgba(21,19,48,0.2)'
+  c.fillRect(0, 0, w, h)
+  c.globalCompositeOperation = 'source-over'
 }

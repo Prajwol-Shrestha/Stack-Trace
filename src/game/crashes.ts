@@ -1,6 +1,6 @@
 // Death messages, written as stack traces. Each cause has a few so repeat crashes stay funny.
 
-export type CrashCause = 'pit' | 'rebar' | 'knees' | 'microbus' | 'cow' | 'puddle' | 'restart'
+export type CrashCause = 'pit' | 'rebar' | 'knees' | 'microbus' | 'cow' | 'puddle' | 'hallucination' | 'deprecated' | 'restart'
 
 const MESSAGES: Record<CrashCause, [error: string, message: string][]> = {
   pit: [
@@ -38,6 +38,18 @@ const MESSAGES: Record<CrashCause, [error: string, message: string][]> = {
     ['DeepWaterException', 'that puddle was a pothole. It is always a pothole.'],
     ['MonsoonError', 'assumed puddle depth: 2 cm. Actual: yes.'],
     ['FloodedRoadWarning', 'the road is under there. Somewhere.'],
+  ],
+  hallucination: [
+    ['HallucinationError', 'the road was described with total confidence. It does not exist.'],
+    ['VerifiedBadgeException', '✓ verified by: itself'],
+    ['CitationNeededError', 'source: "trust me". The model was very sure.'],
+    ['ConfidentlyWrongError', '"Great question! Yes, the road continues." It did not.'],
+  ],
+  deprecated: [
+    ['DeprecationWarning', 'this platform is no longer supported. Neither are you.'],
+    ['EndOfLifeError', 'LTS ended 4 seconds ago. Please migrate to v5 (also deprecated).'],
+    ['BreakingChangeError', 'the new version removed the floor. See migration guide (404).'],
+    ['SunsetException', 'retired in 30 days. Today was day 30.'],
   ],
   restart: [
     ['ManualRestartError', 'turned it off and on again'],

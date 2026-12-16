@@ -99,7 +99,7 @@ Events that hit at random moments (seeded too, every 12 to 25 s), like a real da
 - **Load-shedding:** power cut, the screen goes dark for 3 s except your laptop's glow around you, with a "⚡ LOAD-SHEDDING ⚡" caption ("Inverter beeping. Laptop at 12%."). Tell: the lights flicker twice.
 - **Huddle or video call** (either one, at random): the game pauses, an incoming-call popup rings (our own synthesized ringtone, not any real app's). Accept: +10 s and "47 mins. Nothing decided." Decline: "ok, I'll just type it out then (6 paragraphs incoming)". Y / N or click.
 
-Interruption rules: each has a tell of at least 1 s before it can hurt you; none fire in the 2 s after a respawn or while a trap is going off; at most one at a time; at most one call (huddle or video) a day, since it stops the game. Later days add their own (rate-limit 429s on Wednesday, 2FA codes on Thursday, prod alerts on Friday).
+Interruption rules: each has a tell of at least 1 s before it can hurt you; none fire in the 2 s after a respawn or while a trap is going off; at most one at a time; at most one call (huddle or video) a day, since it stops the game; a call only rings while you're on the ground (the pause drops held keys, which would cut a jump short). Later days add their own (rate-limit 429s on Wednesday, 2FA codes on Thursday, prod alerts on Friday).
 
 **Guaranteed beatable.** The bot from `docs/testing.md` plays **50 seeds per day at 60 and 144 Hz**, interruptions included. Every seed must finish with 0 crashes, or the day isn't done.
 
@@ -153,7 +153,11 @@ Monsoon. Set pieces: a first puddle to learn on, **Estimate It** (a "2 days" bar
 - **Meeting Room:** a door that locks you in for a "quick sync". The tell is the calendar invite popping up first.
 - Built differently from the original idea: the Deadline is a billboard, not a timer (a timer that punishes would fight the per-day time); Coffee isn't deadly by itself.
 
-### Wednesday: The Feed (AI age)
+### Wednesday: The Feed (AI age) (built)
+
+Clear day, co-working space, framework graveyard, the "AI will replace all developers by Friday" billboard. Set pieces: a first **Framework of the Week** to learn on, **Model of the Week** over a long pit (a new model drops in every 0.8 s; each is deprecated 2.4 s later and comes back as the next version, so waiting is safe), and the AI's "✅ Done! I've deployed your changes." over hallucinated road, with the real finish in sight. Pool: hallucination, deprecated, Tech Debt, cow, rebar, pothole. Day interruption: **429 Too Many Requests** (a 1 s "80% used" tell over your head, then no jumping for 2.5 s; only with 12 tiles of flat road ahead).
+Not built yet (still in the pool for later): New Model pickup, Migration Bridge, Rewrite It in X, Dependency Hell, Autocomplete Door, Vibe-Coded Bridge, Token Limit, the NPCs.
+
 
 The level is the developer's feed. It opens in a **framework graveyard**: fossilised "Framework of the Week (2016)" platforms in the background, then the ground shifts to the AI era. Same hype, new names.
 
@@ -282,7 +286,7 @@ A tile grid written as ASCII rows plus a list of traps. Adding a level must not 
 
 Work one milestone at a time. Stop after each one for a playtest. Commit after each milestone (run `git init` first; this folder isn't a repo yet).
 
-Milestones 1 to 4 (Monday) are done; 5 was skipped (Monday is kept as is); 6, 7 and 8 (Tuesday) are done. **Current: Milestone 9 (Wednesday).** Then one milestone at a time, each stopped for a playtest.
+Milestones 1 to 4 (Monday) are done; 5 was skipped (Monday is kept as is); 6, 7, 8 (Tuesday) and 9 (Wednesday) are done. **Current: Milestone 10 (Thursday).** Then one milestone at a time, each stopped for a playtest.
 
 ### 1. Movement
 Project setup (React + Vite + Phaser + TS strict), player, solid tiles, camera follow, keyboard input.

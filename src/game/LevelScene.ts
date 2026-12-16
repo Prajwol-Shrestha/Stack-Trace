@@ -10,7 +10,7 @@ import { rollLevel } from '../levels/slots'
 import { newSeed } from '../systems/random'
 import { createTrap } from '../traps'
 import type { Trap } from '../traps/Trap'
-import { BELLY_STAGES, LAYERS, PALETTE, makeArt } from './art'
+import { BELLY_STAGES, COWORK_LAYER, LAYERS, PALETTE, makeArt } from './art'
 import { stackTrace, type CrashCause } from './crashes'
 import { emit } from './events'
 import { Interruptions } from './interruptions'
@@ -64,13 +64,14 @@ export class LevelScene extends Phaser.Scene {
 
     // Backdrop, back to front. Each layer is just wide enough for the camera's travel at its scroll factor.
     const monsoon = this.level.look === 'monsoon'
-    this.add.image(0, 0, monsoon ? 'bg-sky-monsoon' : 'bg-sky').setOrigin(0).setScrollFactor(0)
+    const cowork = this.level.look === 'cowork'
+    this.add.image(0, 0, monsoon ? 'bg-sky-monsoon' : cowork ? 'bg-sky-cowork' : 'bg-sky').setOrigin(0).setScrollFactor(0)
     const travel = Math.max(0, map.widthInPixels - VIEW.width)
-    for (const l of LAYERS) {
+    for (const l of cowork ? [...LAYERS, COWORK_LAYER] : LAYERS) {
       const layer = this.add.tileSprite(0, l.y, VIEW.width + travel * l.factor, l.h, l.key).setOrigin(0).setScrollFactor(l.factor, 0)
       if (monsoon) layer.setTint(RAIN.tint)
     }
-    if (!monsoon) this.add.image(0, 0, 'bg-haze').setOrigin(0).setScrollFactor(0) // dust; the rain has settled it
+    if (!monsoon && !cowork) this.add.image(0, 0, 'bg-haze').setOrigin(0).setScrollFactor(0) // dust; the rain has settled it
 
     const tileset = map.addTilesetImage('tiles')
     if (!tileset) throw new Error('tileset missing')

@@ -76,6 +76,9 @@ export const INTERRUPTIONS = {
   powerCutMs: 3000,
   huddleCostMs: 10000, // accepting the huddle: added to your time
   ringGapMs: 2200, // the call rings (buzz, then tune) this often
+  rateLimitMs: 2500, // Wednesday: 429, no jumping for this long (after the tell)
+  rateLimitCalmTiles: 12, // flat road ahead it needs before it fires: room to stop
+  rateLimitOkMs: 700, // "200 OK" stays up this long after
 } as const
 
 // Trap slots: stretches of flat road that get a random trap per run (levels/slots.ts).
@@ -125,6 +128,22 @@ export const TRAPS = {
   },
   smallChange: {
     slideTiles: 30, // set per level: from the fake finish to the real one
+  },
+  // Wednesday
+  hallucination: {
+    width: 4, // tiles of road that isn't there; one jump clears it
+    flag: 0, // 1 = also a fake "Deployed" finish on it
+    shimmerMs: 700, // the tell: it breathes, real road doesn't
+  },
+  deprecated: {
+    count: 2, // platforms
+    width: 3, // tiles each
+    gap: 2, // tiles between them (and before the first)
+    deprecateMs: 900, // Framework of the Week: land, and it's gone this long after
+    models: 0, // 1 = Model of the Week: released one after another on a loop, no landing needed
+    releaseMs: 800, // a new model this often
+    lifeMs: 2400, // each one lives this long (so three are up at once)...
+    warnMs: 700, // ...the last part of it deprecated
   },
 } as const
 

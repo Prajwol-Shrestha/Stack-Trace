@@ -14,6 +14,8 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
   lastFall = 0
   /** Run speed multiplier (coffee). Reset by the respawn, like everything else. */
   speedScale = 1
+  /** 429: jump presses are ignored (Wednesday's rate limit). Reset by the respawn. */
+  jumpLocked = false
 
   // Timestamps in ms (physics-step clock), so coyote time and buffering don't depend on frame rate.
   private lastGroundedAt = -Infinity
@@ -64,7 +66,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
 
     const jumpPressed = input.jump && !this.jumpWasDown
     this.jumpWasDown = input.jump
-    if (jumpPressed) this.lastJumpPressedAt = now
+    if (jumpPressed && !this.jumpLocked) this.lastJumpPressedAt = now
 
     // Coyote time + jump buffer.
     if (now - this.lastJumpPressedAt <= PLAYER.jumpBufferMs && now - this.lastGroundedAt <= PLAYER.coyoteMs) {

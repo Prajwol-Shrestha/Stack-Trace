@@ -7,8 +7,9 @@ import { play } from '../systems/sound'
 import { emit } from './events'
 import type { Run } from './LevelScene'
 
-type Kind = 'ping' | 'breach' | 'cookie' | 'powerCut' | 'huddle'
+type Kind = 'ping' | 'breach' | 'cookie' | 'powerCut' | 'huddle' | 'rateLimit'
 const KINDS: Kind[] = ['ping', 'breach', 'cookie', 'powerCut', 'huddle']
+const DAY_KINDS: Kind[] = ['rateLimit'] // only on days whose level lists them
 
 const PINGS = ['quick call? 🙏', 'got 2 mins?', 'any update on the button?', 'just checking in 👀', 'can you join standup? only 5 mins']
 const BREACHES = [
@@ -51,17 +52,22 @@ const DECLINED = {
   ],
 }
 const CALL_LENGTHS = ['47:12', '1:02:33', '38:05', '58:41', '1:21:09']
+const RATE_LIMITS = [
+  'You have used 80% of your requests. Upgrade to Pro?',
+  'Usage limit approaching. Resets in 4h 59m.',
+  'Heavy demand right now. Have you tried the Enterprise plan?',
+]
 const LOADSHEDDING = ['Inverter beeping. Laptop at 12%.', 'Power back at 6 PM. Maybe.', 'Router died first. Of course.', 'Neighbour\'s generator just started.']
 
 /** When and what. Pure: the run's seed gives the same day every respawn. */
-function schedule(seed: number): { at: number; kind: Kind }[] {
+function schedule(seed: number, kinds: Kind[]): { at: number; kind: Kind }[] {
   const rnd = seeded(seed ^ 0x5eed)
   const between = ([lo, hi]: readonly [number, number]) => lo + rnd() * (hi - lo)
   const out: { at: number; kind: Kind }[] = []
   let at = between(I.firstMs)
   for (let i = 0; i < 40; i++) {
     // Never the same one twice in a row, and one call a day: it stops the game, so a second one is a chore, not a joke.
-    const options = KINDS.filter((k) => k !== out[i - 1]?.kind && !(k === 'huddle' && out.some((o) => o.kind === 'huddle')))
+    const options = kinds.filter((k) => k !== out[i - 1]?.kind && !(k === 'huddle' && out.some((o) => o.kind === 'huddle')))
     out.push({ at, kind: options[Math.floor(rnd() * options.length)] })
     at += between(I.gapMs)
   }
@@ -94,7 +100,7 @@ export class Interruptions {
     this.player = player
     this.run = run
     this.level = level
-    this.plan = schedule(run.seed)
+    this.plan = schedule(run.seed, [...KINDS, ...DAY_KINDS.filter((k) => level.interruptions?.includes(k))])
     this.startedAt = run.timeMs
   }
 
@@ -109,6 +115,8 @@ export class Interruptions {
     if (!next || t < next.at) return
     if (t - this.startedAt < I.respawnQuietMs || t < this.quietUntil || t - this.run.lastInterruptMs < I.minGapMs) return
     if (next.kind === 'cookie' && !this.calmRoadAhead()) return // waits for a stretch where a bonk can't drop you on anything
+    if (next.kind === 'rateLimit' && !this.calmRoadAhead(I.rateLimitCalmTiles)) return // room to stop before any gap
+    if (next.kind === 'huddle' && !this.player.body!.blocked.down) return // the pause drops held keys: mid-jump, that cuts your jump short
     this.run.interrupts++
     this.run.lastInterruptMs = t
     switch (next.kind) {
@@ -117,7 +125,32 @@ export class Interruptions {
       case 'cookie': return this.cookie()
       case 'powerCut': return this.powerCut()
       case 'huddle': return this.huddle()
+      case 'rateLimit': return this.rateLimit()
     }
+  }
+
+  /** Wednesday: 429. A warning over your head first, then jump does nothing for a bit. Stop and wait it out. */
+  private rateLimit(): void {
+    play('ping')
+    emit(this.scene.game, 'interrupt', { kind: 'rateLimit', title: '⚠ api.model', text: pick(RATE_LIMITS) })
+    const label = this.scene.add
+      .text(0, 0, '⚠ rate limit: 80% used', { fontFamily: 'monospace', fontSize: '12px', fontStyle: 'bold', color: '#ffcf73', backgroundColor: '#0d0c1acc', padding: { x: 5, y: 2 } })
+      .setOrigin(0.5, 1)
+      .setDepth(10)
+    const follow = () => label.setPosition(this.player.x, this.player.body!.top - 10)
+    follow()
+    this.scene.events.on(Phaser.Scenes.Events.UPDATE, follow)
+    label.once(Phaser.GameObjects.Events.DESTROY, () => this.scene.events.off(Phaser.Scenes.Events.UPDATE, follow)) // scene events outlive a restart
+    this.scene.time.delayedCall(I.tellMs, () => {
+      this.player.jumpLocked = true
+      play('drop')
+      label.setText('429 Too Many Requests · Retry-After: 3').setColor('#ff8b80')
+      this.scene.time.delayedCall(I.rateLimitMs, () => {
+        this.player.jumpLocked = false
+        label.setText('200 OK').setColor('#9be3b1')
+        this.scene.time.delayedCall(I.rateLimitOkMs, () => label.destroy())
+      })
+    })
   }
 
   /** A huddle or a video meeting call: the game pauses until React's popup is answered (LevelScene.answerHuddle). */
@@ -212,14 +245,14 @@ export class Interruptions {
     })
   }
 
-  /** Flat road, no rebar and no trap under the banner's spot and a full jump either side of it: a bonk here can't hurt. */
-  private calmRoadAhead(): boolean {
+  /** Flat road, no rebar and no trap from just behind you to `ahead` tiles on (cookie: its spot and a full jump either side, so a bonk can't hurt). */
+  private calmRoadAhead(ahead = COOKIE_FROM + COOKIE_TILES + 5): boolean {
     const body = this.player.body!
     if (!body.blocked.down) return false
     const feet = Math.round(body.bottom / TILE)
     const here = Math.floor(this.player.x / TILE)
     const from = here - 2
-    const to = here + COOKIE_FROM + COOKIE_TILES + 5 // a jump is ~4.4 tiles long
+    const to = here + ahead // cookie: past the banner plus a jump (~4.4 tiles)
     for (let x = from; x <= to; x++) {
       if (this.level.tiles[feet]?.[x] !== '#' || this.level.tiles[feet - 1]?.[x] !== '.') return false
     }

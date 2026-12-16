@@ -58,28 +58,34 @@ To check that respawn leaks nothing, compare `sc().children.list.length`, `sc().
 
 ## Can the level be finished?
 
-This bot holds right and jumps over gaps, walls, rebar, cows, fake road, the microbus, puddles, coffee and meeting rooms, and walks the Estimate bar. It plays with interruptions on. It walks off ledges that have ground within 3 tiles below, so it takes the stairs, not the knee-breaking jump. Paste it after the helpers above, from inside a level. A level is finishable if `done` comes back with 0 crashes at 60, 120 and 144 Hz.
+This bot holds right and jumps over gaps, walls, rebar, cows, fake road, the microbus, puddles, coffee and meeting rooms, walks the Estimate bar, stands on live Framework/Model platforms, waits at the edge for the next model, and stops while rate-limited (429). It plays with interruptions on. It walks off ledges that have ground within 3 tiles below, so it takes the stairs, not the knee-breaking jump. Paste it after the helpers above, from inside a level. A level is finishable if `done` comes back with 0 crashes at 60, 120 and 144 Hz.
 
 ```js
 async function bot(hz) {
-  let crashes = [], done = null, jumpHeld = 0, frames = 0, last = null
+  let crashes = [], done = null, jumpHeld = 0, frames = 0, last = null, right = false
   const offC = (c) => crashes.push(c.trace.split('\n')[0]), offD = (r) => (done = r)
   g.events.on('crash', offC); g.events.on('complete', offD)
-  while (!done && frames < hz * 200 && crashes.length < 5) {
+  while (!done && frames < hz * 240 && crashes.length < 5) {
     const s = sc(), b = s.player.body, at = (r, c) => (s.level.tiles[r] ?? '')[c] ?? '.'
-    if (s.player !== last) { last = s.player; key('keyup', 32); key('keydown', 39); jumpHeld = 0 } // keys reset on respawn
+    if (s.player !== last) { last = s.player; key('keyup', 32); key('keyup', 39); right = false; jumpHeld = 0 } // keys reset on respawn
+    const plats = s.traps.flatMap((t) => t.platforms ?? []) // Deprecated platforms, while they're up
+    const solid = (r, c) => at(r, c) === '#' || plats.some((p) => p.live && p.y === r && c >= p.x0 && c < p.x1)
+    let wait = s.player.jumpLocked // 429: stop and wait it out
     const feet = Math.round(b.bottom / 32), cx = Math.floor((b.right + 10) / 32)
     const trap = (types, dy) => s.level.traps.some((t) => types.includes(t.type) && t.y === feet + dy && cx >= t.x - (dy ? 1 : 0) && cx < t.x + 3)
     if ((b.blocked.down || b.touching.down) && !jumpHeld) {
-      const gap = trap(['techDebt', 'doneFlag'], 0) || [0, 1, 2, 3].every((d) => at(feet + d, cx) !== '#')
+      const gap = trap(['techDebt', 'doneFlag'], 0) || [0, 1, 2, 3].every((d) => !solid(feet + d, cx))
       const wall = '#^'.includes(at(feet - 1, cx)) || at(feet - 2, cx) === '#'
       const stairs = at(feet, cx) !== '#' && [1, 2, 3].some((u) => [0, 1, 2].some((d) => at(feet - u, cx + d) === '#')) // road ends, something higher ahead
       const bus = s.traps.some((t) => t.bus?.active && t.driving && t.bus.x - 56 - b.right > 0 && t.bus.x - 56 - b.right < 110)
       const bar = s.level.traps.some((t) => t.type === 'estimate' && cx >= t.x - 1 && cx < t.x + 11) // walk the Estimate bar, never jump it
       const room = s.level.traps.some((t) => t.type === 'meeting' && cx >= t.x - 2 && cx < t.x) // over the meeting room's roof
-      if (!bar && (gap || wall || stairs || bus || room || trap(['cow', 'coffee'], -1))) { key('keydown', 32); jumpHeld = hz / 2 }
+      const mt = s.traps.find((t) => t.platforms && t.def.params?.models) // Model of the Week: only jump to a model that's up and not deprecated
+      if (gap && mt && cx >= mt.def.x - 2 && cx < mt.end) { const next = mt.platforms.find((p) => p.x0 >= cx); if (next && !(next.live && !next.warn)) wait = true }
+      if (!wait && !bar && (gap || wall || stairs || bus || room || trap(['cow', 'coffee'], -1))) { key('keydown', 32); jumpHeld = hz / 2 }
     }
     if (jumpHeld > 0 && --jumpHeld <= 0) key('keyup', 32)
+    if (right === wait) { right = !wait; key(right ? 'keydown' : 'keyup', 39) }
     if (s.scene.isPaused()) { await new Promise((r) => setTimeout(r, 0)); document.querySelector('.huddle-no')?.click(); last = null } // a huddle pauses until answered; pausing releases held keys, so press them again
     T += 1000 / hz; g.step(T, 1000 / hz); frames++
     if (frames % 600 === 0) await new Promise((r) => setTimeout(r, 0))

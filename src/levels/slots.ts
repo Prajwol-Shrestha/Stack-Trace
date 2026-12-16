@@ -31,6 +31,10 @@ const STAMPS: Record<string, Stamp> = {
   puddle: { tiles: hole(6, 3), traps: (x, y) => [{ type: 'puddle', x: x + 6, y }] },
   coffee: { traps: (x, y) => [{ type: 'coffee', x: x + 5, y: y - 1 }] },
   meeting: { traps: (x, y) => [{ type: 'meeting', x: x + 7, y: y - 1, trigger: [x + 2, 0, 1, 99] }] },
+  // Wednesday
+  hallucination: { tiles: hole(6, 4), traps: (x, y) => [{ type: 'hallucination', x: x + 6, y }] },
+  // Pit from x+4 to the slot's end; two platforms in it, 2-tile gaps (the road resumes after the slot).
+  deprecated: { tiles: hole(4, 12), traps: (x, y) => [{ type: 'deprecated', x: x + 6, y }] },
 }
 
 /**

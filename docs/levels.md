@@ -79,6 +79,8 @@ A day is hand-built set pieces plus **slots**: stretches of flat road that get o
 | `puddle` | A 3-tile monsoon puddle over a pothole |
 | `coffee` | A coffee cup: faster, then the caffeine crash |
 | `meeting` | A glass meeting room across the road; walk in and it locks you in for a "quick sync" |
+| `hallucination` | A 4-tile pit under road that isn't there ("✓ verified") |
+| `deprecated` | A 12-tile pit with two Framework of the Week platforms; each goes when you land on it |
 
 ## Level 1 (monday-01) layout
 
@@ -128,8 +130,10 @@ Traps are listed in the level's `traps` array. Each one is built from its defini
 | `estimate` | First tile of the bar, **on the road row**, over a gap of `span` | Yes: a few tiles before | `start` 3, `span` 10, `growTilesPerSec` 6 | The bar's label: 2 days → Q3 (probably) |
 | `deadline` | Left pole's tile, standing on the row below (8 tiles wide) | Yes | `flipMs` 900 | Harmless: the deadline moves earlier as you pass |
 | `smallChange` | The fake finish tile | Yes: a few tiles before | `slideTiles` (to the real finish) | Harmless: the PM moves the finish |
+| `hallucination` | First tile, **on the road row**. Leave those cells `.` with a pit below. | Only with `flag` 1: the AI says it deployed | `width` 4, `flag` 0 (1 = fake Deployed finish on it), `shimmerMs` 700 | It shimmers; real road doesn't. "✓ verified" |
+| `deprecated` | First platform's left tile, **on the road row**; the pit under all of them (and a `gap` before and after) is in the tiles | Only with `models` 1 | `count` 2, `width` 3, `gap` 2, `deprecateMs` 900; with `models` 1: `releaseMs` 800, `lifeMs` 2400, `warnMs` 700 | A version label on each; ⚠ deprecated before it goes. Models cycle forever, so waiting at the edge is safe |
 
-A level's `look` is `"dusk"` (default) or `"monsoon"` (grey sky, rain).
+A level's `look` is `"dusk"` (default), `"monsoon"` (grey sky, rain) or `"cowork"` (clear day, co-working space, framework graveyard). `interruptions` adds a day's own interruptions to everyone's: `["rateLimit"]` (Wednesday's 429: no jumping for a moment, only with flat road ahead).
 
 ## Adding a trap type
 
