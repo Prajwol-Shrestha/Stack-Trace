@@ -213,6 +213,8 @@
     "none",
     "sinkhole",
     "popRebar",
-    "overlay"
+    "overlay",
+    "tank",
+    "wrongMark"
   ]
 }

@@ -1,6 +1,6 @@
 // Death messages, written as stack traces. Each cause has a few so repeat crashes stay funny.
 
-export type CrashCause = 'pit' | 'rebar' | 'knees' | 'microbus' | 'cow' | 'puddle' | 'hallucination' | 'deprecated' | 'flaky' | 'bots' | 'legacy' | 'typosquat' | 'lgtm' | 'progress' | 'prodDown' | 'friday' | 'monkey' | 'bridge' | 'womm' | 'popup' | 'freeze' | 'escalated' | 'dns' | 'sinkhole' | 'overlay' | 'restart'
+export type CrashCause = 'pit' | 'rebar' | 'knees' | 'microbus' | 'cow' | 'puddle' | 'hallucination' | 'deprecated' | 'flaky' | 'bots' | 'legacy' | 'typosquat' | 'lgtm' | 'progress' | 'prodDown' | 'friday' | 'monkey' | 'bridge' | 'womm' | 'popup' | 'freeze' | 'escalated' | 'dns' | 'sinkhole' | 'overlay' | 'tank' | 'restart'
 
 const MESSAGES: Record<CrashCause, [error: string, message: string][]> = {
   pit: [
@@ -125,6 +125,11 @@ const MESSAGES: Record<CrashCause, [error: string, message: string][]> = {
     ['PipelineError', 'the pipeline crew dug here in 2019. They\u2019ll fill it in next fiscal year.'],
     ['RoadNotFound', 'it looked like road. So did the last PR.'],
     ['UndefinedBehavior', 'the road was there. Then it was a hole. Both are valid.'],
+  ],
+  tank: [
+    ['WaterTankException', '1000 litres, tied on with wire in 2011. Today was the day.'],
+    ['DependencyFell', 'it held for 14 years. Then you stopped under it.'],
+    ['GravityError', 'the tank was load-bearing. Your head was not.'],
   ],
   overlay: [
     ['ClickInterceptedError', 'element <div class="overlay"> would receive the click'],

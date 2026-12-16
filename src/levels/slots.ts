@@ -70,6 +70,9 @@ const AMBUSHES: Record<string, Stamp> = {
   sinkhole: { tiles: hole(1, 2), traps: (x, y) => [{ type: 'sinkhole', x: x + 1, y }] },
   popRebar: { traps: (x, y) => [{ type: 'popRebar', x: x + 2, y: y - 1 }] },
   overlay: { tiles: hole(2, 2), traps: (x, y) => [{ type: 'overlay', x: x + 2, y }] },
+  tank: { traps: (x, y) => [{ type: 'tank', x: x + 1, y: y - 1 }] },
+  // The crew sprayed "PIPE" one tile early: the mark is on solid road, the 3 unmarked tiles after it cave.
+  wrongMark: { tiles: hole(1, 3), traps: (x, y) => [{ type: 'sinkhole', x: x + 1, y, params: { width: 3, markAt: -1 } }] },
 }
 
 /**

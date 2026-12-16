@@ -13,6 +13,7 @@ import { NoSignal } from './NoSignal'
 import { Overlay } from './Overlay'
 import { PopRebar } from './PopRebar'
 import { Sinkhole } from './Sinkhole'
+import { Tank } from './Tank'
 import { Popup } from './Popup'
 import { ProdDown } from './ProdDown'
 import { Progress } from './Progress'
@@ -69,6 +70,7 @@ const TRAP_TYPES = {
   sinkhole: Sinkhole,
   popRebar: PopRebar,
   overlay: Overlay,
+  tank: Tank,
 } satisfies Record<string, new (ctx: TrapContext, def: TrapDef) => Trap>
 
 export function createTrap(ctx: TrapContext, def: TrapDef): Trap {

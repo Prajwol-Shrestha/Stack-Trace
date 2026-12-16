@@ -198,6 +198,7 @@
   "ambushPool": [
     "none",
     "sinkhole",
-    "popRebar"
+    "popRebar",
+    "tank"
   ]
 }

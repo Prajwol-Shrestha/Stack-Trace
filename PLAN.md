@@ -297,7 +297,7 @@ A tile grid written as ASCII rows plus a list of traps. Adding a level must not 
 
 Work one milestone at a time. Stop after each one for a playtest. Commit after each milestone (run `git init` first; this folder isn't a repo yet).
 
-Milestones 1 to 4 (Monday) are done; 5 was skipped (Monday is kept as is); 6, 7, 8 (Tuesday), 9 (Wednesday), 10 (Thursday), 11 (Friday) and 12 (Weekend) are done. Every planned milestone is built; next is playtesting and tuning. Tuning pass 1 (rage bait): ambushes on the calm road between traps (sinkhole, pop-up rebar, invisible overlay), the repaved pothole, monkey troops, a code freeze that lands on you, missing bridge planks, a hole in Production Is Down, uneven DNS fire, bunched .env bots; crash card moved to centre top and made big.
+Milestones 1 to 4 (Monday) are done; 5 was skipped (Monday is kept as is); 6, 7, 8 (Tuesday), 9 (Wednesday), 10 (Thursday), 11 (Friday) and 12 (Weekend) are done. Every planned milestone is built; next is playtesting and tuning. Tuning pass 1 (rage bait): ambushes on the calm road between traps (sinkhole, pop-up rebar, invisible overlay), the repaved pothole, monkey troops, a code freeze that lands on you, missing bridge planks, a hole in Production Is Down, uneven DNS fire, bunched .env bots; crash card moved to centre top and made big. Pass 2 (meaner): water tank and wrong-mark ambushes, no empty ambush spots from Wednesday, half the checkpoints gone from Wednesday, fainter tells, shorter warnings.
 
 ### 1. Movement
 Project setup (React + Vite + Phaser + TS strict), player, solid tiles, camera follow, keyboard input.

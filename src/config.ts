@@ -189,7 +189,7 @@ export const TRAPS = {
   },
   prodDown: {
     width: 24, // tiles of road that fall away
-    collapseTilesPerSec: 6.2, // you run ~6.9 tiles/s: keep running and it never catches you
+    collapseTilesPerSec: 6.4, // you run ~6.9 tiles/s: keep running and it never catches you
     headStartTiles: 1, // it starts this far behind the first tile
     flashMs: 400, // the red flash with the siren
     gapAt: 13, // a hole this many tiles in, already gone: jump it mid-panic (0: none)
@@ -219,17 +219,22 @@ export const TRAPS = {
   sinkhole: {
     width: 2, // tiles that cave
     delayMs: 60, // you can't walk off it in time
-    markAlpha: 0.35, // the spray-paint tell, half worn off
+    markAlpha: 0.25, // the spray-paint tell, mostly worn off
+    markAt: 0, // 0: the mark is on the hole; -1: one tile early, on solid road (the wrong-mark ambush)
+  },
+  tank: {
+    upPx: 96, // the slab's height over the road
+    fallMs: 260, // running flat out you're ~57 px past when it lands; stopped, you're under it
   },
   popRebar: {
-    rangePx: 70, // it springs when you're this close
+    rangePx: 50, // it springs when you're this close
     riseMs: 110,
     tipsPx: 5, // how much shows before it springs
   },
   overlay: {
     width: 2, // tiles of gap (a short hop clears it)
     upTiles: 2, // empty rows between the road and the block: a full jump bonks, a hop goes under
-    outlineAlpha: 0.08, // the 1px border nobody removed
+    outlineAlpha: 0.05, // the 1px border nobody removed
   },
   noSignal: {
     width: 26, // tiles with no signal
@@ -237,7 +242,7 @@ export const TRAPS = {
   },
   // Weekend
   monkey: {
-    warnMs: 450, // "wants your phone" before it charges
+    warnMs: 300, // "wants your phone" before it charges
     speed: 230, // px/s toward you
     count: 2, // a troop: you land from the first one into the second
     spacing: 400, // px between them: you land, and the second one is right there
@@ -245,7 +250,7 @@ export const TRAPS = {
   },
   bridge: {
     width: 18, // planks
-    dropMs: 260, // a touched plank drops this long after; you cross one in ~145 ms
+    dropMs: 220, // a touched plank drops this long after; you cross one in ~145 ms
     missingAt: 10, // these planks are already gone (0: none): jump mid-bridge
     missingW: 2,
     sagPx: 10, // the ropes' sag (drawn only)
