@@ -215,6 +215,8 @@
     "popRebar",
     "overlay",
     "tank",
-    "wrongMark"
+    "wrongMark",
+    "wires",
+    "brick"
   ]
 }

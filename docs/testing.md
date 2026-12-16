@@ -71,9 +71,12 @@ async function bot(hz) {
     const plats = s.traps.flatMap((t) => t.platforms ?? []) // Deprecated platforms, while they're up
     const solid = (r, c) => at(r, c) === '#' || plats.some((p) => p.live && p.y === r && c >= p.x0 && c < p.x1)
     let wait = s.player.jumpLocked // 429: stop and wait it out
+    if (s.traps.some((t) => t.brick?.body.enable && t.brick.x - b.right > -30 && t.brick.x - b.right < 140)) wait = true // OI!: stop
+    if (s.traps.some((t) => t.dropped && !t.landed)) wait = true // kreeek: stop, then jump the tank
+    const wired = s.level.traps.some((t) => t.type === 'wires' && t.y === feet - 1 && b.right > t.x * 32 - 40 && b.left < (t.x + 3) * 32 + 4) // walk under
     const feet = Math.round(b.bottom / 32), cx = Math.floor((b.right + 10) / 32)
     const trap = (types, dy) => s.level.traps.some((t) => types.includes(t.type) && t.y === feet + dy && cx >= t.x - (dy ? 1 : 0) && cx < t.x + 3)
-    if ((b.blocked.down || b.touching.down) && !jumpHeld) {
+    if ((b.blocked.down || b.touching.down) && !jumpHeld && !wired) {
       let gap = trap(['techDebt', 'doneFlag', 'approve', 'sinkhole'], 0) || [0, 1, 2, 3].every((d) => !solid(feet + d, cx))
       const wall = '#^'.includes(at(feet - 1, cx)) || at(feet - 2, cx) === '#'
       const stairs = at(feet, cx) !== '#' && [1, 2, 3].some((u) => [0, 1, 2].some((d) => at(feet - u, cx + d) === '#')) // road ends, something higher ahead
@@ -90,7 +93,7 @@ async function bot(hz) {
       // Invisible overlay: a full jump bonks; walk to the very edge and tap jump (a tiny hop goes under it).
       const ov = s.level.traps.find((t) => t.type === 'overlay' && t.y === feet && b.right > t.x * 32 - 40 && b.right < t.x * 32 + 40)
       if (ov) { gap = false; if (b.right >= ov.x * 32 + 10) { key('keydown', 32); jumpHeld = 2 } }
-      else if (!wait && !bar && (gap || wall || stairs || bus || bots || room || trap(['cow', 'coffee', 'legacy', 'freeze', 'popRebar'], -1))) { key('keydown', 32); jumpHeld = hz / 2 }
+      else if (!wait && !bar && (gap || wall || stairs || bus || bots || room || trap(['cow', 'coffee', 'legacy', 'freeze', 'popRebar', 'tank'], -1))) { key('keydown', 32); jumpHeld = hz / 2 }
     }
     if (jumpHeld > 0 && --jumpHeld <= 0) key('keyup', 32)
     if (right === wait) { right = !wait; key(right ? 'keydown' : 'keyup', 39) }

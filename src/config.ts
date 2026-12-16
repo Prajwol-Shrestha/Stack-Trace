@@ -222,9 +222,21 @@ export const TRAPS = {
     markAlpha: 0.25, // the spray-paint tell, mostly worn off
     markAt: 0, // 0: the mark is on the hole; -1: one tile early, on solid road (the wrong-mark ambush)
   },
+  wires: {
+    width: 3, // tiles
+    highPx: 150, // where it hangs: over the top of a full jump
+    lowPx: 40, // where it sags to: 10 px over your head standing, under any jump
+    rangePx: 70, // how close you get before the tie snaps
+    sagMs: 160,
+  },
+  brick: {
+    dropPx: 200, // how high the worker is
+    fallMs: 420, // aimed this far ahead: stop within ~0.2 s of the shout and it lands in front of you
+  },
   tank: {
     upPx: 96, // the slab's height over the road
-    fallMs: 260, // running flat out you're ~57 px past when it lands; stopped, you're under it
+    fallMs: 340, // lets go when a runner is this long from being under it (~75 px)
+    minLeadPx: 40, // walking up slowly still drops it this far ahead of you
   },
   popRebar: {
     rangePx: 50, // it springs when you're this close

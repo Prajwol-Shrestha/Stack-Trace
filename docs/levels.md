@@ -107,11 +107,17 @@ after one death.
 | `sinkhole` | 2 tiles of normal-looking road cave in as you step on them | A faint orange "PIPE" spray mark | Jump it |
 | `popRebar` | Rebar springs out of the road when you walk up to it (not when you land near it) | The tips poke out of the road | Jump before you're on it |
 | `overlay` | A 2-tile gap with an invisible block 2 tiles up; a full jump bonks your head and drops you in | A 1px outline at 5% opacity | Walk to the very edge, tap jump |
-| `tank` | A rooftop water tank on a slab over the road drops when you're under it | It wobbles | Keep running (stopping, as the code freeze taught you, kills) |
+| `tank` | A rooftop water tank on a slab over the road lets go as you run up, timed to land on a runner (or a hopper) | It wobbles, then "kreeek" | Stop on the creak, let it land, jump the tank (it's in the road now) |
+| `wires` | A bundle of ISP cables between two poles sags to just over your head as you walk up | The bundle, then "bzzt" | Walk under. Any jump, even a tap, touches it |
+| `brick` | A worker on bamboo scaffolding shouts and drops a brick aimed at where you'll be | The scaffolding, then "OI!" | Stop when he shouts; it lands in front of you |
 | `wrongMark` | "PIPE" is sprayed one tile early, on solid road; the 3 unmarked tiles after it cave | The mark (in the wrong place) | A full jump from the mark, not a hop over it |
 
 Add spots by hand: the 4 tiles before each checkpoint and
-one in the spawn run-up, wherever that's flat, clear road. Monday's pool is `none`, `sinkhole`, `popRebar`, `tank`; Tuesday adds the rest; from Wednesday there's no `none`.
+one in the spawn run-up, wherever that's flat, clear road. Monday's pool is `none`, `sinkhole`, `popRebar`, `tank`, `wires`, `brick`; Tuesday adds the rest; from Wednesday there's no `none`.
+
+Slots get one too: when a slot rolls content that leaves its first 6 tiles alone (`ROOMY` in slots.ts: pothole, cow, legacy, ...), its first 4 tiles get an ambush from the same pool. So the run-up to a trap is a trap.
+
+Ambushes go off only for someone coming from the left on the ground (they never fire at a respawn just past them, or at someone mid-jump from the last trap): beatable per piece, so beatable together.
 
 From Wednesday on, every other checkpoint is gone: a death costs more.
 
@@ -176,8 +182,10 @@ Traps are listed in the level's `traps` array. Each one is built from its defini
 | `bridge` | First plank, **on the road row** (cells empty, gorge below) | No: each plank drops `dropMs` after you touch it; the pager goes off on the first | `width` 18, `dropMs` 380, `sagPx` 10 | Ropes, "📶 1 bar here", "📟 PAGER" |
 | `sinkhole` | First tile, **on the road row** (cells empty, pit below) | No: stepping on it | `width` 2, `delayMs` 60, `markAlpha` 0.25, `markAt` 0 (-1: mark one tile early, on solid road) | Faint "PIPE" mark |
 | `popRebar` | The tile it stands in (on the road row below) | No: walking up within `rangePx` | `rangePx` 50, `riseMs` 110, `tipsPx` 5 | Tips in the road |
-| `overlay` | First tile of the gap, **on the road row** (the block starts a tile before) | No | `width` 2, `upTiles` 2, `outlineAlpha` 0.05 |
-| `tank` | The tile it lands in (on the road row below) | No: your body under it | `upPx` 96, `fallMs` 260 | It wobbles | Faint outline; shows itself once hit |
+| `overlay` | First tile of the gap, **on the road row** (the block starts a tile before) | No | `width` 2, `upTiles` 2, `outlineAlpha` 0.05 | Faint outline; shows itself once hit |
+| `tank` | The tile it lands in (on the road row below) | No: your speed (lets go `fallMs` before a runner is under it) | `upPx` 96, `fallMs` 340, `minLeadPx` 40 | Wobble, "kreeek" |
+| `wires` | First tile it spans (row you stand in) | No: walking up within `rangePx`, on the ground | `width` 3, `highPx` 150, `lowPx` 40, `rangePx` 70, `sagMs` 160 | The bundle; "bzzt" |
+| `brick` | The tile you trigger it from (row you stand in) | No: passing it | `dropPx` 200, `fallMs` 420 | Scaffolding; "OI! 🧱" |
 | `dns` | Bottom tile of the gate (3 tall); DNS sits 3 tiles past it | Yes: it starts resolving and firing | `gateMs` 4500, `shotMs` 1100, `shotSpeed` 180, `shotRangePx` 600 | The boss and its "resolving…" label; shots roll along the road. Then "it was DNS" |
 | `womm` | First tile, **on the road row**, over a 3-tile pit | Yes: where it counts as reached (kept in `run.seen`) | `width` 3, `delayMs` 120 | First time: "✓ works on my machine", solid. After a respawn behind it: "🚀 deployed to prod", drops |
 | `popup` | First tile of the pit, **on the road row** | No: landing on "Restart now" | `restartW` 3, `laterAt` 4, `laterW` 3, `delayMs` 120 | Big blue button vs small grey one |

@@ -1,6 +1,6 @@
 // Death messages, written as stack traces. Each cause has a few so repeat crashes stay funny.
 
-export type CrashCause = 'pit' | 'rebar' | 'knees' | 'microbus' | 'cow' | 'puddle' | 'hallucination' | 'deprecated' | 'flaky' | 'bots' | 'legacy' | 'typosquat' | 'lgtm' | 'progress' | 'prodDown' | 'friday' | 'monkey' | 'bridge' | 'womm' | 'popup' | 'freeze' | 'escalated' | 'dns' | 'sinkhole' | 'overlay' | 'tank' | 'restart'
+export type CrashCause = 'pit' | 'rebar' | 'knees' | 'microbus' | 'cow' | 'puddle' | 'hallucination' | 'deprecated' | 'flaky' | 'bots' | 'legacy' | 'typosquat' | 'lgtm' | 'progress' | 'prodDown' | 'friday' | 'monkey' | 'bridge' | 'womm' | 'popup' | 'freeze' | 'escalated' | 'dns' | 'sinkhole' | 'overlay' | 'tank' | 'wires' | 'brick' | 'restart'
 
 const MESSAGES: Record<CrashCause, [error: string, message: string][]> = {
   pit: [
@@ -126,9 +126,19 @@ const MESSAGES: Record<CrashCause, [error: string, message: string][]> = {
     ['RoadNotFound', 'it looked like road. So did the last PR.'],
     ['UndefinedBehavior', 'the road was there. Then it was a hole. Both are valid.'],
   ],
+  wires: [
+    ['LiveWireException', 'nobody knows whose cable that is. Now it knows you.'],
+    ['UnownedResourceError', '40 cables, 3 ISPs, 0 owners. 1 developer.'],
+    ['ShortCircuit', 'you jumped. The wires were already there. They always are.'],
+  ],
+  brick: [
+    ['ConstructionInProgress', 'he shouted. You kept running. He has done this before.'],
+    ['DroppedPacket', 'one brick, delivered from the 4th floor. Latency: 0.4 s.'],
+    ['UncaughtBrickException', 'the scaffolding is bamboo. The brick is not.'],
+  ],
   tank: [
     ['WaterTankException', '1000 litres, tied on with wire in 2011. Today was the day.'],
-    ['DependencyFell', 'it held for 14 years. Then you stopped under it.'],
+    ['DependencyFell', 'it held for 14 years. It was waiting for you.'],
     ['GravityError', 'the tank was load-bearing. Your head was not.'],
   ],
   overlay: [

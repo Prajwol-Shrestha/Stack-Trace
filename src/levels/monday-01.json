@@ -199,6 +199,8 @@
     "none",
     "sinkhole",
     "popRebar",
-    "tank"
+    "tank",
+    "wires",
+    "brick"
   ]
 }

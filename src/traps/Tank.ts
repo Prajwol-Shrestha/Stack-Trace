@@ -6,15 +6,19 @@ import { Trap, type TrapContext } from './Trap'
 
 /**
  * Water tank: a black plastic rooftop tank sits on a slab jutting out over the road, held on with
- * wire since forever. Walk under it and it comes down. Keep running and it lands behind you; stop
- * (say, because the code freeze taught you to) and it lands on you. Tell: it wobbles.
+ * wire since forever. Run up and the wire goes: it's timed to land on someone running flat out.
+ * Stop when it creaks, let it land, then jump the tank (it's in the road now). Tell: it wobbles.
  * JSON: x, y = the tile it lands in (standing on the road row below).
  */
 export class Tank extends Trap {
   private readonly tank: Phaser.GameObjects.Container
   private readonly cx: number
   private readonly ground: number
-  private dropped = false
+  /** Public for the playtest bot: dropping, and down in the road. */
+  dropped = false
+  landed = false
+  private falling?: Phaser.GameObjects.Zone
+  private armed = false // only drops on someone coming from the left (not on a respawn past it)
 
   constructor(ctx: TrapContext, def: TrapDef) {
     super(ctx, def)
@@ -32,22 +36,34 @@ export class Tank extends Trap {
   }
 
   update(): void {
-    const b = this.player.body
-    if (this.dropped || b.right < this.cx - 6 || b.left > this.cx + 6) return
-    this.dropped = true
-    this.ctx.triggered()
-    const fallMs = this.param(TRAPS.tank, 'fallMs')
-    this.scene.tweens.killTweensOf(this.tank)
-    this.tank.setAngle(0)
-    this.scene.tweens.add({ targets: this.tank, y: this.ground, duration: fallMs, ease: 'Quad.easeIn' })
-    // Landing on the scene clock (rule 17): whoever is under it now is crushed.
-    this.scene.time.delayedCall(fallMs, () => {
-      this.scene.tweens.killTweensOf(this.tank)
+    const T = TRAPS.tank
+    if (this.falling) {
+      // The picture follows the physics body (rule 17: the hitbox is on the physics clock).
+      this.tank.y = this.falling.y + 15
+      if (this.falling.y < this.ground - 15) return
       this.tank.y = this.ground
+      this.falling.destroy()
+      this.falling = undefined
+      this.landed = true
       play('drop')
       this.scene.cameras.main.shake(90, 0.005)
-      const p = this.player.body
-      if (p.right > this.cx - 12 && p.left < this.cx + 12 && p.bottom > this.ground - 30) this.ctx.crash('tank')
-    })
+      this.solid(this.cx, this.ground - 15, 24, 30) // it's in the road now: jump it
+      return
+    }
+    const fallMs = this.param(T, 'fallMs')
+    // Let go when a runner is exactly fallMs away from being under it.
+    const lead = (this.player.body.velocity.x * fallMs) / 1000
+    if (this.player.body.right < this.cx - 12) this.armed = true
+    if (this.dropped || !this.armed || this.player.body.center.x < this.cx - Math.max(lead, this.param(T, 'minLeadPx'))) return
+    this.dropped = true
+    this.ctx.triggered()
+    this.say(this.cx, this.ground - this.param(T, 'upPx') - 40, 'kreeek', '#cfd3dc')
+    this.scene.tweens.killTweensOf(this.tank)
+    this.tank.setAngle(0)
+    const z = this.scene.add.zone(this.cx, this.tank.y - 15, 24, 30)
+    this.scene.physics.add.existing(z)
+    ;(z.body as Phaser.Physics.Arcade.Body).setAllowGravity(false).setVelocityY((this.param(T, 'upPx') * 1000) / fallMs)
+    this.scene.physics.add.overlap(this.player, z, () => this.ctx.crash('tank'))
+    this.falling = z
   }
 }

@@ -71,9 +71,18 @@ const AMBUSHES: Record<string, Stamp> = {
   popRebar: { traps: (x, y) => [{ type: 'popRebar', x: x + 2, y: y - 1 }] },
   overlay: { tiles: hole(2, 2), traps: (x, y) => [{ type: 'overlay', x: x + 2, y }] },
   tank: { traps: (x, y) => [{ type: 'tank', x: x + 1, y: y - 1 }] },
+  // Against the hoppers: cables that sag to just over your head (walk under), a brick aimed at where you're going (stop).
+  wires: { traps: (x, y) => [{ type: 'wires', x: x + 1, y: y - 1 }] },
+  brick: { traps: (x, y) => [{ type: 'brick', x, y: y - 1 }] },
   // The crew sprayed "PIPE" one tile early: the mark is on solid road, the 3 unmarked tiles after it cave.
   wrongMark: { tiles: hole(1, 3), traps: (x, y) => [{ type: 'sinkhole', x: x + 1, y, params: { width: 3, markAt: -1 } }] },
 }
+
+/**
+ * Slot contents that leave the slot's first AMBUSH_WIDTH tiles (and 2 more) alone: their run-up gets an
+ * ambush too, so the calm road before a trap is a trap.
+ */
+const ROOMY = new Set(['pothole', 'repaved', 'rebar', 'techDebt', 'cow', 'angryCow', 'puddle', 'coffee', 'hallucination', 'legacy'])
 
 /**
  * Which content goes in which slot. Every pool item appears at least once (if there are enough slots),
@@ -108,7 +117,8 @@ export function rollLevel(source: LevelData, seed: number): LevelData {
     for (const [dx, dy, ch] of stamp.tiles ?? []) if (rows[y + dy]) rows[y + dy][x + dx] = ch
     traps.push(...(stamp.traps?.(x, y) ?? []))
   })
-  const spots = ambushPool.length ? (source.ambushes ?? []) : []
+  const runUps = slots.filter((_, i) => ROOMY.has(picks[i]))
+  const spots = ambushPool.length ? [...(source.ambushes ?? []), ...runUps] : []
   const ambushPicks = pickSlots(ambushPool, spots.length, seeded(seed ^ 0x5bd1e995))
   spots.forEach(([x, y], i) => {
     assertFlatRoad(source, [x, y], AMBUSH_WIDTH)
