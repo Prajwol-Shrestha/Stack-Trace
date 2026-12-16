@@ -81,6 +81,10 @@ A day is hand-built set pieces plus **slots**: stretches of flat road that get o
 | `meeting` | A glass meeting room across the road; walk in and it locks you in for a "quick sync" |
 | `hallucination` | A 4-tile pit under road that isn't there ("✓ verified") |
 | `deprecated` | A 12-tile pit with two Framework of the Week platforms; each goes when you land on it |
+| `flaky` | An 8-tile pit with a Flaky Test platform: ✓ PASS, ⚠ flaky?, ✗ FAIL on a loop |
+| `envLeak` | A leaked key at the slot start; scraper bots run in from the far end to grab it |
+| `legacy` | A "DO NOT TOUCH" legacy door in the road |
+| `typosquat` | An 8-tile pit: `left-padd` at road level (fake), the real `left-pad` bridge 2 rows up |
 
 ## Level 1 (monday-01) layout
 
@@ -132,8 +136,13 @@ Traps are listed in the level's `traps` array. Each one is built from its defini
 | `smallChange` | The fake finish tile | Yes: a few tiles before | `slideTiles` (to the real finish) | Harmless: the PM moves the finish |
 | `hallucination` | First tile, **on the road row**. Leave those cells `.` with a pit below. | Only with `flag` 1: the AI says it deployed | `width` 4, `flag` 0 (1 = fake Deployed finish on it), `shimmerMs` 700 | It shimmers; real road doesn't. "✓ verified" |
 | `deprecated` | First platform's left tile, **on the road row**; the pit under all of them (and a `gap` before and after) is in the tiles | Only with `models` 1 | `count` 2, `width` 3, `gap` 2, `deprecateMs` 900; with `models` 1: `releaseMs` 800, `lifeMs` 2400, `warnMs` 700 | A version label on each; ⚠ deprecated before it goes. Models cycle forever, so waiting at the edge is safe |
+| `flaky` | Left tile of the platform, **on the road row**; the pit (and a `gap` each side) in the tiles | No | `width` 4, `gap` 2, `passMs` 2400, `warnMs` 800, `failMs` 1200 | "⚠ flaky?" and a flicker before it fails |
+| `envLeak` | Tile the bots start in, standing on the row below; they run left to the trigger | Yes: the key drops there | `warnMs` 900, `count` 3, `spacing` 26, `speed` 240 | "git push · .env committed 🙃", then "🤖 key found in 4 s" |
+| `legacy` | Tile it stands in (1 wide, 2 tall) | No: touching it | none | "⚠ DO NOT TOUCH · works, nobody knows why" |
+| `typosquat` | First tile of the fake bridge, **on the road row** (cells empty, pit below); the real bridge is tiles `realUp` rows higher | No | `width` 8, `realUp` 2 | The spelling: `left-padd` vs `left-pad` |
+| `approve` | First tile of the trapdoor, **on the road row** (cells empty, pit below) | No: standing on it | `width` 3, `delayMs` 120, `wallX/wallY/wallW/wallH` (the diff to paint on a wall) | A big green "✓ Approve" in front of a wall of diff |
 
-A level's `look` is `"dusk"` (default), `"monsoon"` (grey sky, rain) or `"cowork"` (clear day, co-working space, framework graveyard). `interruptions` adds a day's own interruptions to everyone's: `["rateLimit"]` (Wednesday's 429: no jumping for a moment, only with flat road ahead).
+A level's `look` is `"dusk"` (default), `"monsoon"` (grey sky, rain), `"night"` (the office after hours) or `"cowork"` (clear day, co-working space, framework graveyard). `interruptions` adds a day's own interruptions to everyone's: `["rateLimit"]` (Wednesday's 429: no jumping for a moment, only with flat road ahead) and `["twoFactor"]` (Thursday's 2FA codes: a harmless toast).
 
 ## Adding a trap type
 

@@ -58,7 +58,7 @@ To check that respawn leaks nothing, compare `sc().children.list.length`, `sc().
 
 ## Can the level be finished?
 
-This bot holds right and jumps over gaps, walls, rebar, cows, fake road, the microbus, puddles, coffee and meeting rooms, walks the Estimate bar, stands on live Framework/Model platforms, waits at the edge for the next model, and stops while rate-limited (429). It plays with interruptions on. It walks off ledges that have ground within 3 tiles below, so it takes the stairs, not the knee-breaking jump. Paste it after the helpers above, from inside a level. A level is finishable if `done` comes back with 0 crashes at 60, 120 and 144 Hz.
+This bot holds right and jumps over gaps, walls, rebar, cows, fake road, the microbus, puddles, coffee and meeting rooms, walks the Estimate bar, stands on live Framework/Model/Flaky platforms, waits at the edge until the next one is up (and a flaky one has time left), jumps the .env bots, Legacy doors and Approve trapdoors, and stops while rate-limited (429). It plays with interruptions on. It walks off ledges that have ground within 3 tiles below, so it takes the stairs, not the knee-breaking jump. Paste it after the helpers above, from inside a level. A level is finishable if `done` comes back with 0 crashes at 60, 120 and 144 Hz.
 
 ```js
 async function bot(hz) {
@@ -74,15 +74,20 @@ async function bot(hz) {
     const feet = Math.round(b.bottom / 32), cx = Math.floor((b.right + 10) / 32)
     const trap = (types, dy) => s.level.traps.some((t) => types.includes(t.type) && t.y === feet + dy && cx >= t.x - (dy ? 1 : 0) && cx < t.x + 3)
     if ((b.blocked.down || b.touching.down) && !jumpHeld) {
-      const gap = trap(['techDebt', 'doneFlag'], 0) || [0, 1, 2, 3].every((d) => !solid(feet + d, cx))
+      const gap = trap(['techDebt', 'doneFlag', 'approve'], 0) || [0, 1, 2, 3].every((d) => !solid(feet + d, cx))
       const wall = '#^'.includes(at(feet - 1, cx)) || at(feet - 2, cx) === '#'
       const stairs = at(feet, cx) !== '#' && [1, 2, 3].some((u) => [0, 1, 2].some((d) => at(feet - u, cx + d) === '#')) // road ends, something higher ahead
       const bus = s.traps.some((t) => t.bus?.active && t.driving && t.bus.x - 56 - b.right > 0 && t.bus.x - 56 - b.right < 110)
+      const bots = s.traps.some((t) => t.movers?.some((m) => m.active && m.x - 10 - b.right > 0 && m.x - 10 - b.right < 120)) // .env scrapers
       const bar = s.level.traps.some((t) => t.type === 'estimate' && cx >= t.x - 1 && cx < t.x + 11) // walk the Estimate bar, never jump it
       const room = s.level.traps.some((t) => t.type === 'meeting' && cx >= t.x - 2 && cx < t.x) // over the meeting room's roof
-      const mt = s.traps.find((t) => t.platforms && t.def.params?.models) // Model of the Week: only jump to a model that's up and not deprecated
-      if (gap && mt && cx >= mt.def.x - 2 && cx < mt.end) { const next = mt.platforms.find((p) => p.x0 >= cx); if (next && !(next.live && !next.warn)) wait = true }
-      if (!wait && !bar && (gap || wall || stairs || bus || room || trap(['cow', 'coffee'], -1))) { key('keydown', 32); jumpHeld = hz / 2 }
+      // Platforms that come and go (Model of the Week, Flaky Test): only jump to one that's up, not warning, with time left.
+      for (const t of s.traps) {
+        if (!t.platforms || t.from === undefined || !gap || cx < t.from || cx >= t.end) continue
+        const next = t.platforms.find((p) => p.x0 >= cx)
+        if (next && !(next.live && !next.warn && (next.leftMs ?? Infinity) > 1100)) wait = true
+      }
+      if (!wait && !bar && (gap || wall || stairs || bus || bots || room || trap(['cow', 'coffee', 'legacy'], -1))) { key('keydown', 32); jumpHeld = hz / 2 }
     }
     if (jumpHeld > 0 && --jumpHeld <= 0) key('keyup', 32)
     if (right === wait) { right = !wait; key(right ? 'keydown' : 'keyup', 39) }

@@ -31,7 +31,9 @@ export class Deprecated extends Trap {
   readonly platforms: Platform[] = []
   private released = 0
   private noticed = false
-  private readonly end: number
+  /** Tiles [from, end): the pit with the platforms in it (the bot reads this too). */
+  readonly from: number
+  readonly end: number
 
   constructor(ctx: TrapContext, def: TrapDef) {
     super(ctx, def)
@@ -41,6 +43,7 @@ export class Deprecated extends Trap {
     const gap = this.param(D, 'gap')
     const models = this.param(D, 'models') === 1
     const top = def.y * TILE
+    this.from = def.x - gap
     this.end = def.x + count * (width + gap)
 
     for (let i = 0; i < count; i++) {
@@ -69,8 +72,7 @@ export class Deprecated extends Trap {
     })
 
     // Under the platforms: you fell through a version. (Before the pit's own crash, so the message fits.)
-    const from = def.x - gap
-    const under = this.scene.add.zone(((from + this.end) / 2) * TILE, top + TILE * 1.5, (this.end - from) * TILE, TILE)
+    const under = this.scene.add.zone(((this.from + this.end) / 2) * TILE, top + TILE * 1.5, (this.end - this.from) * TILE, TILE)
     this.scene.physics.add.existing(under, true)
     this.scene.physics.add.overlap(this.player, under, () => this.ctx.crash('deprecated'))
   }

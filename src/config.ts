@@ -153,6 +153,30 @@ export const TRAPS = {
     dropInPx: 24, // a new model drops in from this high...
     dropInMs: 200, // ...this fast
   },
+  // Thursday
+  flaky: {
+    width: 4, // tiles of platform
+    gap: 2, // tiles of pit each side (for the crash zone)
+    passMs: 2400, // ✓ PASS: solid
+    warnMs: 800, // ⚠ flaky?: still solid, flickering. Enough to cross if you're already on it.
+    failMs: 1200, // ✗ FAIL: not there
+    flickerMs: 90,
+  },
+  envLeak: {
+    warnMs: 900, // from the key dropping to the bots arriving
+    count: 3, // bots in the swarm
+    spacing: 26, // px between them
+    speed: 240, // px/s, leftwards to the key
+  },
+  typosquat: {
+    width: 8, // tiles of fake bridge (the pit)
+    realUp: 2, // rows up: the real bridge
+  },
+  approve: {
+    width: 3, // tiles of trapdoor
+    delayMs: 120, // standing on it -> it drops after this long (like Tech Debt: can't walk across)
+    wallX: 0, wallY: 0, wallW: 0, wallH: 0, // the diff wall to paint, in tiles (0 wide: none)
+  },
 } as const
 
 // Monsoon (Tuesday): rain streaks scroll over the whole screen.
@@ -161,6 +185,11 @@ export const RAIN = {
   speedY: 620,
   alpha: 0.55,
   tint: 0xa3acc4, // backdrop greyed by the cloud
+} as const
+
+// Thursday: night at the office. The city behind is dimmed to this.
+export const NIGHT = {
+  tint: 0x5a6390,
 } as const
 
 // Between days (ui/DayChange.tsx). Any key or tap skips.

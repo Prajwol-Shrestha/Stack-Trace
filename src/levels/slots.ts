@@ -35,6 +35,15 @@ const STAMPS: Record<string, Stamp> = {
   hallucination: { tiles: hole(6, 4), traps: (x, y) => [{ type: 'hallucination', x: x + 6, y }] },
   // Pit from x+4 to the slot's end; two platforms in it, 2-tile gaps (the road resumes after the slot).
   deprecated: { tiles: hole(4, 12), traps: (x, y) => [{ type: 'deprecated', x: x + 6, y }] },
+  // Thursday
+  flaky: { tiles: hole(5, 8), traps: (x, y) => [{ type: 'flaky', x: x + 7, y }] },
+  envLeak: { traps: (x, y) => [{ type: 'envLeak', x: x + SLOT.width - 1, y: y - 1, trigger: [x + 3, 0, 1, 99] }] },
+  legacy: { traps: (x, y) => [{ type: 'legacy', x: x + 8, y: y - 1 }] },
+  // The fake at road level over the pit; the real bridge 2 rows up, a tile in from each edge.
+  typosquat: {
+    tiles: [...hole(4, 8), ...[5, 6, 7, 8, 9, 10].map((dx): [number, number, string] => [dx, -2, '#'])],
+    traps: (x, y) => [{ type: 'typosquat', x: x + 4, y }],
+  },
 }
 
 /**

@@ -180,7 +180,11 @@ AI traps:
 - **Confident Wrong Answer NPC:** a helpful character that answers a different question. Flavour, not a trap.
 - **AI Will Replace You:** a headline banner scrolls past every level. Flavour.
 
-### Thursday: Review and Breach (security)
+### Thursday: Review and Breach (security) (built)
+
+Night at the office (one floor lit, a Security Awareness poster with the wifi password on it). Set piece: **the 4,000-line PR**, a two-tier wall painted with diff, with a big green "✓ Approve" trapdoor at its foot ("LGTM (didn't read it)"). Pool: Flaky Test, Leaked .env, Legacy Code, Typosquat Bridge (`left-padd` vs `left-pad`), Tech Debt, rebar. Day interruption: 2FA code toasts (harmless).
+Not built yet: Merge Conflict, the phishing pit, CEO gift cards, the 2FA door, Rotate the Keys.
+
 
 Code review:
 - **4,000-line PR:** a wall of diff you have to climb. Approving without reading opens the trapdoor.
@@ -286,7 +290,7 @@ A tile grid written as ASCII rows plus a list of traps. Adding a level must not 
 
 Work one milestone at a time. Stop after each one for a playtest. Commit after each milestone (run `git init` first; this folder isn't a repo yet).
 
-Milestones 1 to 4 (Monday) are done; 5 was skipped (Monday is kept as is); 6, 7, 8 (Tuesday) and 9 (Wednesday) are done. **Current: Milestone 10 (Thursday).** Then one milestone at a time, each stopped for a playtest.
+Milestones 1 to 4 (Monday) are done; 5 was skipped (Monday is kept as is); 6, 7, 8 (Tuesday), 9 (Wednesday) and 10 (Thursday) are done. **Current: Milestone 11 (Friday).** Then one milestone at a time, each stopped for a playtest.
 
 ### 1. Movement
 Project setup (React + Vite + Phaser + TS strict), player, solid tiles, camera follow, keyboard input.

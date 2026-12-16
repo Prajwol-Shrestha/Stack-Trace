@@ -7,9 +7,9 @@ import { play } from '../systems/sound'
 import { emit } from './events'
 import type { Run } from './LevelScene'
 
-type Kind = 'ping' | 'breach' | 'cookie' | 'powerCut' | 'huddle' | 'rateLimit'
+type Kind = 'ping' | 'breach' | 'cookie' | 'powerCut' | 'huddle' | 'rateLimit' | 'twoFactor'
 const KINDS: Kind[] = ['ping', 'breach', 'cookie', 'powerCut', 'huddle']
-const DAY_KINDS: Kind[] = ['rateLimit'] // only on days whose level lists them
+const DAY_KINDS: Kind[] = ['rateLimit', 'twoFactor'] // only on days whose level lists them
 
 const PINGS = ['quick call? 🙏', 'got 2 mins?', 'any update on the button?', 'just checking in 👀', 'can you join standup? only 5 mins']
 const BREACHES = [
@@ -56,6 +56,12 @@ const RATE_LIMITS = [
   'You have used 80% of your requests. Upgrade to Pro?',
   'Usage limit approaching. Resets in 4h 59m.',
   'Heavy demand right now. Have you tried the Enterprise plan?',
+]
+const TWO_FACTOR = [
+  'Your code is 482913. It expires in 30 s. (Sent to your old phone.)',
+  'Approve sign-in? Tap the number 47 on your other device. You have no other device.',
+  'Code: 116204. Do not share this code. (The PM just asked for it.)',
+  'Too many attempts. Try again in 15 minutes. You made zero attempts.',
 ]
 const LOADSHEDDING = ['Inverter beeping. Laptop at 12%.', 'Power back at 6 PM. Maybe.', 'Router died first. Of course.', 'Neighbour\'s generator just started.']
 
@@ -126,6 +132,7 @@ export class Interruptions {
       case 'powerCut': return this.powerCut()
       case 'huddle': return this.huddle()
       case 'rateLimit': return this.rateLimit()
+      case 'twoFactor': return this.twoFactor()
     }
   }
 
@@ -173,6 +180,11 @@ export class Interruptions {
         ? { kind: 'callEnded', title: `📞 ${name} ended · ${pick(CALL_LENGTHS)}`, text: pick(ACCEPTED[k]), costMs: I.huddleCostMs }
         : { kind: 'callDeclined', title: `📵 ${name} declined · PM`, text: pick(DECLINED[k]) },
     )
+  }
+
+  private twoFactor(): void {
+    play('ping')
+    emit(this.scene.game, 'interrupt', { kind: 'twoFactor', title: '🔐 Verify it’s you', text: pick(TWO_FACTOR) })
   }
 
   private ping(): void {

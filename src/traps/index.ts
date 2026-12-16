@@ -2,7 +2,12 @@ import type { TrapDef } from '../levels/level'
 import { Coffee } from './Coffee'
 import { Cow } from './Cow'
 import { Deadline } from './Deadline'
+import { Approve } from './Approve'
 import { Deprecated } from './Deprecated'
+import { EnvLeak } from './EnvLeak'
+import { Flaky } from './Flaky'
+import { Legacy } from './Legacy'
+import { Typosquat } from './Typosquat'
 import { Hallucination } from './Hallucination'
 import { Estimate } from './Estimate'
 import { Meeting } from './Meeting'
@@ -29,6 +34,12 @@ const TRAP_TYPES = {
   // Wednesday
   hallucination: Hallucination,
   deprecated: Deprecated,
+  // Thursday
+  flaky: Flaky,
+  envLeak: EnvLeak,
+  legacy: Legacy,
+  typosquat: Typosquat,
+  approve: Approve,
 } satisfies Record<string, new (ctx: TrapContext, def: TrapDef) => Trap>
 
 export function createTrap(ctx: TrapContext, def: TrapDef): Trap {

@@ -1,5 +1,5 @@
 import Phaser from 'phaser'
-import { BODY, CAMERA, CRASH, PLAYER, RAIN, TILE, VIEW } from '../config'
+import { BODY, CAMERA, CRASH, NIGHT, PLAYER, RAIN, TILE, VIEW } from '../config'
 import { Player } from '../entities/Player'
 import { SOLID_TILES, findTiles, toTileGrid, type LevelData, type Tile } from '../levels/level'
 import { recordRun } from '../systems/save'
@@ -10,7 +10,7 @@ import { rollLevel } from '../levels/slots'
 import { newSeed } from '../systems/random'
 import { createTrap } from '../traps'
 import type { Trap } from '../traps/Trap'
-import { BELLY_STAGES, COWORK_LAYER, LAYERS, PALETTE, makeArt } from './art'
+import { BELLY_STAGES, COWORK_LAYER, LAYERS, OFFICE_LAYER, PALETTE, makeArt } from './art'
 import { stackTrace, type CrashCause } from './crashes'
 import { emit } from './events'
 import { Interruptions } from './interruptions'
@@ -63,15 +63,15 @@ export class LevelScene extends Phaser.Scene {
     const map = this.make.tilemap({ data: toTileGrid(this.level), tileWidth: TILE, tileHeight: TILE })
 
     // Backdrop, back to front. Each layer is just wide enough for the camera's travel at its scroll factor.
+    const look = LOOKS[this.level.look ?? 'dusk']
     const monsoon = this.level.look === 'monsoon'
-    const cowork = this.level.look === 'cowork'
-    this.add.image(0, 0, monsoon ? 'bg-sky-monsoon' : cowork ? 'bg-sky-cowork' : 'bg-sky').setOrigin(0).setScrollFactor(0)
+    this.add.image(0, 0, look.sky).setOrigin(0).setScrollFactor(0)
     const travel = Math.max(0, map.widthInPixels - VIEW.width)
-    for (const l of cowork ? [...LAYERS, COWORK_LAYER] : LAYERS) {
+    for (const l of look.near ? [...LAYERS, look.near] : LAYERS) {
       const layer = this.add.tileSprite(0, l.y, VIEW.width + travel * l.factor, l.h, l.key).setOrigin(0).setScrollFactor(l.factor, 0)
-      if (monsoon) layer.setTint(RAIN.tint)
+      if (look.tint && l !== look.near) layer.setTint(look.tint)
     }
-    if (!monsoon && !cowork) this.add.image(0, 0, 'bg-haze').setOrigin(0).setScrollFactor(0) // dust; the rain has settled it
+    if (look.haze) this.add.image(0, 0, 'bg-haze').setOrigin(0).setScrollFactor(0) // Kathmandu dust, on a dry evening
 
     const tileset = map.addTilesetImage('tiles')
     if (!tileset) throw new Error('tileset missing')
@@ -223,6 +223,14 @@ export class LevelScene extends Phaser.Scene {
       this.tweens.add({ targets: bit, x: x + Math.cos(a) * 46, y: y + Math.sin(a) * 46, alpha: 0, angle: 180, duration: CRASH.freezeMs, ease: 'Quad.easeOut' })
     }
   }
+}
+
+/** Each day's backdrop: sky, an optional layer in front of the city, and a tint for the shared layers. */
+const LOOKS: Record<NonNullable<LevelData['look']>, { sky: string; tint?: number; haze?: boolean; near?: { key: string; y: number; h: number; factor: number } }> = {
+  dusk: { sky: 'bg-sky', haze: true },
+  monsoon: { sky: 'bg-sky-monsoon', tint: RAIN.tint },
+  cowork: { sky: 'bg-sky-cowork', near: COWORK_LAYER },
+  night: { sky: 'bg-sky-night', tint: NIGHT.tint, near: OFFICE_LAYER },
 }
 
 /** Crashes stand in for years at a desk: the developer's belly grows with them. */

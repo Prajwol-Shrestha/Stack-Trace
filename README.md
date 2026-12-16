@@ -25,8 +25,9 @@ pnpm build      # type-check and production build
 | 7. The week loop (day transitions, carry-over, save, retro) | ✅ |
 | 8. Tuesday: monsoon, Estimate bridge, puddles, coffee, meeting rooms | ✅ |
 | 9. Wednesday: the AI feed, hallucinated road, deprecated platforms, 429s | ✅ |
-| 10. Thursday | next |
-| 11–12. Friday, Weekend | |
+| 10. Thursday: night office, the 4,000-line PR, flaky tests, leaked keys, typosquats | ✅ |
+| 11. Friday | next |
+| 12. Weekend | |
 
 ## Docs
 

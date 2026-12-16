@@ -67,7 +67,12 @@ export function makeArt(scene: Phaser.Scene): void {
   paint(scene, 'water', TILE, TILE, water)
   paint(scene, 'bg-sky-cowork', W, H, coworkSky)
   paint(scene, 'bg-cowork', W, COWORK_LAYER.h, cowork)
+  paint(scene, 'bg-sky-night', W, H, nightSky)
+  paint(scene, 'bg-office', W, OFFICE_LAYER.h, office)
 }
+
+/** Thursday's near layer: the office, after hours. */
+export const OFFICE_LAYER = { key: 'bg-office', y: 230, h: 250, factor: 0.6 } as const
 
 /** Wednesday's near layer: in front of the city, behind the road. */
 export const COWORK_LAYER = { key: 'bg-cowork', y: 280, h: 200, factor: 0.6 } as const
@@ -602,4 +607,75 @@ function cowork(c: CanvasRenderingContext2D, w: number, h: number) {
   c.fillStyle = 'rgba(21,19,48,0.2)'
   c.fillRect(0, 0, w, h)
   c.globalCompositeOperation = 'source-over'
+}
+
+/** Thursday: night. Deep blue, a few stars, the moon over the valley. */
+function nightSky(c: CanvasRenderingContext2D, w: number, h: number) {
+  const g = c.createLinearGradient(0, 0, 0, h)
+  g.addColorStop(0, '#070818')
+  g.addColorStop(0.7, '#141a3a')
+  g.addColorStop(1, '#25305a')
+  c.fillStyle = g
+  c.fillRect(0, 0, w, h)
+  const r = seeded(41)
+  c.fillStyle = '#ffffff'
+  for (let i = 0; i < 120; i++) {
+    c.globalAlpha = 0.2 + r() * 0.7
+    c.fillRect(Math.floor(r() * w), Math.floor(r() * h * 0.55), 1, 1)
+  }
+  c.globalAlpha = 0.9
+  c.fillStyle = '#e8e4cf'
+  c.beginPath(); c.arc(180, 90, 22, 0, Math.PI * 2); c.fill()
+  c.globalAlpha = 1
+}
+
+/**
+ * The office at night: one floor still lit (yours), a security poster nobody reads, a server room
+ * blinking. Tiles horizontally: nothing crosses the edges.
+ */
+function office(c: CanvasRenderingContext2D, _w: number, h: number) {
+  c.textAlign = 'center'
+  const bx = 40, bw = 420, by = 20
+  c.fillStyle = '#1c2033'
+  c.fillRect(bx, by, bw, h - by)
+  const r = seeded(43)
+  for (let f = 0; f < 5; f++) {
+    for (let k = 0; k < 9; k++) {
+      const lit = f === 2 ? r() < 0.8 : r() < 0.08 // your floor; the cleaner on another
+      c.fillStyle = lit ? '#cfe6ee' : '#2a2f47'
+      c.globalAlpha = lit ? 0.75 : 1
+      c.fillRect(bx + 16 + k * 45, by + 20 + f * 44, 34, 26)
+    }
+  }
+  c.globalAlpha = 1
+  c.fillStyle = '#1b1820'
+  c.fillRect(bx + 16 + 4 * 45 + 12, by + 20 + 2 * 44 + 8, 8, 18) // someone, still there
+  c.font = 'bold 12px monospace'
+  c.fillStyle = '#7fd1ff'
+  c.fillText('ACME-ISH SOLUTIONS PVT. LTD.', bx + bw / 2, by + 14)
+
+  // The poster.
+  const px = 520, pw = 220
+  c.fillStyle = '#f2f2f2'
+  c.fillRect(px, 40, pw, 96)
+  c.fillStyle = '#d9453d'
+  c.font = 'bold 15px monospace'
+  c.fillText('SECURITY AWARENESS', px + pw / 2, 66)
+  c.fillText('MONTH 🔒', px + pw / 2, 86)
+  c.fillStyle = '#56487a'
+  c.font = '10px monospace'
+  c.fillText('wifi password: Office@123', px + pw / 2, 110)
+  c.fillText('(on the poster, for convenience)', px + pw / 2, 124)
+  c.fillStyle = '#16121f'
+  c.fillRect(px + 30, 136, 5, h - 136); c.fillRect(px + pw - 35, 136, 5, h - 136)
+
+  // Server rack, blinking.
+  const sx = 800
+  c.fillStyle = '#11131f'
+  c.fillRect(sx, h - 150, 110, 150)
+  for (let y = h - 140; y < h - 10; y += 14) {
+    c.fillStyle = '#2a2f47'; c.fillRect(sx + 8, y, 94, 9)
+    c.fillStyle = r() < 0.5 ? '#3fa45b' : '#f2b45a'; c.fillRect(sx + 90, y + 3, 4, 3)
+  }
+  c.textAlign = 'left'
 }

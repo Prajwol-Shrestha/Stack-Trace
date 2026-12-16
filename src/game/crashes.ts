@@ -1,6 +1,6 @@
 // Death messages, written as stack traces. Each cause has a few so repeat crashes stay funny.
 
-export type CrashCause = 'pit' | 'rebar' | 'knees' | 'microbus' | 'cow' | 'puddle' | 'hallucination' | 'deprecated' | 'restart'
+export type CrashCause = 'pit' | 'rebar' | 'knees' | 'microbus' | 'cow' | 'puddle' | 'hallucination' | 'deprecated' | 'flaky' | 'bots' | 'legacy' | 'typosquat' | 'lgtm' | 'restart'
 
 const MESSAGES: Record<CrashCause, [error: string, message: string][]> = {
   pit: [
@@ -50,6 +50,31 @@ const MESSAGES: Record<CrashCause, [error: string, message: string][]> = {
     ['EndOfLifeError', 'LTS ended 4 seconds ago. Please migrate to v5 (also deprecated).'],
     ['BreakingChangeError', 'the new version removed the floor. See migration guide (404).'],
     ['SunsetException', 'retired in 30 days. Today was day 30.'],
+  ],
+  flaky: [
+    ['FlakyTestError', 'passed locally. Passed in CI. Failed under you.'],
+    ['RetryExhausted', 're-ran it 3 times. It failed the 4th, while you stood on it.'],
+    ['QuarantinedTest', 'marked @flaky in 2021. Still in the critical path.'],
+  ],
+  bots: [
+    ['CredentialLeakError', 'your key was public for 4 seconds. The bots needed 3.'],
+    ['SecretScanningAlert', 'a scraper found the key before you did. And then you.'],
+    ['RateLimitedByBots', 'the free-tier crypto miners send their thanks'],
+  ],
+  legacy: [
+    ['LegacyCodeException', 'it said do not touch. It worked. Now it doesn\'t.'],
+    ['ChestertonsFenceError', 'nobody knew why it was there. Now everybody does.'],
+    ['UndocumentedBehavior', 'that door was holding up the billing system'],
+  ],
+  typosquat: [
+    ['TyposquatError', 'installed left-padd. It installed a miner. And you, into the pit.'],
+    ['SupplyChainAttack', 'one extra letter, 40 million weekly downloads'],
+    ['MalwareDetected', 'the README said "totally legit". It was not.'],
+  ],
+  lgtm: [
+    ['LGTMException', 'approved 4,012 lines without reading. So did the trapdoor.'],
+    ['RubberStampError', '"looks good to me" — it did not look'],
+    ['ProductionIncident', 'merged on approval. Reverted on fire.'],
   ],
   restart: [
     ['ManualRestartError', 'turned it off and on again'],
