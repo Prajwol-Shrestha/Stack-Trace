@@ -134,6 +134,9 @@ export const TRAPS = {
     width: 4, // tiles of road that isn't there; one jump clears it
     flag: 0, // 1 = also a fake "Deployed" finish on it
     shimmerMs: 700, // the tell: it breathes, real road doesn't
+    tagUp: 6, // px: "✓ verified" above the road...
+    flagTagUp: 76, // ...or above the fake finish
+    sayUp: 96, // px: the AI's "Done!" bubble above the road
   },
   deprecated: {
     count: 2, // platforms
@@ -144,6 +147,11 @@ export const TRAPS = {
     releaseMs: 800, // a new model this often
     lifeMs: 2400, // each one lives this long (so three are up at once)...
     warnMs: 700, // ...the last part of it deprecated
+    shakeMs: 50, // jitter while deprecated
+    fallPx: 60, // a retired platform sinks this far...
+    fallMs: 400, // ...this fast
+    dropInPx: 24, // a new model drops in from this high...
+    dropInMs: 200, // ...this fast
   },
 } as const
 

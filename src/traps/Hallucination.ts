@@ -25,7 +25,7 @@ export class Hallucination extends Trap {
     if (this.param(TRAPS.hallucination, 'flag')) parts.push(this.scene.add.image(cx, top, 'finish').setOrigin(0.5, 1))
     parts.push(
       this.scene.add
-        .text(cx, top - (this.param(TRAPS.hallucination, 'flag') ? 76 : 6), '✓ verified', { fontFamily: 'monospace', fontSize: '11px', fontStyle: 'bold', color: '#7fd1ff', backgroundColor: '#0d0c1acc', padding: { x: 4, y: 2 } })
+        .text(cx, top - this.param(TRAPS.hallucination, this.param(TRAPS.hallucination, 'flag') ? 'flagTagUp' : 'tagUp'), '✓ verified', { fontFamily: 'monospace', fontSize: '11px', fontStyle: 'bold', color: '#7fd1ff', backgroundColor: '#0d0c1acc', padding: { x: 4, y: 2 } })
         .setOrigin(0.5, 1),
     )
     // The tell: real road doesn't breathe.
@@ -33,7 +33,7 @@ export class Hallucination extends Trap {
 
     if (def.trigger) this.onTrigger(() => {
       play('ping')
-      this.say(cx, top - 96, '✅ Done! I’ve deployed your changes.', '#9be3b1')
+      this.say(cx, top - this.param(TRAPS.hallucination, 'sayUp'), '✅ Done! I’ve deployed your changes.', '#9be3b1')
     })
 
     // Under the surface: you believed it. (Before the pit's own crash, so the message fits.)

@@ -91,16 +91,18 @@ export class Deprecated extends Trap {
     p.warn = true
     p.label.setText('⚠ deprecated').setColor('#ffcf73')
     for (const part of p.parts) part.setTint(0xe2a86b)
-    this.scene.tweens.add({ targets: p.parts, x: '+=2', duration: 50, yoyo: true, repeat: -1 })
+    this.scene.tweens.add({ targets: p.parts, x: '+=2', duration: this.param(TRAPS.deprecated, 'shakeMs'), yoyo: true, repeat: -1 })
   }
 
   private retire(p: Platform): void {
     p.live = false
     p.warn = false
     ;(p.zone.body as Phaser.Physics.Arcade.StaticBody).enable = false
-    play('drop')
+    const view = this.scene.cameras.main.worldView
+    if (view.right > p.x0 * TILE && view.left < p.x1 * TILE) play('drop') // the models cycle all day; only heard while on screen
     this.scene.tweens.killTweensOf(p.parts)
-    this.scene.tweens.add({ targets: [...p.parts, p.label], y: '+=60', alpha: 0, duration: 400, ease: 'Quad.easeIn', onComplete: () => this.hide(p) })
+    const D = TRAPS.deprecated
+    this.scene.tweens.add({ targets: [...p.parts, p.label], y: `+=${this.param(D, 'fallPx')}`, alpha: 0, duration: this.param(D, 'fallMs'), ease: 'Quad.easeIn', onComplete: () => this.hide(p) })
   }
 
   private hide(p: Platform): void {
@@ -120,7 +122,7 @@ export class Deprecated extends Trap {
     p.label.setText(`Model ${MODELS[this.released++ % MODELS.length]}`).setColor('#9be3b1')
     for (const o of [...p.parts, p.label]) {
       o.setAlpha(1)
-      this.scene.tweens.add({ targets: o, y: { from: o.y - 24, to: o.y }, duration: 200, ease: 'Quad.easeOut' })
+      this.scene.tweens.add({ targets: o, y: { from: o.y - this.param(D, 'dropInPx'), to: o.y }, duration: this.param(D, 'dropInMs'), ease: 'Quad.easeOut' })
     }
     // Keep interruptions off only while you're actually in it (it cycles forever).
     if (this.player.x > (this.def.x - 3) * TILE && this.player.x < (this.end + 1) * TILE) this.ctx.triggered()

@@ -1,4 +1,4 @@
-import { useRef, useState, type PointerEvent } from 'react'
+import { useEffect, useRef, useState, type PointerEvent } from 'react'
 import { touch } from '../systems/input'
 
 type Dir = 'left' | 'right' | null
@@ -11,6 +11,8 @@ export function Touch() {
   const [dir, setDir] = useState<Dir>(null)
   const [jumping, setJumping] = useState(false)
   const padFinger = useRef<number | null>(null)
+  // Unmounted with a finger still down (the results card): no pointerup will come, so let go here.
+  useEffect(() => () => void (touch.left = touch.right = touch.jump = false), [])
 
   const steer = (e: PointerEvent<HTMLDivElement>) => {
     const r = e.currentTarget.getBoundingClientRect()

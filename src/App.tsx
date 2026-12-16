@@ -46,7 +46,7 @@ export default function App() {
           key={day}
           level={WEEK[day].level}
           carried={carriedInto(day, week)}
-          onComplete={(r: LevelResult) => setWeek(finishDay(day, WEEK[day].id, { crashes: r.crashes, timeMs: r.timeMs }, WEEK.length))}
+          onComplete={(r: LevelResult) => setWeek(finishDay(WEEK[day].id, { crashes: r.crashes, timeMs: r.timeMs }))}
           next={{
             label: last ? 'Sprint Retro' : WEEK[day + 1].name,
             go: () => setScreen(last ? { name: 'retro' } : { name: 'story', day: day + 1, walkHome: true }),

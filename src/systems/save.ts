@@ -1,6 +1,8 @@
 // Best results per level in localStorage. Storage can be full, disabled or blocked
 // (private mode, embedded frames), so every access is wrapped: the game must never break over a save.
 
+import { WEEK } from '../levels/week'
+
 export interface Best {
   crashes: number // fewest crashes in a finished run
   timeMs: number // fastest finished run
@@ -42,32 +44,40 @@ export interface DayRecord {
 }
 export interface WeekProgress {
   reached: number // index of the furthest day unlocked
-  done: boolean // finished the last day (the retro has been seen)
+  done: boolean // every day of the week finished (the retro is open)
   days: Record<string, DayRecord>
 }
 
 const WEEK_KEY = 'stack-trace:week:v1'
 
+/**
+ * Saved progress, checked against today's day list: days get added (an old save that "finished" a
+ * shorter week unlocks the new day), and a bad or newer save never points past the last day.
+ */
 export function getWeek(): WeekProgress {
+  let days: Record<string, DayRecord> = {}
+  let reached = 0
   try {
     const data = JSON.parse(localStorage.getItem(WEEK_KEY) ?? 'null') as Partial<WeekProgress> | null
-    if (data && Number.isInteger(data.reached) && data.days && typeof data.days === 'object') {
-      return { reached: data.reached!, done: !!data.done, days: data.days }
-    }
+    if (data && Number.isInteger(data.reached) && data.days && typeof data.days === 'object') ({ days, reached } = data as WeekProgress)
   } catch {
     // fall through: a fresh week
   }
-  return { reached: 0, done: false, days: {} }
+  return checked(reached, days)
 }
 
-/** Records a finished day and unlocks the next one. Returns the updated progress. */
-export function finishDay(index: number, dayId: string, record: DayRecord, days: number): WeekProgress {
+function checked(reached: number, days: Record<string, DayRecord>): WeekProgress {
+  let finished = 0
+  while (finished < WEEK.length && days[WEEK[finished].id]) finished++
+  return { reached: Math.max(0, Math.min(WEEK.length - 1, Math.max(reached, finished))), done: finished === WEEK.length, days }
+}
+
+/** Records a finished day (keeping the better of a replay and the old record) and unlocks the next. */
+export function finishDay(dayId: string, record: DayRecord): WeekProgress {
   const week = getWeek()
-  const next: WeekProgress = {
-    reached: Math.min(days - 1, Math.max(week.reached, index + 1)),
-    done: week.done || index === days - 1,
-    days: { ...week.days, [dayId]: record },
-  }
+  const old = week.days[dayId]
+  const better = old && (old.crashes < record.crashes || (old.crashes === record.crashes && old.timeMs <= record.timeMs)) ? old : record
+  const next = checked(week.reached, { ...week.days, [dayId]: better })
   try {
     localStorage.setItem(WEEK_KEY, JSON.stringify(next))
   } catch {
