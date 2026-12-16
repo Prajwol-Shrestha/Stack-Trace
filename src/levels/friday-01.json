@@ -136,7 +136,9 @@
     "freeze",
     "techDebt",
     "legacy",
-    "repaved"
+    "repaved",
+    "npmInstall",
+    "mergeConflict"
   ],
   "ambushes": [
     [
@@ -187,7 +189,11 @@
     "tank",
     "wrongMark",
     "wires",
-    "brick"
+    "brick",
+    "outage",
+    "quickCall",
+    "kite",
+    "autocorrect"
   ],
   "diskFull": true
 }

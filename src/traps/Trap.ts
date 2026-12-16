@@ -15,6 +15,8 @@ export interface TrapContext {
   crash: (cause: CrashCause) => void
   /** Tell the scene a trap just went off (so interruptions hold off for a moment). */
   triggered: () => void
+  /** Swap left and right for `ms` (the keyboard-layout ambush). */
+  swapKeys: (ms: number) => void
 }
 
 /**
@@ -41,6 +43,13 @@ export abstract class Trap {
   /** A number from this placement's params, else the trap type's default from config. */
   protected param<D extends Record<string, number>>(defaults: D, name: keyof D & string): number {
     return this.def.params?.[name] ?? defaults[name]
+  }
+
+  /** Falling into the pit under tiles [tx, tx + width) on road row ty crashes with `cause` (not the generic pit). */
+  protected pitCause(tx: number, ty: number, width: number, cause: CrashCause): void {
+    const zone = this.scene.add.zone((tx + width / 2) * TILE, ty * TILE + TILE * 1.5, width * TILE, TILE)
+    this.scene.physics.add.existing(zone, true)
+    this.scene.physics.add.overlap(this.player, zone, () => this.ctx.crash(cause))
   }
 
   /** Pixel x of the left edge / centre of a tile column, and y of the top of a tile row. */

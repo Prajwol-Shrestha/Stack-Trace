@@ -16,6 +16,12 @@ import { Sinkhole } from './Sinkhole'
 import { Tank } from './Tank'
 import { Wires } from './Wires'
 import { Ticket } from './Ticket'
+import { Outage } from './Outage'
+import { QuickCall } from './QuickCall'
+import { Kite } from './Kite'
+import { Autocorrect } from './Autocorrect'
+import { NpmInstall } from './NpmInstall'
+import { MergeConflict } from './MergeConflict'
 import { Brick } from './Brick'
 import { Popup } from './Popup'
 import { ProdDown } from './ProdDown'
@@ -76,6 +82,12 @@ const TRAP_TYPES = {
   tank: Tank,
   wires: Wires,
   ticket: Ticket,
+  outage: Outage,
+  quickCall: QuickCall,
+  kite: Kite,
+  autocorrect: Autocorrect,
+  npmInstall: NpmInstall,
+  mergeConflict: MergeConflict,
   brick: Brick,
 } satisfies Record<string, new (ctx: TrapContext, def: TrapDef) => Trap>
 

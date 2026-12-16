@@ -46,6 +46,8 @@ export class LevelScene extends Phaser.Scene {
   /** Burnout: ms moving without a break, and ms of the current break. Public for the playtest bot. */
   burnMs = 0
   private restMs = 0
+  /** Step-clock ms until which left and right are swapped. */
+  swapUntil = 0
   private traps: Trap[] = []
   private interruptions!: Interruptions
 
@@ -60,6 +62,7 @@ export class LevelScene extends Phaser.Scene {
     this.frozen = false
     this.burnMs = 0
     this.restMs = 0
+    this.swapUntil = 0
   }
 
   create(): void {
@@ -112,7 +115,7 @@ export class LevelScene extends Phaser.Scene {
 
     // Traps: built fresh from JSON on every (re)spawn, so they never need resetting.
     this.interruptions = new Interruptions(this, this.player, this.run, this.level)
-    const ctx = { scene: this, player: this.player, run: this.run, crash: (cause: CrashCause) => this.crash(cause), triggered: () => this.interruptions.hush() }
+    const ctx = { scene: this, player: this.player, run: this.run, crash: (cause: CrashCause) => this.crash(cause), triggered: () => this.interruptions.hush(), swapKeys: (ms: number) => (this.swapUntil = this.stepClock + ms) }
     this.traps = (this.level.traps ?? []).map((def) => createTrap(ctx, def))
 
     this.level.checkpoints.forEach((t, i) => {
@@ -151,7 +154,8 @@ export class LevelScene extends Phaser.Scene {
     // so jumps are identical on 60 Hz, 120 Hz and 144 Hz screens.
     this.physics.world.on(Phaser.Physics.Arcade.Events.WORLD_STEP, (delta: number) => {
       this.stepClock += delta * 1000
-      this.player.update(this.input_, this.stepClock)
+      const swapped = this.stepClock < this.swapUntil // the keyboard-layout ambush
+      this.player.update(swapped ? { ...this.input_, left: this.input_.right, right: this.input_.left } : this.input_, this.stepClock)
       if (this.player.lastFall > BODY.kneeSafeFallTiles * TILE) this.crash('knees')
       // Burnout: moving (actually moving, not pushing a wall) adds up; standing still for a moment (a micro-break) clears it.
       const body = this.player.body
@@ -210,6 +214,12 @@ export class LevelScene extends Phaser.Scene {
   /** Called from React when the huddle popup is answered: the scene was paused while it rang. */
   answerHuddle(accept: boolean): void {
     this.interruptions.answer(accept)
+    this.scene.resume()
+  }
+
+  /** Called from React when the standup's countdown ends (the scene was paused for it). The clock ran on. */
+  endStandup(): void {
+    if (!this.interruptions.endStandup()) return
     this.scene.resume()
   }
 

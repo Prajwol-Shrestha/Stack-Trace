@@ -7,8 +7,8 @@ import { play } from '../systems/sound'
 import { emit } from './events'
 import type { Run } from './LevelScene'
 
-type Kind = 'ping' | 'breach' | 'cookie' | 'powerCut' | 'huddle' | 'rateLimit' | 'twoFactor' | 'prodAlert'
-const KINDS: Kind[] = ['ping', 'breach', 'cookie', 'powerCut', 'huddle']
+type Kind = 'ping' | 'breach' | 'cookie' | 'powerCut' | 'huddle' | 'standup' | 'rateLimit' | 'twoFactor' | 'prodAlert'
+const KINDS: Kind[] = ['ping', 'breach', 'cookie', 'powerCut', 'huddle', 'standup']
 const DAY_KINDS: Kind[] = ['rateLimit', 'twoFactor', 'prodAlert'] // only on days whose level lists them
 
 const PINGS = ['quick call? 🙏', 'got 2 mins?', 'any update on the button?', 'just checking in 👀', 'can you join standup? only 5 mins']
@@ -51,6 +51,13 @@ const DECLINED = {
     'seen. no reply. 😐',
   ],
 }
+const STANDUP = [
+  'Yesterday: the login button. Today: the login button. Blockers: this meeting.',
+  '"Let\'s keep it to 15 mins." (it is minute 31)',
+  'PM: "quick round, one line each." Backend lead: 9 paragraphs.',
+  'Someone is sharing the board. The board is from last sprint.',
+]
+const STANDUP_ENDS = ['Action item: another meeting.', '"Let\'s take the rest offline."', 'Ended on time. Nobody believes it.', 'Blocker noted. Blocker unchanged.']
 const CALL_LENGTHS = ['47:12', '1:02:33', '38:05', '58:41', '1:21:09']
 const RATE_LIMITS = [
   'You have used 80% of your requests. Upgrade to Pro?',
@@ -79,7 +86,7 @@ function schedule(seed: number, kinds: Kind[]): { at: number; kind: Kind }[] {
   let at = between(I.firstMs)
   for (let i = 0; i < 40; i++) {
     // Never the same one twice in a row, and one call a day: it stops the game, so a second one is a chore, not a joke.
-    const options = kinds.filter((k) => k !== out[i - 1]?.kind && !(k === 'huddle' && out.some((o) => o.kind === 'huddle')))
+    const options = kinds.filter((k) => k !== out[i - 1]?.kind && !((k === 'huddle' || k === 'standup') && out.some((o) => o.kind === k)))
     out.push({ at, kind: options[Math.floor(rnd() * options.length)] })
     at += between(I.gapMs)
   }
@@ -128,7 +135,7 @@ export class Interruptions {
     if (t - this.startedAt < I.respawnQuietMs || t < this.quietUntil || t - this.run.lastInterruptMs < I.minGapMs) return
     if (next.kind === 'cookie' && !this.calmRoadAhead()) return // waits for a stretch where a bonk can't drop you on anything
     if (next.kind === 'rateLimit' && !this.calmRoadAhead(I.rateLimitCalmTiles)) return // room to stop before any gap
-    if (next.kind === 'huddle' && !this.player.body!.blocked.down) return // the pause drops held keys: mid-jump, that cuts your jump short
+    if ((next.kind === 'huddle' || next.kind === 'standup') && !this.player.body!.blocked.down) return // the pause drops held keys: mid-jump, that cuts your jump short
     this.run.interrupts++
     this.run.lastInterruptMs = t
     switch (next.kind) {
@@ -137,6 +144,7 @@ export class Interruptions {
       case 'cookie': return this.cookie()
       case 'powerCut': return this.powerCut()
       case 'huddle': return this.huddle()
+      case 'standup': return this.standup()
       case 'rateLimit': return this.rateLimit()
       case 'twoFactor': return this.twoFactor()
       case 'prodAlert': return this.prodAlert()
@@ -172,6 +180,25 @@ export class Interruptions {
     this.callKind = Math.random() < 0.5 ? 'call' : 'huddle' // which app rings doesn't change play
     emit(this.scene.game, 'interrupt', { kind: this.callKind, text: pick(this.callKind === 'call' ? CALLS : HUDDLES) })
     this.scene.scene.pause()
+  }
+
+  /** Daily standup: everything stops for standupMs, except the clock. React counts down, then calls endStandup. */
+  private standingUp = false
+  private standup(): void {
+    this.standingUp = true
+    play('ping')
+    emit(this.scene.game, 'interrupt', { kind: 'standup', text: pick(STANDUP), costMs: I.standupMs })
+    this.scene.scene.pause()
+  }
+
+  /** False if there was no standup on (a second call from React, or the bot). */
+  endStandup(): boolean {
+    if (!this.standingUp) return false
+    this.standingUp = false
+    this.run.timeMs += I.standupMs
+    this.run.lastInterruptMs = this.run.timeMs
+    emit(this.scene.game, 'interrupt', { kind: 'callEnded', title: '🧍 Standup ended · 15:00', text: pick(STANDUP_ENDS), costMs: I.standupMs })
+    return true
   }
 
   answer(accept: boolean): void {

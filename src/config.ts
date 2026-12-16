@@ -76,6 +76,7 @@ export const INTERRUPTIONS = {
   cookieHeadroom: 64, // px from your feet to the banner: walk under it, bonk on a jump
   powerCutMs: 3000,
   huddleCostMs: 10000, // accepting the huddle: added to your time
+  standupMs: 15000, // daily standup: the game stops, the clock doesn't
   ringGapMs: 2200, // the call rings (buzz, then tune) this often
   rateLimitMs: 2500, // Wednesday: 429, no jumping for this long (after the tell)
   rateLimitCalmTiles: 12, // flat road ahead it needs before it fires: room to stop
@@ -83,7 +84,6 @@ export const INTERRUPTIONS = {
   alertFlashMs: 300, // Friday: the red flash with a prod alert
 } as const
 
-// Trap slots: stretches of flat road that get a random trap per run (levels/slots.ts).
 // Burnout: run without a break and you crash. Standing still for restMs (a micro-break) resets it.
 // limitMs must stay well over the longest stretch a level makes you run non-stop (Production Is Down, no signal: ~4 s).
 export const BURNOUT = {
@@ -97,6 +97,7 @@ export const DISK_FULL = {
   failMs: 900,
 } as const
 
+// Trap slots: stretches of flat road that get a random trap per run (levels/slots.ts).
 export const SLOT = {
   width: 16, // tiles; long enough for a microbus run-up
 } as const
@@ -234,6 +235,31 @@ export const TRAPS = {
     delayMs: 60, // you can't walk off it in time
     markAlpha: 0.25, // the spray-paint tell, mostly worn off
     markAt: 0, // 0: the mark is on the hole; -1: one tile early, on solid road (the wrong-mark ambush)
+  },
+  outage: {
+    darkMs: 1300, // pitch black: you jump the gap from memory
+  },
+  quickCall: {
+    showMs: 1400, // the call screen covers the middle this long (the game keeps running)
+  },
+  kite: {
+    midPx: 82, // string height over the gap's middle, px over the road
+    swingPx: 33, // up and down: 49..115. A full jump sweeps through every height over the gap; a small hop (head ~54) clears it from ~60 up
+    periodMs: 1700,
+    slope: 0.2, // it rises to the right, towards the kite
+  },
+  autocorrect: {
+    tellMs: 500, // the popup, then the swap
+    swapMs: 2000,
+  },
+  npmInstall: {
+    count: 8, // planks; the last one fails
+    buildMs: 170, // one package per
+    auditMs: 2600, // after the error, before audit fix --force starts removing planks
+    removeMs: 160,
+  },
+  mergeConflict: {
+    delayMs: 80, // the bad door's floor goes this long after you step on it
   },
   ticket: {
     delayMs: 250, // the jingle, then the road: running flat out you're over the middle of the pit

@@ -993,3 +993,27 @@ html { -webkit-text-size-adjust: 100%; }
 .hud-burnout-bar > span { display: block; height: 100%; background: linear-gradient(90deg, #ffb347, #ff5e4d); }
 @keyframes burnout-pulse { to { border-color: rgb(255 107 94 / 1); box-shadow: 0 0 12px rgb(255 94 77 / 0.5); } }
 @media (prefers-reduced-motion: reduce) { .hud-burnout { animation: none; } }
+
+.quick-call, .standup {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5em;
+  width: min(80%, 26em);
+  padding: 1.4em 1.6em;
+  border-radius: 14px;
+  background: #1d2b22;
+  border: 2px solid #5cc27a;
+  box-shadow: 0 10px 40px rgb(0 0 0 / 0.6);
+  text-align: center;
+  pointer-events: none; /* the game keeps its keys */
+  animation: toast-in 0.12s ease-out;
+}
+.quick-call { min-height: 55%; justify-content: center; }
+.quick-call small, .standup small { opacity: 0.7; }
+.standup { background: #1f1d3a; border-color: #8b8cf0; }
+.standup b { font-size: 1.3em; font-variant-numeric: tabular-nums; }

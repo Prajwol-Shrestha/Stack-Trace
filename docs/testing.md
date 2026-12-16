@@ -58,16 +58,16 @@ To check that respawn leaks nothing, compare `sc().children.list.length`, `sc().
 
 ## Can the level be finished?
 
-This bot holds right and jumps over gaps, walls, rebar, cows, fake road, the microbus, puddles, coffee and meeting rooms, walks the Estimate bar, stands on live Framework/Model/Flaky platforms, the filled part of the 99% bar and bridge planks, waits at the edge until the next one is up (and a flaky one has time left), jumps the .env bots, charging monkeys, DNS shots and the code freeze, Legacy doors and Approve trapdoors, and stops while rate-limited (429). It plays with interruptions on. It walks off ledges that have ground within 3 tiles below, so it takes the stairs, not the knee-breaking jump. Paste it after the helpers above, from inside a level. A level is finishable if `done` comes back with 0 crashes at 60, 120 and 144 Hz.
+This bot holds right and jumps over gaps, walls, rebar, cows, fake road, the microbus, puddles, coffee and meeting rooms, walks the Estimate bar, stands on live Framework/Model/Flaky platforms, the filled part of the 99% bar and bridge planks, waits at the edge until the next one is up (and a flaky one has time left), jumps the .env bots, charging monkeys, DNS shots and the code freeze, Legacy doors and Approve trapdoors, stops while rate-limited (429), hops the bad merge-conflict door, times a small hop under the kite string, holds left while the keyboard layout is swapped, and skips the standup. It plays with interruptions on. It walks off ledges that have ground within 3 tiles below, so it takes the stairs, not the knee-breaking jump. Paste it after the helpers above, from inside a level. A level is finishable if `done` comes back with 0 crashes at 60, 120 and 144 Hz.
 
 ```js
 async function bot(hz) {
-  let crashes = [], done = null, jumpHeld = 0, frames = 0, last = null, right = false
+  let held = 0, crashes = [], done = null, jumpHeld = 0, frames = 0, last = null, rest = 0, kprev = 0
   const offC = (c) => crashes.push(c.trace.split('\n')[0]), offD = (r) => (done = r)
   g.events.on('crash', offC); g.events.on('complete', offD)
   while (!done && frames < hz * 240 && crashes.length < 5) {
     const s = sc(), b = s.player.body, at = (r, c) => (s.level.tiles[r] ?? '')[c] ?? '.'
-    if (s.player !== last) { last = s.player; key('keyup', 32); key('keyup', 39); right = false; jumpHeld = 0 } // keys reset on respawn
+    if (s.player !== last) { last = s.player; key('keyup', 32); key('keyup', 39); key('keyup', 37); held = 0; jumpHeld = 0; rest = 0 } // keys reset on respawn
     const plats = s.traps.flatMap((t) => t.platforms ?? []) // Deprecated platforms, while they're up
     const solid = (r, c) => at(r, c) === '#' || plats.some((p) => p.live && p.y === r && c >= p.x0 && c < p.x1)
     let wait = s.player.jumpLocked // 429: stop and wait it out
@@ -75,8 +75,12 @@ async function bot(hz) {
     if (b.blocked.down && s.traps.some((t) => (t.dropped && !t.landed) || t.flooding)) wait = true // kreeek: stop, let it drain, then jump the tank
     // Burnout: take a 0.6 s break on solid road (both feet on '#'), with nothing moving within ~10 tiles.
     const plain = b.blocked.down && [b.left, b.right].every((px) => at(feet, Math.floor(px / 32)) === '#') && !s.traps.some((t) => t.movers?.some((m) => m.active && m.body?.velocity.x && Math.abs(m.x - b.x) < 320) || (t.bus?.active && t.driving && Math.abs(t.bus.x - b.x) < 400))
-    if (!rest && s.burnMs > 3500 && plain) rest = Math.ceil(hz * 0.6) // (declare let rest = 0 with the others; reset it on respawn)
+    if (!rest && s.burnMs > 3500 && plain) rest = Math.ceil(hz * 0.6)
+    if (rest > 0 && s.traps.some((t) => t.movers?.some((m) => m.active && m.body?.velocity.x && Math.abs(m.x - b.x) < 220))) rest = 0 // something's coming: break over
     if (rest > 0) { rest--; wait = true }
+    const merge = s.traps.find((t) => t.badX !== undefined && cx >= t.def.x - 3 && cx < t.def.x + 6) // merge conflict: hop the bad door
+    const kite = s.traps.find((t) => t.height && t.def.y === feet && b.right > t.def.x * 32 - 40 && b.right < t.def.x * 32 + 20)
+    const kh = kite ? kite.height() : 0 // kite string: small hop while the string is high and rising
     const wired = s.level.traps.some((t) => t.type === 'wires' && t.y === feet - 1 && b.right > t.x * 32 - 40 && b.left < (t.x + 3) * 32 + 4) // walk under
     const feet = Math.round(b.bottom / 32), cx = Math.floor((b.right + 10) / 32)
     const trap = (types, dy) => s.level.traps.some((t) => types.includes(t.type) && t.y === feet + dy && cx >= t.x - (dy ? 1 : 0) && cx < t.x + 3)
@@ -97,15 +101,20 @@ async function bot(hz) {
       // Invisible overlay: a full jump bonks; walk to the very edge and tap jump (a tiny hop goes under it).
       const ov = s.level.traps.find((t) => t.type === 'overlay' && t.y === feet && b.right > t.x * 32 - 40 && b.right < t.x * 32 + 40)
       if (ov) { gap = false; if (b.right >= ov.x * 32 + 10) { key('keydown', 32); jumpHeld = 2 } }
-      else if (!wait && !bar && (gap || wall || stairs || bus || bots || room || trap(['cow', 'coffee', 'legacy', 'freeze', 'popRebar', 'tank'], -1))) { key('keydown', 32); jumpHeld = hz / 2 }
+      else if (merge) { if (b.right >= merge.badX * 32 - 4 && b.right < merge.badX * 32 + 6) { key('keydown', 32); jumpHeld = 2 } }
+      else if (kite) { gap = false; if (b.right >= kite.def.x * 32 + 8) { key('keydown', 32); jumpHeld = 2 } else if (b.right >= kite.def.x * 32 - 16 && !(kh >= 60 && kh <= 95 && kh > kprev)) wait = true }
+      else if ((!wait || bus) && !bar && (gap || wall || stairs || bus || bots || room || trap(['cow', 'coffee', 'legacy', 'freeze', 'popRebar'], -1) || s.traps.some((t) => t.landed && t.def.y === feet - 1 && cx >= t.def.x - 1 && cx < t.def.x + 2)))
+        { key('keydown', 32); jumpHeld = s.traps.some((t) => t.height && t.def.x - cx >= 1 && t.def.x - cx <= 6) ? Math.ceil(hz / 6) : hz / 2 } // short jumps before a kite
     }
+    kprev = kh
     if (jumpHeld > 0 && --jumpHeld <= 0) key('keyup', 32)
-    if (right === wait) { right = !wait; key(right ? 'keydown' : 'keyup', 39) }
-    if (s.scene.isPaused()) { await new Promise((r) => setTimeout(r, 0)); document.querySelector('.huddle-no')?.click(); last = null } // a huddle pauses until answered; pausing releases held keys, so press them again
+    const want = wait ? 0 : s.stepClock < s.swapUntil ? 37 : 39 // keyboard layout swapped: hold left to go right
+    if (want !== held) { if (held) key('keyup', held); if (want) key('keydown', want); held = want }
+    if (s.scene.isPaused()) { await new Promise((r) => setTimeout(r, 0)); document.querySelector('.huddle-no')?.click(); s.endStandup(); last = null } // a huddle pauses until answered; pausing releases held keys, so press them again
     T += 1000 / hz; g.step(T, 1000 / hz); frames++
     if (frames % 600 === 0) await new Promise((r) => setTimeout(r, 0))
   }
-  key('keyup', 39); key('keyup', 32); g.events.off('crash', offC); g.events.off('complete', offD)
+  key('keyup', 39); key('keyup', 37); key('keyup', 32); g.events.off('crash', offC); g.events.off('complete', offD)
   return { hz, crashes, done: done && { crashes: done.crashes, s: done.timeMs / 1000 } }
 }
 // One seed: sc().restartRun(); run(60, 50); await bot(60)

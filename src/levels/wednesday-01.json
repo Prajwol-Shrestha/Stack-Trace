@@ -133,7 +133,8 @@
     "techDebt",
     "cow",
     "rebar",
-    "repaved"
+    "repaved",
+    "npmInstall"
   ],
   "ambushes": [
     [
@@ -184,7 +185,11 @@
     "tank",
     "wrongMark",
     "wires",
-    "brick"
+    "brick",
+    "outage",
+    "quickCall",
+    "kite",
+    "autocorrect"
   ],
   "diskFull": true
 }

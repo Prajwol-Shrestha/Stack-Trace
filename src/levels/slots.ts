@@ -52,6 +52,13 @@ const STAMPS: Record<string, Stamp> = {
     tiles: [...[3, 4].map((dx): [number, number, string] => [dx, -3, '#']), ...[6, 7, 8, 9, 10, 11, 12].map((dx): [number, number, string] => [dx, -6, '#'])],
     traps: (x, y) => [{ type: 'fridayDeploy', x: x + 12, y: y - 7 }],
   },
+  // A bridge that installs itself, plank by plank; the last fails. Pit x+4..x+11.
+  npmInstall: { tiles: hole(4, 8), traps: (x, y) => [{ type: 'npmInstall', x: x + 4, y, trigger: [x + 1, 0, 1, 99] }] },
+  // A low passage (ceiling 2 tiles up) with two doors; one door's floor drops.
+  mergeConflict: {
+    tiles: [...hole(5, 2), ...hole(8, 2), ...[3, 4, 5, 6, 7, 8, 9, 10, 11].map((dx): [number, number, string] => [dx, -3, '#'])],
+    traps: (x, y) => [{ type: 'mergeConflict', x: x + 5, y }],
+  },
   // Weekend
   monkey: { traps: (x, y) => [{ type: 'monkey', x: x + 12, y: y - 1, trigger: [x + 3, 0, 1, 99] }] },
   typosquat: {
@@ -75,6 +82,11 @@ const AMBUSHES: Record<string, Stamp> = {
   // Against the hoppers: cables that sag to just over your head (walk under), a brick aimed at where you're going (stop).
   wires: { traps: (x, y) => [{ type: 'wires', x: x + 1, y: y - 1 }] },
   brick: { traps: (x, y) => [{ type: 'brick', x, y: y - 1 }] },
+  outage: { tiles: hole(2, 2), traps: (x, y) => [{ type: 'outage', x, y }] },
+  quickCall: { tiles: hole(2, 2), traps: (x, y) => [{ type: 'quickCall', x: x + 2, y }] },
+  // Gaps at the spot's back half: spots often start where you land from the last trap.
+  kite: { tiles: hole(2, 2), traps: (x, y) => [{ type: 'kite', x: x + 2, y }] },
+  autocorrect: { traps: (x, y) => [{ type: 'autocorrect', x: x + 1, y: y - 1 }] },
   // The crew sprayed "PIPE" one tile early: the mark is on solid road, the 3 unmarked tiles after it cave.
   wrongMark: { tiles: hole(1, 3), traps: (x, y) => [{ type: 'sinkhole', x: x + 1, y, params: { width: 3, markAt: -1 } }] },
 }

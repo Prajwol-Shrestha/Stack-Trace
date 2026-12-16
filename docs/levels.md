@@ -94,6 +94,12 @@ A day is hand-built set pieces plus **slots**: stretches of flat road that get o
 
 ## Fake finish, full disk, burnout
 
+- **`outage`** (ambush): a load-shedding schedule on a pole, then a 2-tile gap. Pass the pole and the screen goes black for `darkMs` 1300: jump from memory.
+- **`quickCall`** (ambush): "PM is typing…" over a 2-tile gap. Take off near it and a call screen covers the middle (`showMs` 1400). The game runs on underneath.
+- **`kite`** (ambush): a Dashain kite string over a 2-tile gap, swinging between `midPx ± swingPx`. A full jump meets it; a small hop clears it while it's high.
+- **`autocorrect`** (ambush): "Input: नेपाली (Romanized)", then left and right swap for `swapMs` 2000. Tell: the popup. Beat it: let go.
+- **`npmInstall`** (slot, Wed/Thu/Fri): an 8-tile pit; a bridge installs plank by plank, the last plank fails (ERESOLVE), then `npm audit fix --force` removes them from the start. Jump the last gap before the planks go.
+- **`mergeConflict`** (slot, Tue/Thu/Fri): a low passage with two doors, `<<<<<<< HEAD` and `>>>>>>> main`. One door's floor drops (seeded per run). The ceiling stops you jumping both.
 - **`ticket`** (a trap, Tuesday on): a second DEPLOYED banner where the finish used to be, over a 3-tile pit. Touch it: the jingle, "✓ DONE! 🎉", then the road drops and it's "TICKET-4128: one small thing". The real finish is 28 tiles on, no checkpoint in between, two ambush spots on the way. Tell: the asterisk. Beat it: jump the finish. `delayMs` 250.
 - **`"diskFull": true`** (a level field, Tuesday on): one checkpoint per run (from the seed, `diskFullAt`) lights up, then a beat later drops its flag: "commit failed: ENOSPC". It isn't saved, every time you pass it. `DISK_FULL.failMs` in config.
 - **Burnout** (every level, in LevelScene): moving adds up; standing still for `BURNOUT.restMs` resets it; `BURNOUT.limitMs` of moving without a break crashes you. The HUD meter shows from `warnAt`, and the developer goes red. Keep `limitMs` well over any stretch a level forces you to run non-stop.

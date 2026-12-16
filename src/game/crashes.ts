@@ -1,6 +1,6 @@
 // Death messages, written as stack traces. Each cause has a few so repeat crashes stay funny.
 
-export type CrashCause = 'pit' | 'rebar' | 'knees' | 'microbus' | 'cow' | 'puddle' | 'hallucination' | 'deprecated' | 'flaky' | 'bots' | 'legacy' | 'typosquat' | 'lgtm' | 'progress' | 'prodDown' | 'friday' | 'monkey' | 'bridge' | 'womm' | 'popup' | 'freeze' | 'escalated' | 'dns' | 'sinkhole' | 'overlay' | 'tank' | 'wires' | 'brick' | 'ticket' | 'burnout' | 'restart'
+export type CrashCause = 'pit' | 'rebar' | 'knees' | 'microbus' | 'cow' | 'puddle' | 'hallucination' | 'deprecated' | 'flaky' | 'bots' | 'legacy' | 'typosquat' | 'lgtm' | 'progress' | 'prodDown' | 'friday' | 'monkey' | 'bridge' | 'womm' | 'popup' | 'freeze' | 'escalated' | 'dns' | 'sinkhole' | 'overlay' | 'tank' | 'wires' | 'brick' | 'ticket' | 'burnout' | 'outage' | 'quickCall' | 'kite' | 'npm' | 'merge' | 'restart'
 
 const MESSAGES: Record<CrashCause, [error: string, message: string][]> = {
   pit: [
@@ -148,6 +148,34 @@ const MESSAGES: Record<CrashCause, [error: string, message: string][]> = {
     ['RoadNotFound', 'it looked like road. So did the last PR.'],
     ['UndefinedBehavior', 'the road was there. Then it was a hole. Both are valid.'],
     ["MarkIgnored", "it said PIPE. You read it as a suggestion."],
+  ],
+  outage: [
+    ['LoadSheddingException', 'the schedule said 4 PM. The schedule is a suggestion.'],
+    ['PowerFailure', 'you jumped from memory. Your memory had a gap too.'],
+    ['InverterDied', 'UPS: 0%. You: 0%.'],
+    ['NoBackupPlan', 'the generator is "on order" since 2019'],
+  ],
+  quickCall: [
+    ['QuickCallException', '"just 5 minutes" (it was a pit)'],
+    ['ContextSwitchError', 'you were mid-jump. Now you\'re mid-call. And mid-air. Then not mid-air.'],
+    ['InterruptedJump', 'it could have been a message. It could have been a road.'],
+    ['DoNotDisturbIgnored', 'your status was busy. Status is a suggestion.'],
+  ],
+  kite: [
+    ['ManjhaCutError', 'glass-coated string, Dashain edition. You got kite-fought.'],
+    ['KiteFightLost', '"chait!" shouted a kid on the roof. That was you being cut.'],
+    ['StringOverflow', 'one string, one gap, one developer. The string won.'],
+  ],
+  npm: [
+    ['ERESOLVE', 'unable to resolve dependency tree. Or road.'],
+    ['NpmAuditFixForce', 'audit fix --force removed 8 vulnerabilities and 1 bridge'],
+    ['PeerDependencyError', 'bridge@2 requires road@^1. You were on road@0.'],
+    ['NodeModulesBlackHole', 'you fell into node_modules. Nobody has ever reached the bottom.'],
+  ],
+  merge: [
+    ['MergeConflict', 'you picked HEAD. Main was right. Main is always right until it isn\'t.'],
+    ['ConflictResolutionError', 'accepted both changes. Neither had a floor.'],
+    ['ForcePushRequired', 'should have rebased. You fell through the history instead.'],
   ],
   ticket: [
     ['ScopeCreepException', '"done" was a state of mind. Here is a follow-up ticket.'],
