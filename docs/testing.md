@@ -72,7 +72,7 @@ async function bot(hz) {
     const solid = (r, c) => at(r, c) === '#' || plats.some((p) => p.live && p.y === r && c >= p.x0 && c < p.x1)
     let wait = s.player.jumpLocked // 429: stop and wait it out
     if (s.traps.some((t) => t.brick?.body.enable && t.brick.x - b.right > -30 && t.brick.x - b.right < 140)) wait = true // OI!: stop
-    if (s.traps.some((t) => t.dropped && !t.landed)) wait = true // kreeek: stop, then jump the tank
+    if (s.traps.some((t) => (t.dropped && !t.landed) || t.flooding)) wait = true // kreeek: stop, let it drain, then jump the tank
     const wired = s.level.traps.some((t) => t.type === 'wires' && t.y === feet - 1 && b.right > t.x * 32 - 40 && b.left < (t.x + 3) * 32 + 4) // walk under
     const feet = Math.round(b.bottom / 32), cx = Math.floor((b.right + 10) / 32)
     const trap = (types, dy) => s.level.traps.some((t) => types.includes(t.type) && t.y === feet + dy && cx >= t.x - (dy ? 1 : 0) && cx < t.x + 3)

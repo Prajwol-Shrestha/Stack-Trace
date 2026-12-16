@@ -4,10 +4,12 @@ export type CrashCause = 'pit' | 'rebar' | 'knees' | 'microbus' | 'cow' | 'puddl
 
 const MESSAGES: Record<CrashCause, [error: string, message: string][]> = {
   pit: [
-    ['NullReferenceError', 'road is null'],
-    ['RoadNotFoundError', '404: road not found'],
-    ['SegmentationFault', 'fell between two road segments'],
-    ['OffByOneError', 'the road ended one tile earlier than expected'],
+    ["NullReferenceError", "road is null. You did not check."],
+    ["RoadNotFoundError", "404: road not found. Did you mean: down?"],
+    ["FallThroughError", "case ROAD: // no break"],
+    ["OffByOneError", "the road ended one tile earlier than expected"],
+    ["CoverageGap", "the road had 94% coverage. You found the other 6%."],
+    ["SegmentationFault", "fell between two road segments. Core dumped (it was you)."],
   ],
   rebar: [
     ['UnfinishedFloorError', "rebar left out for the 'next floor', since 2014"],
@@ -17,33 +19,41 @@ const MESSAGES: Record<CrashCause, [error: string, message: string][]> = {
     ['TetanusWarning', 'rusty, uncapped, and older than the codebase'],
     ['WontFixError', 'rebar reported in 2016. Closed: works as intended.'],
     ['ScopeCreepException', 'started as one floor. The rebar is for floors 2 to 6.'],
+    ["SkillIssue", "the rebar was visible. It has been visible since 2014."],
   ],
   knees: [
     ['KneeError', 'ten years of sitting, one drop too many'],
     ['DeprecatedJointWarning', 'knees reached end of life, no LTS available'],
     ['PostureException', 'landed the way you sit: badly'],
     ['StackOverflowError', 'you, stacked on your own knees'],
+    ["PhysioPending", "appointment booked for \"after this sprint\". Which sprint? Yes."],
   ],
   microbus: [
     ['RightOfWayException', 'the microbus has it. It always has it.'],
     ['CapacityError', "conductor said there was space"],
     ['UnhandledPromiseRejection', 'the bus promised it would stop'],
+    ["MergeConflict", "you and a microbus edited the same lane. The microbus resolved it."],
+    ["ConductorException", "\"Khali cha, khali cha!\" It was not khali."],
   ],
   cow: [
     ['CowException', 'lol, a cow headbutted you and you died'],
     ['BlockerEscalation', 'lol, the Blocker escalated. Directly to your face.'],
     ['PermissionDenied', 'this cow has root. You do not. lol'],
+    ["ImmutableObjectError", "cows are const. You tried to mutate one."],
+    ["RootCauseAnalysis", "root cause: cow. Action items: none. The cow will be there tomorrow."],
   ],
   puddle: [
     ['DeepWaterException', 'that puddle was a pothole. It is always a pothole.'],
     ['MonsoonError', 'assumed puddle depth: 2 cm. Actual: yes.'],
     ['FloodedRoadWarning', 'the road is under there. Somewhere.'],
+    ["SchrodingersPuddle", "puddle depth is undefined until observed. You observed it."],
   ],
   hallucination: [
     ['HallucinationError', 'the road was described with total confidence. It does not exist.'],
     ['VerifiedBadgeException', '✓ verified by: itself'],
     ['CitationNeededError', 'source: "trust me". The model was very sure.'],
     ['ConfidentlyWrongError', '"Great question! Yes, the road continues." It did not.'],
+    ["ContextWindowExceeded", "the road was going to continue, but the model ran out of tokens"],
   ],
   deprecated: [
     ['DeprecationWarning', 'this platform is no longer supported. Neither are you.'],
@@ -55,16 +65,19 @@ const MESSAGES: Record<CrashCause, [error: string, message: string][]> = {
     ['FlakyTestError', 'passed locally. Passed in CI. Failed under you.'],
     ['RetryExhausted', 're-ran it 3 times. It failed the 4th, while you stood on it.'],
     ['QuarantinedTest', 'marked @flaky in 2021. Still in the critical path.'],
+    ["Heisenbug", "it only breaks when someone stands on it. Someone did."],
   ],
   bots: [
     ['CredentialLeakError', 'your key was public for 4 seconds. The bots needed 3.'],
     ['SecretScanningAlert', 'a scraper found the key before you did. And then you.'],
     ['RateLimitedByBots', 'the free-tier crypto miners send their thanks'],
+    ["GitNeverForgets", "committed .env \"just for a sec\". git keeps everything forever. So do the bots."],
   ],
   legacy: [
     ['LegacyCodeException', 'it said do not touch. It worked. Now it doesn\'t.'],
     ['ChestertonsFenceError', 'nobody knew why it was there. Now everybody does.'],
     ['UndocumentedBehavior', 'that door was holding up the billing system'],
+    ["YouHadOneJob", "the one rule in this codebase: not that one"],
   ],
   typosquat: [
     ['TyposquatError', 'installed left-padd. It installed a miner. And you, into the pit.'],
@@ -75,26 +88,31 @@ const MESSAGES: Record<CrashCause, [error: string, message: string][]> = {
     ['LGTMException', 'approved 4,012 lines without reading. So did the trapdoor.'],
     ['RubberStampError', '"looks good to me" — it did not look'],
     ['ProductionIncident', 'merged on approval. Reverted on fire.'],
+    ["ReviewedAt2AM", "reviewed at 2 AM. Approved at 2 AM. Fell at 2 AM."],
   ],
   progress: [
     ['ProgressStuckError', '99% for 40 minutes. The last 1% was a cliff.'],
     ['TimeoutError', 'estimated time remaining: about 2 minutes (for the last hour)'],
     ['DeployHangError', 'stuck at 99%. You were not.'],
+    ["ProgressBarLie", "progress bars are a UX pattern, not a measurement"],
   ],
   prodDown: [
     ['ProductionOutage', 'P1. Everything is on fire, including the floor.'],
     ['IncidentEscalation', 'you stopped to read the alert. The floor did not.'],
     ['CascadingFailure', 'one service fell over, then the next, then you'],
+    ["StatusPageGreen", "status page: all systems operational. Also you: in the pit."],
   ],
   friday: [
     ['FridayDeployError', 'deployed at 4:55 PM on a Friday. Weekend: cancelled.'],
     ['YOLODeployException', 'skipped CI "just this once". It was not just this once.'],
     ['HotfixRequired', 'the shortcut was a shortcut to the incident channel'],
+    ["ReadOnlyFriday", "it was read-only Friday. You wrote to prod. Prod wrote back."],
   ],
   monkey: [
     ['PhoneStolenError', 'a monkey took your phone. The pager is still going off, in its hand.'],
     ['OnCallHandoffException', 'incident reassigned to: 🐒'],
     ['TempleTaxError', 'the monkey wanted your phone more than you did'],
+    ["UnauthorizedAccess", "the monkey has your phone, your 2FA codes, and now your on-call shift"],
   ],
   bridge: [
     ['UnhandledPageError', 'you stopped to read the page. The bridge did not wait.'],
@@ -105,46 +123,58 @@ const MESSAGES: Record<CrashCause, [error: string, message: string][]> = {
     ['WorksOnMyMachineError', 'it worked on localhost. This is not localhost.'],
     ['EnvironmentMismatch', 'prod has a different Node version, a different OS, and a different floor'],
     ['ItWorkedYesterday', 'same code as last time. Different result. Welcome to prod.'],
+    ["ShipYourMachine", "\"then we'll ship your machine.\" They did not ship your machine."],
   ],
   popup: [
     ['ForcedUpdateError', 'restarting to install update 1 of 47. Do not turn off your computer.'],
     ['UnsavedChangesLost', 'you clicked the big blue button. Everyone clicks the big blue button.'],
     ['DarkPatternException', '"Later" was the small grey one'],
+    ["TabsClosed", "your 47 tabs have been closed for your convenience"],
   ],
   freeze: [
     ['CodeFreezeException', 'the freeze started 5 minutes ago. You were mid-deploy.'],
     ['ChangeFreezeViolation', 'no changes after Thursday. It is Friday. You are a change.'],
     ['DeployBlockedError', 'paused by: release manager. Reason: vibes.'],
+    ["FrozenSolid", "the freeze was on deploys. It landed on developers."],
   ],
   dns: [
     ['NXDOMAIN', 'it was DNS. It is always DNS.'],
     ['DNSResolutionError', '"it can\u2019t be DNS" (it was DNS)'],
     ['SERVFAIL', 'hit by a DNS error. Propagation: up to 48 hours.'],
+    ["TTLExpired", "the old record had a TTL of a day. You had a TTL of 0."],
   ],
   sinkhole: [
     ['PipelineError', 'the pipeline crew dug here in 2019. They\u2019ll fill it in next fiscal year.'],
     ['RoadNotFound', 'it looked like road. So did the last PR.'],
     ['UndefinedBehavior', 'the road was there. Then it was a hole. Both are valid.'],
+    ["MarkIgnored", "it said PIPE. You read it as a suggestion."],
   ],
   wires: [
     ['LiveWireException', 'nobody knows whose cable that is. Now it knows you.'],
     ['UnownedResourceError', '40 cables, 3 ISPs, 0 owners. 1 developer.'],
     ['ShortCircuit', 'you jumped. The wires were already there. They always are.'],
+    ["OneMoreCable", "someone fixed the internet by adding one more cable. Then it fixed you."],
+    ["NoLabelsException", "three ISPs, one pole, zero labels. You were connection #41."],
   ],
   brick: [
     ['ConstructionInProgress', 'he shouted. You kept running. He has done this before.'],
     ['DroppedPacket', 'one brick, delivered from the 4th floor. Latency: 0.4 s.'],
     ['UncaughtBrickException', 'the scaffolding is bamboo. The brick is not.'],
+    ["IncomingPayload", "\"OI!\" is not a greeting. It is a 4th-floor API response."],
+    ["HardHatRequired", "hard hats are for employees. You are a contractor."],
   ],
   tank: [
-    ['WaterTankException', '1000 litres, tied on with wire in 2011. Today was the day.'],
-    ['DependencyFell', 'it held for 14 years. It was waiting for you.'],
-    ['GravityError', 'the tank was load-bearing. Your head was not.'],
+    ["WaterTankException", "1000 litres, tied on with wire in 2011. Today was the day."],
+    ["BufferOverflow", "1000 L buffer, no bounds check. You were downstream."],
+    ["SpeedrunDetected", "you outran the tank. You did not outrun 1000 litres of water."],
+    ["WaterSupplyRestored", "first water this street has had all week. All of it, on you."],
+    ["StreamProcessingError", "the water was streaming. You were the consumer."],
   ],
   overlay: [
     ['ClickInterceptedError', 'element <div class="overlay"> would receive the click'],
     ['ZIndexWar', 'z-index: 9999 vs your head. z-index won.'],
     ['InvisibleElementException', 'opacity: 0 is not display: none'],
+    ["PointerEventsAll", "it should have been pointer-events: none. It was pointer-events: your face."],
   ],
   escalated: [
     ['IncidentEscalated', 'no signal for 6 s. The VP of Engineering has joined the call.'],
@@ -154,6 +184,7 @@ const MESSAGES: Record<CrashCause, [error: string, message: string][]> = {
   restart: [
     ['ManualRestartError', 'turned it off and on again'],
     ['SIGINT', 'developer pressed Ctrl+C on themselves'],
+    ["TurnYourselfOffAndOn", "have you tried turning yourself off and on again? You have now."],
   ],
 }
 

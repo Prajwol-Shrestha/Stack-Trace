@@ -237,6 +237,9 @@ export const TRAPS = {
     upPx: 96, // the slab's height over the road
     fallMs: 340, // lets go when a runner is this long from being under it (~75 px)
     minLeadPx: 40, // walking up slowly still drops it this far ahead of you
+    floodPx: 320, // the water runs this far down the road to the right: past it, it gets you
+    floodHeightPx: 14,
+    floodMs: 1000, // longer than a full jump's air time: you can't hop it
   },
   popRebar: {
     rangePx: 50, // it springs when you're this close
