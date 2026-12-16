@@ -25,7 +25,7 @@ Phaser 4 differs from Phaser 3 in places. Before using a Phaser API, check the i
 
 ```
 src/
-  main.tsx, App.tsx    React entry; App runs the week: Title -> DayChange -> Brief -> Game -> next day ... -> Retro
+  main.tsx, App.tsx    React entry; App runs the week: Title -> DayChange -> Brief -> Game -> next day ... -> Retro (-> Weekend bonus)
   config.ts            ALL tuning numbers (movement, camera, crash timing, knees, belly)
   ui/                  React: Title, DayChange (between days), Brief (PM message), Game (owns the Phaser.Game), Hud, Touch, Results, Retro, format
   game/

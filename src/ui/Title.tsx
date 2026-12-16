@@ -3,7 +3,7 @@ import { WEEK } from '../levels/week'
 import { isTouch } from '../systems/input'
 import type { WeekProgress } from '../systems/save'
 
-export function Title({ week, onPlay, onNewWeek, onRetro }: { week: WeekProgress; onPlay: (day: number) => void; onNewWeek: () => void; onRetro: () => void }) {
+export function Title({ week, onPlay, onNewWeek, onRetro, onWeekend }: { week: WeekProgress; onPlay: (day: number) => void; onNewWeek: () => void; onRetro: () => void; onWeekend: () => void }) {
   const started = week.reached > 0 || week.done
   const resume = () => onPlay(week.reached)
   useEffect(() => {
@@ -57,6 +57,7 @@ export function Title({ week, onPlay, onNewWeek, onRetro }: { week: WeekProgress
                 </button>
               ))}
               {week.done && <button onClick={onRetro}>Retro</button>}
+              {week.done && <button onClick={onWeekend} title="Bonus: on call on a mountain trail">{week.days.weekend ? '✓ ' : ''}Wkd</button>}
               <button className="days-new" onClick={onNewWeek} title="Start over from Monday; carried crashes are cleared">
                 New week
               </button>

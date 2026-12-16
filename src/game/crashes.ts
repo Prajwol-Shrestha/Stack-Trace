@@ -1,6 +1,6 @@
 // Death messages, written as stack traces. Each cause has a few so repeat crashes stay funny.
 
-export type CrashCause = 'pit' | 'rebar' | 'knees' | 'microbus' | 'cow' | 'puddle' | 'hallucination' | 'deprecated' | 'flaky' | 'bots' | 'legacy' | 'typosquat' | 'lgtm' | 'progress' | 'prodDown' | 'friday' | 'restart'
+export type CrashCause = 'pit' | 'rebar' | 'knees' | 'microbus' | 'cow' | 'puddle' | 'hallucination' | 'deprecated' | 'flaky' | 'bots' | 'legacy' | 'typosquat' | 'lgtm' | 'progress' | 'prodDown' | 'friday' | 'monkey' | 'bridge' | 'restart'
 
 const MESSAGES: Record<CrashCause, [error: string, message: string][]> = {
   pit: [
@@ -90,6 +90,16 @@ const MESSAGES: Record<CrashCause, [error: string, message: string][]> = {
     ['FridayDeployError', 'deployed at 4:55 PM on a Friday. Weekend: cancelled.'],
     ['YOLODeployException', 'skipped CI "just this once". It was not just this once.'],
     ['HotfixRequired', 'the shortcut was a shortcut to the incident channel'],
+  ],
+  monkey: [
+    ['PhoneStolenError', 'a monkey took your phone. The pager is still going off, in its hand.'],
+    ['OnCallHandoffException', 'incident reassigned to: 🐒'],
+    ['TempleTaxError', 'the monkey wanted your phone more than you did'],
+  ],
+  bridge: [
+    ['UnhandledPageError', 'you stopped to read the page. The bridge did not wait.'],
+    ['RopeBridgeTimeout', 'acked the alert, lost the plank'],
+    ['ServiceDegraded', 'single plank of failure'],
   ],
   restart: [
     ['ManualRestartError', 'turned it off and on again'],

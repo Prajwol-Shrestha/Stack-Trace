@@ -195,6 +195,17 @@ export const TRAPS = {
   dns: {
     gateMs: 3200, // how long the gate is "resolving"
   },
+  // Weekend
+  monkey: {
+    warnMs: 700, // "wants your phone" before it charges
+    speed: 200, // px/s toward you
+    goneBehindPx: 400, // it leaves once this far behind you
+  },
+  bridge: {
+    width: 18, // planks
+    dropMs: 380, // a touched plank drops this long after; you cross one in ~145 ms
+    sagPx: 10, // the ropes' sag (drawn only)
+  },
 } as const
 
 // Monsoon (Tuesday): rain streaks scroll over the whole screen.

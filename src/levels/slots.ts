@@ -47,6 +47,8 @@ const STAMPS: Record<string, Stamp> = {
     tiles: [...[3, 4].map((dx): [number, number, string] => [dx, -3, '#']), ...[6, 7, 8, 9, 10, 11, 12].map((dx): [number, number, string] => [dx, -6, '#'])],
     traps: (x, y) => [{ type: 'fridayDeploy', x: x + 12, y: y - 7 }],
   },
+  // Weekend
+  monkey: { traps: (x, y) => [{ type: 'monkey', x: x + 12, y: y - 1, trigger: [x + 3, 0, 1, 99] }] },
   typosquat: {
     tiles: [...hole(4, 8), ...[5, 6, 7, 8, 9, 10].map((dx): [number, number, string] => [dx, -2, '#'])],
     traps: (x, y) => [{ type: 'typosquat', x: x + 4, y }],

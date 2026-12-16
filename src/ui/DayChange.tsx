@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { STORY } from '../config'
-import type { Day } from '../levels/week'
+import { WEEK, type Day } from '../levels/week'
 import { isTouch } from '../systems/input'
 
 /**
@@ -57,7 +57,7 @@ export function DayChange({ day, index, walkHome, onDone }: { day: Day; index: n
             <>
               <h1>{day.name.toUpperCase()}</h1>
               <p className="story-sub">
-                Day {index + 1} · {day.level.name}
+                {index < WEEK.length ? `Day ${index + 1}` : 'Bonus'} · {day.level.name}
               </p>
             </>
           )}

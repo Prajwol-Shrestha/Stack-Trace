@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { LevelResult } from './game/events'
-import { WEEK } from './levels/week'
+import { WEEK, WEEKEND } from './levels/week'
 import { finishDay, getWeek, newWeek, type WeekProgress } from './systems/save'
 import { Brief } from './ui/Brief'
 import { DayChange } from './ui/DayChange'
@@ -14,6 +14,9 @@ type Screen =
   | { name: 'brief'; day: number }
   | { name: 'play'; day: number }
   | { name: 'retro' }
+
+/** Every playable day by index: the week, then the bonus Weekend. */
+const DAYS = [...WEEK, WEEKEND]
 
 /** Crashes from the days before this one: the belly remembers the whole week. */
 const carriedInto = (day: number, week: WeekProgress) => WEEK.slice(0, day).reduce((n, d) => n + (week.days[d.id]?.crashes ?? 0), 0)
@@ -32,30 +35,33 @@ export default function App() {
           onPlay={startDay}
           onNewWeek={() => (newWeek(), setWeek(getWeek()), startDay(0))}
           onRetro={() => setScreen({ name: 'retro' })}
+          onWeekend={() => startDay(WEEK.length)}
         />
       )
     case 'story':
-      return <DayChange day={WEEK[screen.day]} index={screen.day} walkHome={screen.walkHome} onDone={() => setScreen({ name: 'brief', day: screen.day })} />
+      return <DayChange day={DAYS[screen.day]} index={screen.day} walkHome={screen.walkHome} onDone={() => setScreen({ name: 'brief', day: screen.day })} />
     case 'brief':
-      return <Brief level={WEEK[screen.day].level} onGo={() => setScreen({ name: 'play', day: screen.day })} />
+      return <Brief level={DAYS[screen.day].level} onGo={() => setScreen({ name: 'play', day: screen.day })} />
     case 'play': {
       const { day } = screen
       const last = day === WEEK.length - 1
+      const bonus = day === WEEK.length
       return (
         <Game
           key={day}
-          level={WEEK[day].level}
+          level={DAYS[day].level}
           carried={carriedInto(day, week)}
-          onComplete={(r: LevelResult) => setWeek(finishDay(WEEK[day].id, { crashes: r.crashes, timeMs: r.timeMs }))}
-          next={{
-            label: last ? 'Sprint Retro' : WEEK[day + 1].name,
-            go: () => setScreen(last ? { name: 'retro' } : { name: 'story', day: day + 1, walkHome: true }),
-          }}
+          onComplete={(r: LevelResult) => setWeek(finishDay(DAYS[day].id, { crashes: r.crashes, timeMs: r.timeMs }))}
+          next={
+            bonus
+              ? { label: 'Back to title', go: toTitle }
+              : { label: last ? 'Sprint Retro' : WEEK[day + 1].name, go: () => setScreen(last ? { name: 'retro' } : { name: 'story', day: day + 1, walkHome: true }) }
+          }
           onExit={toTitle}
         />
       )
     }
     case 'retro':
-      return <Retro week={week} onExit={toTitle} />
+      return <Retro week={week} onExit={toTitle} onWeekend={() => startDay(WEEK.length)} />
   }
 }

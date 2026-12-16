@@ -10,7 +10,7 @@ import { rollLevel } from '../levels/slots'
 import { newSeed } from '../systems/random'
 import { createTrap } from '../traps'
 import type { Trap } from '../traps/Trap'
-import { BELLY_STAGES, COWORK_LAYER, LAYERS, OFFICE_LAYER, PALETTE, makeArt } from './art'
+import { BELLY_STAGES, COWORK_LAYER, LAYERS, OFFICE_LAYER, PALETTE, TREK_LAYER, makeArt } from './art'
 import { stackTrace, type CrashCause } from './crashes'
 import { emit } from './events'
 import { Interruptions } from './interruptions'
@@ -245,6 +245,7 @@ const LOOKS: Record<NonNullable<LevelData['look']>, { sky: string; tint?: number
   cowork: { sky: 'bg-sky-cowork', near: COWORK_LAYER },
   night: { sky: 'bg-sky-night', tint: NIGHT.tint, near: OFFICE_LAYER },
   blackout: { sky: 'bg-sky-night', tint: BLACKOUT.tint },
+  trek: { sky: 'bg-sky-trek', near: TREK_LAYER },
 }
 
 /** Crashes stand in for years at a desk: the developer's belly grows with them. */

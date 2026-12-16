@@ -214,7 +214,10 @@ Not built yet: Works on My Machine (needs state that survives a respawn), Fake P
 - **Production Is Down:** siren, red flashing screen, the floor disappears row by row.
 - **It's DNS:** a loading tip says "it's never DNS". The final boss is DNS.
 
-### Weekend: The Trek (bonus)
+### Weekend: The Trek (bonus, built)
+
+Unlocks after the retro (a button on the retro and a "Wkd" day on the title); not part of the week, so the retro never waits for it. A clear morning on a trail above the valley: stupa, prayer flags, a tea house whose WIFI sign is a lie. Set pieces: stone steps over a ridge, and the suspension bridge (each plank drops a moment after you touch it; the pager goes off on the first). Pool: temple monkey (charges you for your phone), cow, angry cow, pothole. Day interruption: prod alerts.
+Not built yet: signal bars as the timer.
 
 Temple Trek, reframed: you're on call while hiking.
 - Monkeys steal your phone (pager).
@@ -294,7 +297,7 @@ A tile grid written as ASCII rows plus a list of traps. Adding a level must not 
 
 Work one milestone at a time. Stop after each one for a playtest. Commit after each milestone (run `git init` first; this folder isn't a repo yet).
 
-Milestones 1 to 4 (Monday) are done; 5 was skipped (Monday is kept as is); 6, 7, 8 (Tuesday), 9 (Wednesday), 10 (Thursday) and 11 (Friday) are done. **Current: Milestone 12 (Weekend).** Then one milestone at a time, each stopped for a playtest.
+Milestones 1 to 4 (Monday) are done; 5 was skipped (Monday is kept as is); 6, 7, 8 (Tuesday), 9 (Wednesday), 10 (Thursday), 11 (Friday) and 12 (Weekend) are done. Every planned milestone is built; next is playtesting and tuning.
 
 ### 1. Movement
 Project setup (React + Vite + Phaser + TS strict), player, solid tiles, camera follow, keyboard input.

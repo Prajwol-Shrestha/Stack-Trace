@@ -70,12 +70,15 @@ export function makeArt(scene: Phaser.Scene): void {
   paint(scene, 'bg-sky-night', W, H, nightSky)
   paint(scene, 'bg-office', W, OFFICE_LAYER.h, office)
   paint(scene, 'glow', 256, 256, glow)
+  paint(scene, 'bg-sky-trek', W, H, trekSky)
+  paint(scene, 'bg-trek', W, TREK_LAYER.h, trek)
 }
 
 /** Thursday's near layer: the office, after hours. */
 export const OFFICE_LAYER = { key: 'bg-office', y: 230, h: 250, factor: 0.6 } as const
 
 /** Wednesday's near layer: in front of the city, behind the road. */
+export const TREK_LAYER = { key: 'bg-trek', y: 300, h: 180, factor: 0.6 } as const
 export const COWORK_LAYER = { key: 'bg-cowork', y: 280, h: 200, factor: 0.6 } as const
 
 function paint(scene: Phaser.Scene, key: string, w: number, h: number, draw: (c: CanvasRenderingContext2D, w: number, h: number) => void) {
@@ -688,4 +691,62 @@ function glow(c: CanvasRenderingContext2D, w: number, h: number) {
   g.addColorStop(1, 'rgba(255, 207, 115, 0)')
   c.fillStyle = g
   c.fillRect(0, 0, w, h)
+}
+
+/** Weekend: a clear morning above the valley, the one day the mountains show. */
+function trekSky(c: CanvasRenderingContext2D, w: number, h: number) {
+  const g = c.createLinearGradient(0, 0, 0, h)
+  g.addColorStop(0, '#3f78c4')
+  g.addColorStop(0.6, '#8fc0e8')
+  g.addColorStop(1, '#e6eef2')
+  c.fillStyle = g
+  c.fillRect(0, 0, w, h)
+  c.fillStyle = '#fff6d8'
+  c.beginPath(); c.arc(640, 90, 26, 0, Math.PI * 2); c.fill()
+}
+
+/**
+ * The trail above the valley: pines, a little stupa, prayer flags strung between poles, a tea house
+ * with a hand-painted "WIFI" sign that has never worked. Tiles horizontally: nothing crosses the edges.
+ */
+function trek(c: CanvasRenderingContext2D, _w: number, h: number) {
+  const r = seeded(53)
+  for (let i = 0; i < 14; i++) {
+    const x = 20 + i * 58 + r() * 20, s = 30 + r() * 30
+    c.fillStyle = '#2f5a3a'
+    c.beginPath(); c.moveTo(x, h - s * 2.2); c.lineTo(x - s / 2, h); c.lineTo(x + s / 2, h); c.closePath(); c.fill()
+  }
+  // Stupa: white dome, gold spire, the eyes.
+  const sx = 200, sy = h - 10
+  c.fillStyle = '#f2efe6'
+  c.fillRect(sx - 50, sy - 14, 100, 14)
+  c.beginPath(); c.arc(sx, sy - 14, 40, Math.PI, 0); c.fill()
+  c.fillStyle = '#d9a440'
+  c.fillRect(sx - 12, sy - 74, 24, 20)
+  c.beginPath(); c.moveTo(sx - 10, sy - 74); c.lineTo(sx, sy - 110); c.lineTo(sx + 10, sy - 74); c.fill()
+  c.fillStyle = '#1d2233'
+  c.fillRect(sx - 9, sy - 68, 6, 3); c.fillRect(sx + 3, sy - 68, 6, 3)
+  // Prayer flags from the spire down to a pole.
+  const colors = ['#3b6fd9', '#f2efe6', '#d94a3b', '#3ba55c', '#e6c23b']
+  for (let i = 0; i < 22; i++) {
+    const t = i / 22, x = sx + 10 + t * 260, y = sy - 100 + t * 70 + Math.sin(t * Math.PI) * 18
+    c.fillStyle = colors[i % 5]
+    c.fillRect(x, y, 8, 10)
+  }
+  c.fillStyle = '#5a4630'
+  c.fillRect(sx + 270, sy - 34, 4, 34)
+  // Tea house.
+  const tx = 560, ty = h - 70
+  c.fillStyle = '#7a5a3a'
+  c.fillRect(tx, ty, 150, 70)
+  c.fillStyle = '#3a6ea5'
+  c.beginPath(); c.moveTo(tx - 10, ty); c.lineTo(tx + 75, ty - 28); c.lineTo(tx + 160, ty); c.fill()
+  c.fillStyle = '#f2efe6'
+  c.fillRect(tx + 20, ty + 14, 110, 16)
+  c.fillStyle = '#1d2233'
+  c.font = 'bold 10px monospace'
+  c.textAlign = 'center'
+  c.fillText('TEA · DAL BHAT · WIFI', tx + 75, ty + 26)
+  c.fillStyle = '#d94a3b'
+  c.fillText('(wifi not working)', tx + 75, ty + 46)
 }

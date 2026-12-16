@@ -8,7 +8,7 @@ const dayReview = (crashes: number) =>
   crashes === 0 ? 'Shipped clean. Suspicious.' : crashes < 4 ? 'A few incidents. Nobody noticed.' : crashes < 10 ? 'Several hotfixes. One of them worked.' : 'Mostly fires. Some code.'
 
 /** After the last day: the sprint retro. Same board as last time. */
-export function Retro({ week, onExit }: { week: WeekProgress; onExit: () => void }) {
+export function Retro({ week, onExit, onWeekend }: { week: WeekProgress; onExit: () => void; onWeekend: () => void }) {
   const rows = WEEK.map((d) => ({ day: d, rec: week.days[d.id] }))
   const crashes = rows.reduce((n, r) => n + (r.rec?.crashes ?? 0), 0)
   const timeMs = rows.reduce((n, r) => n + (r.rec?.timeMs ?? 0), 0)
@@ -60,7 +60,10 @@ export function Retro({ week, onExit }: { week: WeekProgress; onExit: () => void
         </div>
 
         <footer className="pr-actions">
-          <button onClick={onExit} autoFocus>
+          <button onClick={onWeekend} autoFocus>
+            Weekend (bonus): you're on call ▶
+          </button>
+          <button onClick={onExit}>
             Back to title <kbd>Esc</kbd>
           </button>
         </footer>

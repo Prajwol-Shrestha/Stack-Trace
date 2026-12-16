@@ -3,9 +3,11 @@ import { Coffee } from './Coffee'
 import { Cow } from './Cow'
 import { Deadline } from './Deadline'
 import { Approve } from './Approve'
+import { Bridge } from './Bridge'
 import { Deprecated } from './Deprecated'
 import { Dns } from './Dns'
 import { FridayDeploy } from './FridayDeploy'
+import { Monkey } from './Monkey'
 import { ProdDown } from './ProdDown'
 import { Progress } from './Progress'
 import { EnvLeak } from './EnvLeak'
@@ -49,6 +51,9 @@ const TRAP_TYPES = {
   prodDown: ProdDown,
   fridayDeploy: FridayDeploy,
   dns: Dns,
+  // Weekend
+  monkey: Monkey,
+  bridge: Bridge,
 } satisfies Record<string, new (ctx: TrapContext, def: TrapDef) => Trap>
 
 export function createTrap(ctx: TrapContext, def: TrapDef): Trap {

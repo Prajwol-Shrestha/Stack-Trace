@@ -4,6 +4,7 @@ import tuesday01 from './tuesday-01.json'
 import wednesday01 from './wednesday-01.json'
 import thursday01 from './thursday-01.json'
 import friday01 from './friday-01.json'
+import weekend01 from './weekend-01.json'
 
 /** One level per day, in order. The Sprint Retro comes after the last one. */
 export interface Day {
@@ -22,3 +23,6 @@ export const WEEK: Day[] = [
   { id: 'thursday', name: 'Thursday', level: asLevel(thursday01) },
   { id: 'friday', name: 'Friday', level: asLevel(friday01) },
 ]
+
+/** The bonus day: not part of the week (the retro doesn't wait for it). Unlocks after the retro. */
+export const WEEKEND: Day = { id: 'weekend', name: 'Weekend', level: asLevel(weekend01) }
