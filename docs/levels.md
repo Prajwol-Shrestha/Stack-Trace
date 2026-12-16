@@ -92,6 +92,12 @@ A day is hand-built set pieces plus **slots**: stretches of flat road that get o
 | `freeze` | A giant ⏸ CODE FREEZE drops onto the road ahead of you (its shadow is there all along); jump it |
 | `fridayDeploy` | Floating steps up to a ledge over the road, ending in a 🔥 incident; the road underneath is safe |
 
+## Fake finish, full disk, burnout
+
+- **`ticket`** (a trap, Tuesday on): a second DEPLOYED banner where the finish used to be, over a 3-tile pit. Touch it: the jingle, "✓ DONE! 🎉", then the road drops and it's "TICKET-4128: one small thing". The real finish is 28 tiles on, no checkpoint in between, two ambush spots on the way. Tell: the asterisk. Beat it: jump the finish. `delayMs` 250.
+- **`"diskFull": true`** (a level field, Tuesday on): one checkpoint per run (from the seed, `diskFullAt`) lights up, then a beat later drops its flag: "commit failed: ENOSPC". It isn't saved, every time you pass it. `DISK_FULL.failMs` in config.
+- **Burnout** (every level, in LevelScene): moving adds up; standing still for `BURNOUT.restMs` resets it; `BURNOUT.limitMs` of moving without a break crashes you. The HUD meter shows from `warnAt`, and the developer goes red. Keep `limitMs` well over any stretch a level forces you to run non-stop.
+
 ## Ambushes
 
 The slots are where a player expects a trap. Ambushes are where they don't: the calm 4 tiles of road
@@ -183,7 +189,7 @@ Traps are listed in the level's `traps` array. Each one is built from its defini
 | `sinkhole` | First tile, **on the road row** (cells empty, pit below) | No: stepping on it | `width` 2, `delayMs` 60, `markAlpha` 0.25, `markAt` 0 (-1: mark one tile early, on solid road) | Faint "PIPE" mark |
 | `popRebar` | The tile it stands in (on the road row below) | No: walking up within `rangePx` | `rangePx` 50, `riseMs` 110, `tipsPx` 5 | Tips in the road |
 | `overlay` | First tile of the gap, **on the road row** (the block starts a tile before) | No | `width` 2, `upTiles` 2, `outlineAlpha` 0.05 | Faint outline; shows itself once hit |
-| `tank` | The tile it lands in (on the road row below) | No: your speed (lets go `fallMs` before a runner is under it) | `upPx` 96, `fallMs` 340, `minLeadPx` 40, `floodPx` 320, `floodHeightPx` 14, `floodMs` 1000 | Wobble, "kreeek" |
+| `tank` | The tile it lands in (on the road row below; the ambush puts it at the spot's far end, so there's road to land and stop on) | No: your speed (lets go `fallMs` before a runner is under it) | `upPx` 96, `fallMs` 340, `minLeadPx` 40, `floodPx` 320, `floodHeightPx` 14, `floodMs` 1000 | Wobble, "kreeek" |
 | `wires` | First tile it spans (row you stand in) | No: walking up within `rangePx`, on the ground | `width` 3, `highPx` 150, `lowPx` 40, `rangePx` 70, `sagMs` 160 | The bundle; "bzzt" |
 | `brick` | The tile you trigger it from (row you stand in) | No: passing it | `dropPx` 200, `fallMs` 420 | Scaffolding; "OI! 🧱" |
 | `dns` | Bottom tile of the gate (3 tall); DNS sits 3 tiles past it | Yes: it starts resolving and firing | `gateMs` 4500, `shotMs` 1100, `shotSpeed` 180, `shotRangePx` 600 | The boss and its "resolving…" label; shots roll along the road. Then "it was DNS" |

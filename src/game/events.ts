@@ -18,8 +18,10 @@ export interface LevelResult {
 
 export interface GameEventMap {
   crash: CrashInfo
-  checkpoint: { index: number }
-  time: { ms: number; crashes: number }
+  /** failed: the save didn't take (disk full); the checkpoint is not set. */
+  checkpoint: { index: number; failed?: boolean }
+  /** burnout: 0..1, how close to burning out (see BURNOUT). */
+  time: { ms: number; crashes: number; burnout: number }
   complete: LevelResult
   belly: { stage: number }
   /** A notification interruption for React to show (the in-world ones are drawn by Phaser). */

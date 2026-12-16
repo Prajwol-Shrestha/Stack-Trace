@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import type Phaser from 'phaser'
-import { INTERRUPTIONS } from '../config'
+import { BURNOUT, INTERRUPTIONS } from '../config'
 import { on, type CrashInfo, type GameEventMap } from '../game/events'
 import type { LevelData } from '../levels/level'
 import type { LevelScene } from '../game/LevelScene'
@@ -9,13 +9,21 @@ import { ring } from '../systems/sound'
 import { setSetting, settings, type Settings } from '../systems/settings'
 import { formatTime } from './format'
 
+/** The disk-full checkpoint's excuses (Math.random is fine: which line shows doesn't change play). */
+const DISK_FULL_LINES = [
+  'commit failed: ENOSPC: no space left on device. Checkpoint not saved.',
+  'save failed: disk full (node_modules is 41 GB). Checkpoint not saved.',
+  'commit failed: disk full. Have you tried deleting node_modules? Checkpoint not saved.',
+  'save failed: 4,000 Docker images. Checkpoint not saved.',
+]
+
 export function Hud({ game, level, onExit }: { game: Phaser.Game; level: LevelData; onExit: () => void }) {
   const [prefs, setPrefs] = useState<Settings>(settings)
   const toggle = (key: keyof Settings) => setPrefs(setSetting(key, !prefs[key]))
 
-  const [time, setTime] = useState({ ms: 0, crashes: 0 })
+  const [time, setTime] = useState({ ms: 0, crashes: 0, burnout: 0 })
   const [crash, setCrash] = useState<CrashInfo | null>(null)
-  const [commit, setCommit] = useState<number | null>(null)
+  const [commit, setCommit] = useState<(GameEventMap['checkpoint'] & { line: string }) | null>(null)
   const [belly, setBelly] = useState<number | null>(null)
   const [note, setNote] = useState<(GameEventMap['interrupt'] & { id: number }) | null>(null)
   const [huddle, setHuddle] = useState<{ text: string; video: boolean } | null>(null)
@@ -27,7 +35,7 @@ export function Hud({ game, level, onExit }: { game: Phaser.Game; level: LevelDa
         setCrash(c)
         setTime((t) => ({ ...t, crashes: c.crashes }))
       }),
-      on(game, 'checkpoint', ({ index }) => setCommit(index)),
+      on(game, 'checkpoint', (c) => setCommit({ ...c, line: DISK_FULL_LINES[Math.floor(Math.random() * DISK_FULL_LINES.length)] })),
       on(game, 'belly', ({ stage }) => setBelly(stage)),
       on(game, 'interrupt', (n) => (n.kind === 'huddle' || n.kind === 'call' ? setHuddle({ text: n.text, video: n.kind === 'call' }) : setNote({ ...n, id: Date.now() }))),
     ]
@@ -42,7 +50,7 @@ export function Hud({ game, level, onExit }: { game: Phaser.Game; level: LevelDa
   }, [crash])
   useEffect(() => {
     if (commit === null) return
-    const t = setTimeout(() => setCommit(null), 1800)
+    const t = setTimeout(() => setCommit(null), commit.failed ? 4000 : 1800) // the bad news stays long enough to read
     return () => clearTimeout(t)
   }, [commit])
 
@@ -124,9 +132,15 @@ export function Hud({ game, level, onExit }: { game: Phaser.Game; level: LevelDa
       {crash && <div className="hud-flash" key={`f${crash.crashes}`} />}
 
       <div className="hud-stack left">
-        {commit !== null && (
-          <div className="hud-commit" key={`c${commit}`}>
-            ✓ committed: checkpoint {commit + 1}
+        {commit && (
+          <div className={commit.failed ? 'hud-commit failed' : 'hud-commit'} key={`c${commit.index}${commit.failed ? 'x' : ''}`}>
+            {commit.failed ? `✗ ${commit.line}` : `✓ committed: checkpoint ${commit.index + 1}`}
+          </div>
+        )}
+        {time.burnout >= BURNOUT.warnAt && (
+          <div className="hud-burnout">
+            🔥 burnout <span className="hud-burnout-bar"><span style={{ width: `${Math.min(100, time.burnout * 100)}%` }} /></span>
+            <small>stand still to take a break</small>
           </div>
         )}
 

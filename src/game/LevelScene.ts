@@ -1,5 +1,5 @@
 import Phaser from 'phaser'
-import { BLACKOUT, BODY, CAMERA, CRASH, NIGHT, PLAYER, RAIN, TILE, VIEW } from '../config'
+import { BLACKOUT, BODY, BURNOUT, CAMERA, CRASH, DISK_FULL, NIGHT, PLAYER, RAIN, TILE, VIEW } from '../config'
 import { Player } from '../entities/Player'
 import { SOLID_TILES, findTiles, toTileGrid, type LevelData, type Tile } from '../levels/level'
 import { recordRun } from '../systems/save'
@@ -43,6 +43,9 @@ export class LevelScene extends Phaser.Scene {
   private stepClock = 0 // ms of simulated time, advanced per physics step
   private mapHeight = 0
   private frozen = false // crashed or finished: no input, no timer
+  /** Burnout: ms moving without a break, and ms of the current break. Public for the playtest bot. */
+  burnMs = 0
+  private restMs = 0
   private traps: Trap[] = []
   private interruptions!: Interruptions
 
@@ -55,6 +58,8 @@ export class LevelScene extends Phaser.Scene {
     this.level = rollLevel(data.level, data.run.seed)
     this.run = data.run
     this.frozen = false
+    this.burnMs = 0
+    this.restMs = 0
   }
 
   create(): void {
@@ -111,12 +116,20 @@ export class LevelScene extends Phaser.Scene {
     this.traps = (this.level.traps ?? []).map((def) => createTrap(ctx, def))
 
     this.level.checkpoints.forEach((t, i) => {
+      let tried = false
       this.overlapZone(...tileColumn(t), () => {
-        if (i <= this.run.checkpoint) return
-        this.run.checkpoint = i
+        if (i <= this.run.checkpoint || tried) return
         flags[i].setTexture('flag-on')
         play('checkpoint')
         emit(this.game, 'checkpoint', { index: i })
+        if (i !== this.level.diskFullAt) return void (this.run.checkpoint = i)
+        // Looks saved. Isn't: a beat later the flag drops and the HUD says why. Every time you pass it.
+        tried = true
+        this.time.delayedCall(DISK_FULL.failMs, () => {
+          flags[i].setTexture('flag-off')
+          play('drop')
+          emit(this.game, 'checkpoint', { index: i, failed: true })
+        })
       })
     })
     this.overlapZone(...tileColumn(this.level.finish), () => this.complete())
@@ -140,6 +153,16 @@ export class LevelScene extends Phaser.Scene {
       this.stepClock += delta * 1000
       this.player.update(this.input_, this.stepClock)
       if (this.player.lastFall > BODY.kneeSafeFallTiles * TILE) this.crash('knees')
+      // Burnout: moving (actually moving, not pushing a wall) adds up; standing still for a moment (a micro-break) clears it.
+      const body = this.player.body
+      if (body.deltaX() !== 0) {
+        this.burnMs += delta * 1000
+        this.restMs = 0
+      } else if ((this.restMs += delta * 1000) >= BURNOUT.restMs) this.burnMs = 0 // (blocked.down isn't set yet at WORLD_STEP)
+      if (this.burnMs >= BURNOUT.limitMs) this.crash('burnout')
+      const heat = Math.max(0, (this.burnMs / BURNOUT.limitMs - BURNOUT.warnAt) / (1 - BURNOUT.warnAt))
+      if (heat > 0) this.player.visual.setTint(Phaser.Display.Color.GetColor(255, Math.round(255 - 150 * heat), Math.round(255 - 170 * heat)))
+      else this.player.visual.clearTint()
     })
 
     // Power cut all day: dark except the laptop's glow around you. Under the speech bubbles (depth 10), so tells still read.
@@ -166,7 +189,7 @@ export class LevelScene extends Phaser.Scene {
       this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.events.off(Phaser.Scenes.Events.UPDATE, fall))
     }
 
-    this.time.addEvent({ delay: 100, loop: true, callback: () => emit(this.game, 'time', { ms: this.run.timeMs, crashes: this.run.crashes }) })
+    this.time.addEvent({ delay: 100, loop: true, callback: () => emit(this.game, 'time', { ms: this.run.timeMs, crashes: this.run.crashes, burnout: this.burnMs / BURNOUT.limitMs }) })
   }
 
   update(_time: number, delta: number): void {

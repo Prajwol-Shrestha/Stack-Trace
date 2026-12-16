@@ -1,6 +1,6 @@
 // Death messages, written as stack traces. Each cause has a few so repeat crashes stay funny.
 
-export type CrashCause = 'pit' | 'rebar' | 'knees' | 'microbus' | 'cow' | 'puddle' | 'hallucination' | 'deprecated' | 'flaky' | 'bots' | 'legacy' | 'typosquat' | 'lgtm' | 'progress' | 'prodDown' | 'friday' | 'monkey' | 'bridge' | 'womm' | 'popup' | 'freeze' | 'escalated' | 'dns' | 'sinkhole' | 'overlay' | 'tank' | 'wires' | 'brick' | 'restart'
+export type CrashCause = 'pit' | 'rebar' | 'knees' | 'microbus' | 'cow' | 'puddle' | 'hallucination' | 'deprecated' | 'flaky' | 'bots' | 'legacy' | 'typosquat' | 'lgtm' | 'progress' | 'prodDown' | 'friday' | 'monkey' | 'bridge' | 'womm' | 'popup' | 'freeze' | 'escalated' | 'dns' | 'sinkhole' | 'overlay' | 'tank' | 'wires' | 'brick' | 'ticket' | 'burnout' | 'restart'
 
 const MESSAGES: Record<CrashCause, [error: string, message: string][]> = {
   pit: [
@@ -148,6 +148,19 @@ const MESSAGES: Record<CrashCause, [error: string, message: string][]> = {
     ['RoadNotFound', 'it looked like road. So did the last PR.'],
     ['UndefinedBehavior', 'the road was there. Then it was a hole. Both are valid.'],
     ["MarkIgnored", "it said PIPE. You read it as a suggestion."],
+  ],
+  ticket: [
+    ['ScopeCreepException', '"done" was a state of mind. Here is a follow-up ticket.'],
+    ['DefinitionOfDoneError', 'done means done-done. This was only done.'],
+    ['TicketReopened', 'PM: "great work! one tiny thing" (it was not tiny)'],
+    ['MovedGoalpost', 'the finish line moved in sprint review. Nobody told you.'],
+  ],
+  burnout: [
+    ['BurnoutException', '47 days without a break. Your body filed the leave request for you.'],
+    ['OverworkError', 'you never stopped. Neither did the sprint. Only one of you is still running.'],
+    ['HustleCultureException', '"rest is for the weak" (you, 9 seconds ago)'],
+    ['ChaiBreakSkipped', 'the office chai came round at 4. You did not stop for it.'],
+    ['OutOfMemoryError', 'brain heap exhausted. Have you tried sleeping?'],
   ],
   wires: [
     ['LiveWireException', 'nobody knows whose cable that is. Now it knows you.'],

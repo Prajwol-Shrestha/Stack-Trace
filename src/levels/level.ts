@@ -32,6 +32,10 @@ export interface LevelData {
   /** Spots of 4 tiles of flat road between the obvious traps, each given a small ambush per run from `ambushPool`. */
   ambushes?: Tile[]
   ambushPool?: string[]
+  /** One checkpoint (picked per run) fakes its save: it lights up, then "disk full". */
+  diskFull?: boolean
+  /** Set by rollLevel: which checkpoint that is. */
+  diskFullAt?: number
   /** Set by rollLevel: what this run put in each ambush spot. */
   ambushPicks?: string[]
   /** The day's weather and backdrop. Default: dusk. */

@@ -15,6 +15,7 @@ import { PopRebar } from './PopRebar'
 import { Sinkhole } from './Sinkhole'
 import { Tank } from './Tank'
 import { Wires } from './Wires'
+import { Ticket } from './Ticket'
 import { Brick } from './Brick'
 import { Popup } from './Popup'
 import { ProdDown } from './ProdDown'
@@ -74,6 +75,7 @@ const TRAP_TYPES = {
   overlay: Overlay,
   tank: Tank,
   wires: Wires,
+  ticket: Ticket,
   brick: Brick,
 } satisfies Record<string, new (ctx: TrapContext, def: TrapDef) => Trap>
 

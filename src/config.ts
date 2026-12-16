@@ -84,6 +84,19 @@ export const INTERRUPTIONS = {
 } as const
 
 // Trap slots: stretches of flat road that get a random trap per run (levels/slots.ts).
+// Burnout: run without a break and you crash. Standing still for restMs (a micro-break) resets it.
+// limitMs must stay well over the longest stretch a level makes you run non-stop (Production Is Down, no signal: ~4 s).
+export const BURNOUT = {
+  limitMs: 9000,
+  restMs: 450,
+  warnAt: 0.6, // fraction: the HUD starts nagging, the developer starts going red
+} as const
+
+// The checkpoint that fakes a save ("diskFull" levels): it lights up, then fails a beat later.
+export const DISK_FULL = {
+  failMs: 900,
+} as const
+
 export const SLOT = {
   width: 16, // tiles; long enough for a microbus run-up
 } as const
@@ -221,6 +234,9 @@ export const TRAPS = {
     delayMs: 60, // you can't walk off it in time
     markAlpha: 0.25, // the spray-paint tell, mostly worn off
     markAt: 0, // 0: the mark is on the hole; -1: one tile early, on solid road (the wrong-mark ambush)
+  },
+  ticket: {
+    delayMs: 250, // the jingle, then the road: running flat out you're over the middle of the pit
   },
   wires: {
     width: 3, // tiles

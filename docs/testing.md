@@ -72,12 +72,16 @@ async function bot(hz) {
     const solid = (r, c) => at(r, c) === '#' || plats.some((p) => p.live && p.y === r && c >= p.x0 && c < p.x1)
     let wait = s.player.jumpLocked // 429: stop and wait it out
     if (s.traps.some((t) => t.brick?.body.enable && t.brick.x - b.right > -30 && t.brick.x - b.right < 140)) wait = true // OI!: stop
-    if (s.traps.some((t) => (t.dropped && !t.landed) || t.flooding)) wait = true // kreeek: stop, let it drain, then jump the tank
+    if (b.blocked.down && s.traps.some((t) => (t.dropped && !t.landed) || t.flooding)) wait = true // kreeek: stop, let it drain, then jump the tank
+    // Burnout: take a 0.6 s break on solid road (both feet on '#'), with nothing moving within ~10 tiles.
+    const plain = b.blocked.down && [b.left, b.right].every((px) => at(feet, Math.floor(px / 32)) === '#') && !s.traps.some((t) => t.movers?.some((m) => m.active && m.body?.velocity.x && Math.abs(m.x - b.x) < 320) || (t.bus?.active && t.driving && Math.abs(t.bus.x - b.x) < 400))
+    if (!rest && s.burnMs > 3500 && plain) rest = Math.ceil(hz * 0.6) // (declare let rest = 0 with the others; reset it on respawn)
+    if (rest > 0) { rest--; wait = true }
     const wired = s.level.traps.some((t) => t.type === 'wires' && t.y === feet - 1 && b.right > t.x * 32 - 40 && b.left < (t.x + 3) * 32 + 4) // walk under
     const feet = Math.round(b.bottom / 32), cx = Math.floor((b.right + 10) / 32)
     const trap = (types, dy) => s.level.traps.some((t) => types.includes(t.type) && t.y === feet + dy && cx >= t.x - (dy ? 1 : 0) && cx < t.x + 3)
     if ((b.blocked.down || b.touching.down) && !jumpHeld && !wired) {
-      let gap = trap(['techDebt', 'doneFlag', 'approve', 'sinkhole'], 0) || [0, 1, 2, 3].every((d) => !solid(feet + d, cx))
+      let gap = trap(['techDebt', 'doneFlag', 'approve', 'sinkhole', 'ticket'], 0) || [0, 1, 2, 3].every((d) => !solid(feet + d, cx))
       const wall = '#^'.includes(at(feet - 1, cx)) || at(feet - 2, cx) === '#'
       const stairs = at(feet, cx) !== '#' && [1, 2, 3].some((u) => [0, 1, 2].some((d) => at(feet - u, cx + d) === '#')) // road ends, something higher ahead
       const bus = s.traps.some((t) => t.bus?.active && t.driving && t.bus.x - 56 - b.right > 0 && t.bus.x - 56 - b.right < 110)

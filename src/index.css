@@ -968,3 +968,28 @@ html { -webkit-text-size-adjust: 100%; }
 @media (prefers-reduced-motion: reduce) {
   .story-sky, .story-walker, .story-window, .story-commit, .story-clock, .story-card h1, .retro-card { animation-duration: 0.01ms; }
 }
+
+.hud-commit.failed {
+  background: rgb(255 107 94 / 0.2);
+  border-color: rgb(255 107 94 / 0.6);
+  color: #ffb3ab;
+  font-weight: 700;
+}
+.hud-burnout {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5em;
+  padding: 0.4em 0.8em;
+  border-radius: 6px;
+  background: rgb(13 12 26 / 0.8);
+  border: 1px solid rgb(255 107 94 / 0.6);
+  color: #ffb3ab;
+  font-weight: 700;
+  animation: toast-in 0.18s ease-out, burnout-pulse 0.6s ease-in-out infinite alternate;
+}
+.hud-burnout small { width: 100%; font-weight: 400; opacity: 0.85; }
+.hud-burnout-bar { width: 8em; height: 0.6em; border-radius: 3px; background: rgb(255 255 255 / 0.12); overflow: hidden; }
+.hud-burnout-bar > span { display: block; height: 100%; background: linear-gradient(90deg, #ffb347, #ff5e4d); }
+@keyframes burnout-pulse { to { border-color: rgb(255 107 94 / 1); box-shadow: 0 0 12px rgb(255 94 77 / 0.5); } }
+@media (prefers-reduced-motion: reduce) { .hud-burnout { animation: none; } }
