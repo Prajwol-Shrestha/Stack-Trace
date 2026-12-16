@@ -85,6 +85,8 @@ A day is hand-built set pieces plus **slots**: stretches of flat road that get o
 | `envLeak` | A leaked key at the slot start; scraper bots run in from the far end to grab it |
 | `legacy` | A "DO NOT TOUCH" legacy door in the road |
 | `typosquat` | An 8-tile pit: `left-padd` at road level (fake), the real `left-pad` bridge 2 rows up |
+| `progress` | A 10-tile pit with a deploy progress bar that fills to 99% and stops 2 tiles short |
+| `fridayDeploy` | Floating steps up to a ledge over the road, ending in a 🔥 incident; the road underneath is safe |
 
 ## Level 1 (monday-01) layout
 
@@ -140,9 +142,13 @@ Traps are listed in the level's `traps` array. Each one is built from its defini
 | `envLeak` | Tile the bots start in, standing on the row below; they run left to the trigger | Yes: the key drops there | `warnMs` 900, `count` 3, `spacing` 26, `speed` 240 | "git push · .env committed 🙃", then "🤖 key found in 4 s" |
 | `legacy` | Tile it stands in (1 wide, 2 tall) | No: touching it | none | "⚠ DO NOT TOUCH · works, nobody knows why" |
 | `typosquat` | First tile of the fake bridge, **on the road row** (cells empty, pit below); the real bridge is tiles `realUp` rows higher | No | `width` 8, `realUp` 2 | The spelling: `left-padd` vs `left-pad` |
+| `progress` | First tile of the bar, **on the road row**, over a pit `span` wide | Yes: a few tiles before | `span` 10, `missingTiles` 2, `start` 1, `fillTilesPerSec` 10, `etaMs` 900 | The track shows where 100% would be; "99% · about 2 min left" |
+| `prodDown` | First tile, **on the road row** (cells empty, pit below) | Yes: siren and red flash; the collapse starts when you step on it | `width` 24, `collapseTilesPerSec` 5.5, `headStartTiles` 1.5, `flashMs` 400 | "🚨 PROD IS DOWN · don't stop" |
+| `fridayDeploy` | Tile the fire stands in, at the end of the ledge; the steps and ledge are tiles | No: touching the fire | none | "🚀 shortcut: just deploy it, it's Friday →", INCIDENT #1 |
+| `dns` | Bottom tile of the gate (3 tall) | Yes: it starts resolving | `gateMs` 3200 | Harmless: "resolving…", then "it was DNS" |
 | `approve` | First tile of the trapdoor, **on the road row** (cells empty, pit below) | No: standing on it | `width` 3, `delayMs` 120, `wallX/wallY/wallW/wallH` (the diff to paint on a wall) | A big green "✓ Approve" in front of a wall of diff |
 
-A level's `look` is `"dusk"` (default), `"monsoon"` (grey sky, rain), `"night"` (the office after hours) or `"cowork"` (clear day, co-working space, framework graveyard). `interruptions` adds a day's own interruptions to everyone's: `["rateLimit"]` (Wednesday's 429: no jumping for a moment, only with flat road ahead) and `["twoFactor"]` (Thursday's 2FA codes: a harmless toast).
+A level's `look` is `"dusk"` (default), `"monsoon"` (grey sky, rain), `"night"` (the office after hours), `"blackout"` (power cut: dark except a warm glow around you) or `"cowork"` (clear day, co-working space, framework graveyard). `interruptions` adds a day's own interruptions to everyone's: `["rateLimit"]` (Wednesday's 429: no jumping for a moment, only with flat road ahead) `["twoFactor"]` (Thursday's 2FA codes: a harmless toast) and `["prodAlert"]` (Friday's pager: a red flash and a toast). `noInterruptions` drops everyone's, e.g. `["powerCut"]` when the power is already off.
 
 ## Adding a trap type
 

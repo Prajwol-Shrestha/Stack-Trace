@@ -26,8 +26,8 @@ pnpm build      # type-check and production build
 | 8. Tuesday: monsoon, Estimate bridge, puddles, coffee, meeting rooms | ✅ |
 | 9. Wednesday: the AI feed, hallucinated road, deprecated platforms, 429s | ✅ |
 | 10. Thursday: night office, the 4,000-line PR, flaky tests, leaked keys, typosquats | ✅ |
-| 11. Friday | next |
-| 12. Weekend | |
+| 11. Friday: power cut, production down, the 99% bridge, it's DNS | ✅ |
+| 12. Weekend | next |
 
 ## Docs
 

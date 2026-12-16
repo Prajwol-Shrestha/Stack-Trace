@@ -79,6 +79,7 @@ export const INTERRUPTIONS = {
   rateLimitMs: 2500, // Wednesday: 429, no jumping for this long (after the tell)
   rateLimitCalmTiles: 12, // flat road ahead it needs before it fires: room to stop
   rateLimitOkMs: 700, // "200 OK" stays up this long after
+  alertFlashMs: 300, // Friday: the red flash with a prod alert
 } as const
 
 // Trap slots: stretches of flat road that get a random trap per run (levels/slots.ts).
@@ -177,6 +178,23 @@ export const TRAPS = {
     delayMs: 120, // standing on it -> it drops after this long (like Tech Debt: can't walk across)
     wallX: 0, wallY: 0, wallW: 0, wallH: 0, // the diff wall to paint, in tiles (0 wide: none)
   },
+  // Friday
+  progress: {
+    span: 10, // tiles: the pit, and where 100% would be
+    missingTiles: 2, // the 1% that never comes; one jump clears it
+    start: 1, // tiles filled at first
+    fillTilesPerSec: 10, // well ahead of you
+    etaMs: 900, // the ETA changes this often once it's stuck
+  },
+  prodDown: {
+    width: 24, // tiles of road that fall away
+    collapseTilesPerSec: 5.5, // you run ~6.9 tiles/s: keep running and it never catches you
+    headStartTiles: 1.5, // it starts this far behind the first tile
+    flashMs: 400, // the red flash with the siren
+  },
+  dns: {
+    gateMs: 3200, // how long the gate is "resolving"
+  },
 } as const
 
 // Monsoon (Tuesday): rain streaks scroll over the whole screen.
@@ -190,6 +208,15 @@ export const RAIN = {
 // Thursday: night at the office. The city behind is dimmed to this.
 export const NIGHT = {
   tint: 0x5a6390,
+} as const
+
+// Friday: power cut all day. Only your laptop glows.
+export const BLACKOUT = {
+  tint: 0x6a70a0, // the city, dimmed (the overlay does the rest)
+  alpha: 0.85, // the dark around you (keeps the road ahead readable)
+  scale: 1.5, // the glow's size
+  glowRadius: 150, // px: the laptop's warm light on you and the road
+  glowAlpha: 0.3,
 } as const
 
 // Between days (ui/DayChange.tsx). Any key or tap skips.

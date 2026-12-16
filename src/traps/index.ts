@@ -4,6 +4,10 @@ import { Cow } from './Cow'
 import { Deadline } from './Deadline'
 import { Approve } from './Approve'
 import { Deprecated } from './Deprecated'
+import { Dns } from './Dns'
+import { FridayDeploy } from './FridayDeploy'
+import { ProdDown } from './ProdDown'
+import { Progress } from './Progress'
 import { EnvLeak } from './EnvLeak'
 import { Flaky } from './Flaky'
 import { Legacy } from './Legacy'
@@ -40,6 +44,11 @@ const TRAP_TYPES = {
   legacy: Legacy,
   typosquat: Typosquat,
   approve: Approve,
+  // Friday
+  progress: Progress,
+  prodDown: ProdDown,
+  fridayDeploy: FridayDeploy,
+  dns: Dns,
 } satisfies Record<string, new (ctx: TrapContext, def: TrapDef) => Trap>
 
 export function createTrap(ctx: TrapContext, def: TrapDef): Trap {

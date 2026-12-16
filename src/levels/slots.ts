@@ -40,6 +40,13 @@ const STAMPS: Record<string, Stamp> = {
   envLeak: { traps: (x, y) => [{ type: 'envLeak', x: x + SLOT.width - 1, y: y - 1, trigger: [x + 3, 0, 1, 99] }] },
   legacy: { traps: (x, y) => [{ type: 'legacy', x: x + 8, y: y - 1 }] },
   // The fake at road level over the pit; the real bridge 2 rows up, a tile in from each edge.
+  // Friday
+  progress: { tiles: hole(4, 10), traps: (x, y) => [{ type: 'progress', x: x + 4, y, trigger: [x + 1, 0, 1, 99] }] },
+  // Floating steps up to a ledge over the road; the road underneath stays clear. The incident waits at the ledge's end.
+  fridayDeploy: {
+    tiles: [...[3, 4].map((dx): [number, number, string] => [dx, -3, '#']), ...[6, 7, 8, 9, 10, 11, 12].map((dx): [number, number, string] => [dx, -6, '#'])],
+    traps: (x, y) => [{ type: 'fridayDeploy', x: x + 12, y: y - 7 }],
+  },
   typosquat: {
     tiles: [...hole(4, 8), ...[5, 6, 7, 8, 9, 10].map((dx): [number, number, string] => [dx, -2, '#'])],
     traps: (x, y) => [{ type: 'typosquat', x: x + 4, y }],

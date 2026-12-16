@@ -1,5 +1,5 @@
 import Phaser from 'phaser'
-import { BODY, CAMERA, CRASH, NIGHT, PLAYER, RAIN, TILE, VIEW } from '../config'
+import { BLACKOUT, BODY, CAMERA, CRASH, NIGHT, PLAYER, RAIN, TILE, VIEW } from '../config'
 import { Player } from '../entities/Player'
 import { SOLID_TILES, findTiles, toTileGrid, type LevelData, type Tile } from '../levels/level'
 import { recordRun } from '../systems/save'
@@ -141,6 +141,19 @@ export class LevelScene extends Phaser.Scene {
       if (this.player.lastFall > BODY.kneeSafeFallTiles * TILE) this.crash('knees')
     })
 
+    // Power cut all day: dark except the laptop's glow around you. Under the speech bubbles (depth 10), so tells still read.
+    if (this.level.look === 'blackout') {
+      const dark = this.add.image(0, 0, 'darkness').setDepth(5).setAlpha(BLACKOUT.alpha).setScale(BLACKOUT.scale)
+      const glow = this.add.image(0, 0, 'glow').setDisplaySize(BLACKOUT.glowRadius * 2, BLACKOUT.glowRadius * 2).setAlpha(BLACKOUT.glowAlpha).setDepth(5).setBlendMode(Phaser.BlendModes.ADD)
+      const follow = () => {
+        dark.setPosition(this.player.x, this.player.y - 10)
+        glow.setPosition(this.player.x, this.player.y - 10)
+      }
+      follow()
+      this.events.on(Phaser.Scenes.Events.UPDATE, follow)
+      this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.events.off(Phaser.Scenes.Events.UPDATE, follow))
+    }
+
     // Rain over everything, scrolled per frame (a scene listener: removed on shutdown, rule 6).
     if (monsoon) {
       const rain = this.add.tileSprite(0, 0, VIEW.width, VIEW.height, 'rain').setOrigin(0).setScrollFactor(0).setDepth(19).setAlpha(RAIN.alpha)
@@ -231,6 +244,7 @@ const LOOKS: Record<NonNullable<LevelData['look']>, { sky: string; tint?: number
   monsoon: { sky: 'bg-sky-monsoon', tint: RAIN.tint },
   cowork: { sky: 'bg-sky-cowork', near: COWORK_LAYER },
   night: { sky: 'bg-sky-night', tint: NIGHT.tint, near: OFFICE_LAYER },
+  blackout: { sky: 'bg-sky-night', tint: BLACKOUT.tint },
 }
 
 /** Crashes stand in for years at a desk: the developer's belly grows with them. */

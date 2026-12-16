@@ -23,7 +23,7 @@ export interface GameEventMap {
   complete: LevelResult
   belly: { stage: number }
   /** A notification interruption for React to show (the in-world ones are drawn by Phaser). */
-  interrupt: { kind: 'ping' | 'breach' | 'rateLimit' | 'twoFactor' | 'huddle' | 'call' | 'callEnded' | 'callDeclined'; text: string; title?: string; costMs?: number }
+  interrupt: { kind: 'ping' | 'breach' | 'rateLimit' | 'twoFactor' | 'prodAlert' | 'huddle' | 'call' | 'callEnded' | 'callDeclined'; text: string; title?: string; costMs?: number }
 }
 
 export function emit<K extends keyof GameEventMap>(game: Phaser.Game, name: K, payload: GameEventMap[K]): void {

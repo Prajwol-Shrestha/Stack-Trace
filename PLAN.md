@@ -201,7 +201,11 @@ Everyone is getting hacked:
 - **2FA Code:** a door that wants a 6-digit code, which expires as soon as you reach it.
 - **Rotate the Keys:** a siren at 2 a.m. (the screen goes dark blue); every key you collected is now invalid.
 
-### Friday: Deploy
+### Friday: Deploy (built)
+
+Power cut all day: dark except your laptop's warm glow (no load-shedding interruption: it's already off). Set pieces: **Production Is Down** (siren, red flash, then the road falls away behind you once you're on it, a little slower than you run), and **It's DNS** (the gate before the finish is "resolving…" for 3 s, then "✓ resolved. It was DNS."). Pool: 99% Bridge, Friday Deploy shortcut, Tech Debt, Legacy, cow, rebar. Day interruption: prod alerts (red flash + toast, harmless).
+Not built yet: Works on My Machine (needs state that survives a respawn), Fake Popups, the falling pause button, DNS as a real boss.
+
 
 - **99% Bridge:** a progress-bar bridge that stops at 99%.
 - **Fake Popups** and a **falling pause button**.
@@ -290,7 +294,7 @@ A tile grid written as ASCII rows plus a list of traps. Adding a level must not 
 
 Work one milestone at a time. Stop after each one for a playtest. Commit after each milestone (run `git init` first; this folder isn't a repo yet).
 
-Milestones 1 to 4 (Monday) are done; 5 was skipped (Monday is kept as is); 6, 7, 8 (Tuesday), 9 (Wednesday) and 10 (Thursday) are done. **Current: Milestone 11 (Friday).** Then one milestone at a time, each stopped for a playtest.
+Milestones 1 to 4 (Monday) are done; 5 was skipped (Monday is kept as is); 6, 7, 8 (Tuesday), 9 (Wednesday), 10 (Thursday) and 11 (Friday) are done. **Current: Milestone 12 (Weekend).** Then one milestone at a time, each stopped for a playtest.
 
 ### 1. Movement
 Project setup (React + Vite + Phaser + TS strict), player, solid tiles, camera follow, keyboard input.

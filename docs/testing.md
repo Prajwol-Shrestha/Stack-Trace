@@ -58,7 +58,7 @@ To check that respawn leaks nothing, compare `sc().children.list.length`, `sc().
 
 ## Can the level be finished?
 
-This bot holds right and jumps over gaps, walls, rebar, cows, fake road, the microbus, puddles, coffee and meeting rooms, walks the Estimate bar, stands on live Framework/Model/Flaky platforms, waits at the edge until the next one is up (and a flaky one has time left), jumps the .env bots, Legacy doors and Approve trapdoors, and stops while rate-limited (429). It plays with interruptions on. It walks off ledges that have ground within 3 tiles below, so it takes the stairs, not the knee-breaking jump. Paste it after the helpers above, from inside a level. A level is finishable if `done` comes back with 0 crashes at 60, 120 and 144 Hz.
+This bot holds right and jumps over gaps, walls, rebar, cows, fake road, the microbus, puddles, coffee and meeting rooms, walks the Estimate bar, stands on live Framework/Model/Flaky platforms and the filled part of the 99% bar, waits at the edge until the next one is up (and a flaky one has time left), jumps the .env bots, Legacy doors and Approve trapdoors, and stops while rate-limited (429). It plays with interruptions on. It walks off ledges that have ground within 3 tiles below, so it takes the stairs, not the knee-breaking jump. Paste it after the helpers above, from inside a level. A level is finishable if `done` comes back with 0 crashes at 60, 120 and 144 Hz.
 
 ```js
 async function bot(hz) {
@@ -81,7 +81,7 @@ async function bot(hz) {
       const bots = s.traps.some((t) => t.movers?.some((m) => m.active && m.x - 10 - b.right > 0 && m.x - 10 - b.right < 120)) // .env scrapers
       const bar = s.level.traps.some((t) => t.type === 'estimate' && cx >= t.x - 1 && cx < t.x + 11) // walk the Estimate bar, never jump it
       const room = s.level.traps.some((t) => t.type === 'meeting' && cx >= t.x - 2 && cx < t.x) // over the meeting room's roof
-      // Platforms that come and go (Model of the Week, Flaky Test): only jump to one that's up, not warning, with time left.
+      // Platforms that come and go (Model of the Week, Flaky Test, the 99% bar): only jump to one that's up, not warning, with time left.
       for (const t of s.traps) {
         if (!t.platforms || t.from === undefined || !gap || cx < t.from || cx >= t.end) continue
         const next = t.platforms.find((p) => p.x0 >= cx)

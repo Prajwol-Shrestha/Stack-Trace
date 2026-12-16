@@ -30,9 +30,11 @@ export interface LevelData {
   /** Slot contents this level draws from, e.g. ["techDebt", "cow", "microbus", "rebar", "pothole"]. */
   pool?: string[]
   /** The day's weather and backdrop. Default: dusk. */
-  look?: 'dusk' | 'monsoon' | 'cowork' | 'night'
+  look?: 'dusk' | 'monsoon' | 'cowork' | 'night' | 'blackout'
   /** Interruptions only this day has, on top of everyone's (e.g. ["rateLimit"]). */
   interruptions?: string[]
+  /** Everyone's interruptions this day goes without (e.g. ["powerCut"] when the power is already off). */
+  noInterruptions?: string[]
   /** The PM's message shown before the level. */
   brief: { from: string; time: string; messages: string[] }
 }

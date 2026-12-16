@@ -2,7 +2,7 @@
 // Phaser's own sound system is switched off (audio.noAudio in ui/Game.tsx).
 import { settings } from './settings'
 
-export type Sfx = 'jump' | 'crash' | 'checkpoint' | 'complete' | 'horn' | 'drop' | 'ping' | 'powerCut'
+export type Sfx = 'jump' | 'crash' | 'checkpoint' | 'complete' | 'horn' | 'drop' | 'ping' | 'powerCut' | 'siren'
 
 let ctx: AudioContext | null = null
 
@@ -104,5 +104,11 @@ export function play(sfx: Sfx): void {
       return tone(a, 'sine', 1320, 1320, 110, 0.1, 80)
     case 'powerCut': // everything winds down
       return tone(a, 'sawtooth', 160, 30, 700, 0.06)
+    case 'siren': // up, down, up, down
+      for (const d of [0, 300]) {
+        tone(a, 'sawtooth', 600, 950, 150, 0.06, d)
+        tone(a, 'sawtooth', 950, 600, 150, 0.06, d + 150)
+      }
+      return
   }
 }

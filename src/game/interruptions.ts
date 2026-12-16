@@ -7,9 +7,9 @@ import { play } from '../systems/sound'
 import { emit } from './events'
 import type { Run } from './LevelScene'
 
-type Kind = 'ping' | 'breach' | 'cookie' | 'powerCut' | 'huddle' | 'rateLimit' | 'twoFactor'
+type Kind = 'ping' | 'breach' | 'cookie' | 'powerCut' | 'huddle' | 'rateLimit' | 'twoFactor' | 'prodAlert'
 const KINDS: Kind[] = ['ping', 'breach', 'cookie', 'powerCut', 'huddle']
-const DAY_KINDS: Kind[] = ['rateLimit', 'twoFactor'] // only on days whose level lists them
+const DAY_KINDS: Kind[] = ['rateLimit', 'twoFactor', 'prodAlert'] // only on days whose level lists them
 
 const PINGS = ['quick call? 🙏', 'got 2 mins?', 'any update on the button?', 'just checking in 👀', 'can you join standup? only 5 mins']
 const BREACHES = [
@@ -63,6 +63,12 @@ const TWO_FACTOR = [
   'Code: 116204. Do not share this code. (The PM just asked for it.)',
   'Too many attempts. Try again in 15 minutes. You made zero attempts.',
 ]
+const PROD_ALERTS = [
+  'P1: checkout-service 500s. Assigned to: you. On call: you.',
+  'CPU 100% on prod-db-1. It was 100% yesterday too.',
+  'Disk full on the log server. The logs are about the disk being full.',
+  'Health check failing. The health check is also down.',
+]
 const LOADSHEDDING = ['Inverter beeping. Laptop at 12%.', 'Power back at 6 PM. Maybe.', 'Router died first. Of course.', 'Neighbour\'s generator just started.']
 
 /** When and what. Pure: the run's seed gives the same day every respawn. */
@@ -106,7 +112,7 @@ export class Interruptions {
     this.player = player
     this.run = run
     this.level = level
-    this.plan = schedule(run.seed, [...KINDS, ...DAY_KINDS.filter((k) => level.interruptions?.includes(k))])
+    this.plan = schedule(run.seed, [...KINDS.filter((k) => !level.noInterruptions?.includes(k)), ...DAY_KINDS.filter((k) => level.interruptions?.includes(k))])
     this.startedAt = run.timeMs
   }
 
@@ -133,6 +139,7 @@ export class Interruptions {
       case 'huddle': return this.huddle()
       case 'rateLimit': return this.rateLimit()
       case 'twoFactor': return this.twoFactor()
+      case 'prodAlert': return this.prodAlert()
     }
   }
 
@@ -185,6 +192,13 @@ export class Interruptions {
   private twoFactor(): void {
     play('ping')
     emit(this.scene.game, 'interrupt', { kind: 'twoFactor', title: '🔐 Verify it’s you', text: pick(TWO_FACTOR) })
+  }
+
+  /** Friday: the pager. A red flash and a toast; nothing in your way. */
+  private prodAlert(): void {
+    play('siren')
+    this.scene.cameras.main.flash(I.alertFlashMs, 200, 30, 30)
+    emit(this.scene.game, 'interrupt', { kind: 'prodAlert', title: '🚨 prod · P1', text: pick(PROD_ALERTS) })
   }
 
   private ping(): void {

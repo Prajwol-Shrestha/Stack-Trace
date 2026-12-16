@@ -1,6 +1,6 @@
 // Death messages, written as stack traces. Each cause has a few so repeat crashes stay funny.
 
-export type CrashCause = 'pit' | 'rebar' | 'knees' | 'microbus' | 'cow' | 'puddle' | 'hallucination' | 'deprecated' | 'flaky' | 'bots' | 'legacy' | 'typosquat' | 'lgtm' | 'restart'
+export type CrashCause = 'pit' | 'rebar' | 'knees' | 'microbus' | 'cow' | 'puddle' | 'hallucination' | 'deprecated' | 'flaky' | 'bots' | 'legacy' | 'typosquat' | 'lgtm' | 'progress' | 'prodDown' | 'friday' | 'restart'
 
 const MESSAGES: Record<CrashCause, [error: string, message: string][]> = {
   pit: [
@@ -75,6 +75,21 @@ const MESSAGES: Record<CrashCause, [error: string, message: string][]> = {
     ['LGTMException', 'approved 4,012 lines without reading. So did the trapdoor.'],
     ['RubberStampError', '"looks good to me" — it did not look'],
     ['ProductionIncident', 'merged on approval. Reverted on fire.'],
+  ],
+  progress: [
+    ['ProgressStuckError', '99% for 40 minutes. The last 1% was a cliff.'],
+    ['TimeoutError', 'estimated time remaining: about 2 minutes (for the last hour)'],
+    ['DeployHangError', 'stuck at 99%. You were not.'],
+  ],
+  prodDown: [
+    ['ProductionOutage', 'P1. Everything is on fire, including the floor.'],
+    ['IncidentEscalation', 'you stopped to read the alert. The floor did not.'],
+    ['CascadingFailure', 'one service fell over, then the next, then you'],
+  ],
+  friday: [
+    ['FridayDeployError', 'deployed at 4:55 PM on a Friday. Weekend: cancelled.'],
+    ['YOLODeployException', 'skipped CI "just this once". It was not just this once.'],
+    ['HotfixRequired', 'the shortcut was a shortcut to the incident channel'],
   ],
   restart: [
     ['ManualRestartError', 'turned it off and on again'],

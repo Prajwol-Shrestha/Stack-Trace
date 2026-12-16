@@ -69,6 +69,7 @@ export function makeArt(scene: Phaser.Scene): void {
   paint(scene, 'bg-cowork', W, COWORK_LAYER.h, cowork)
   paint(scene, 'bg-sky-night', W, H, nightSky)
   paint(scene, 'bg-office', W, OFFICE_LAYER.h, office)
+  paint(scene, 'glow', 256, 256, glow)
 }
 
 /** Thursday's near layer: the office, after hours. */
@@ -678,4 +679,13 @@ function office(c: CanvasRenderingContext2D, _w: number, h: number) {
     c.fillStyle = r() < 0.5 ? '#3fa45b' : '#f2b45a'; c.fillRect(sx + 90, y + 3, 4, 3)
   }
   c.textAlign = 'left'
+}
+
+/** Friday: the laptop's warm light, soft to the edge. Drawn additively over the dark. */
+function glow(c: CanvasRenderingContext2D, w: number, h: number) {
+  const g = c.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2)
+  g.addColorStop(0, 'rgba(255, 207, 115, 1)')
+  g.addColorStop(1, 'rgba(255, 207, 115, 0)')
+  c.fillStyle = g
+  c.fillRect(0, 0, w, h)
 }
