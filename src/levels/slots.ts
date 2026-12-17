@@ -84,8 +84,6 @@ const AMBUSHES: Record<string, Stamp> = {
   brick: { traps: (x, y) => [{ type: 'brick', x, y: y - 1 }] },
   outage: { tiles: hole(2, 2), traps: (x, y) => [{ type: 'outage', x, y }] },
   quickCall: { tiles: hole(2, 2), traps: (x, y) => [{ type: 'quickCall', x: x + 2, y }] },
-  // Gaps at the spot's back half: spots often start where you land from the last trap.
-  kite: { tiles: hole(2, 2), traps: (x, y) => [{ type: 'kite', x: x + 2, y }] },
   autocorrect: { traps: (x, y) => [{ type: 'autocorrect', x: x + 1, y: y - 1 }] },
   // The crew sprayed "PIPE" one tile early: the mark is on solid road, the 3 unmarked tiles after it cave.
   wrongMark: { tiles: hole(1, 3), traps: (x, y) => [{ type: 'sinkhole', x: x + 1, y, params: { width: 3, markAt: -1 } }] },

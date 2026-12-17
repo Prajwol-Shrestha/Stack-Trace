@@ -242,12 +242,6 @@ export const TRAPS = {
   quickCall: {
     showMs: 1400, // the call screen covers the middle this long (the game keeps running)
   },
-  kite: {
-    midPx: 82, // string height over the gap's middle, px over the road
-    swingPx: 33, // up and down: 49..115. A full jump sweeps through every height over the gap; a small hop (head ~54) clears it from ~60 up
-    periodMs: 1700,
-    slope: 0.2, // it rises to the right, towards the kite
-  },
   autocorrect: {
     tellMs: 500, // the popup, then the swap
     swapMs: 2000,

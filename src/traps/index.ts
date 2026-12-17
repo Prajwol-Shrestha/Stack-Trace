@@ -18,7 +18,6 @@ import { Wires } from './Wires'
 import { Ticket } from './Ticket'
 import { Outage } from './Outage'
 import { QuickCall } from './QuickCall'
-import { Kite } from './Kite'
 import { Autocorrect } from './Autocorrect'
 import { NpmInstall } from './NpmInstall'
 import { MergeConflict } from './MergeConflict'
@@ -84,7 +83,6 @@ const TRAP_TYPES = {
   ticket: Ticket,
   outage: Outage,
   quickCall: QuickCall,
-  kite: Kite,
   autocorrect: Autocorrect,
   npmInstall: NpmInstall,
   mergeConflict: MergeConflict,

@@ -1,6 +1,6 @@
 // Death messages, written as stack traces. Each cause has a few so repeat crashes stay funny.
 
-export type CrashCause = 'pit' | 'rebar' | 'knees' | 'microbus' | 'cow' | 'puddle' | 'hallucination' | 'deprecated' | 'flaky' | 'bots' | 'legacy' | 'typosquat' | 'lgtm' | 'progress' | 'prodDown' | 'friday' | 'monkey' | 'bridge' | 'womm' | 'popup' | 'freeze' | 'escalated' | 'dns' | 'sinkhole' | 'overlay' | 'tank' | 'wires' | 'brick' | 'ticket' | 'burnout' | 'outage' | 'quickCall' | 'kite' | 'npm' | 'merge' | 'restart'
+export type CrashCause = 'pit' | 'rebar' | 'knees' | 'microbus' | 'cow' | 'puddle' | 'hallucination' | 'deprecated' | 'flaky' | 'bots' | 'legacy' | 'typosquat' | 'lgtm' | 'progress' | 'prodDown' | 'friday' | 'monkey' | 'bridge' | 'womm' | 'popup' | 'freeze' | 'escalated' | 'dns' | 'sinkhole' | 'overlay' | 'tank' | 'wires' | 'brick' | 'ticket' | 'burnout' | 'outage' | 'quickCall' | 'npm' | 'merge' | 'restart'
 
 const MESSAGES: Record<CrashCause, [error: string, message: string][]> = {
   pit: [
@@ -160,11 +160,6 @@ const MESSAGES: Record<CrashCause, [error: string, message: string][]> = {
     ['ContextSwitchError', 'you were mid-jump. Now you\'re mid-call. And mid-air. Then not mid-air.'],
     ['InterruptedJump', 'it could have been a message. It could have been a road.'],
     ['DoNotDisturbIgnored', 'your status was busy. Status is a suggestion.'],
-  ],
-  kite: [
-    ['ManjhaCutError', 'glass-coated string, Dashain edition. You got kite-fought.'],
-    ['KiteFightLost', '"chait!" shouted a kid on the roof. That was you being cut.'],
-    ['StringOverflow', 'one string, one gap, one developer. The string won.'],
   ],
   npm: [
     ['ERESOLVE', 'unable to resolve dependency tree. Or road.'],
