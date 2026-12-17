@@ -19,11 +19,26 @@ export class Brick extends Trap {
   constructor(ctx: TrapContext, def: TrapDef) {
     super(ctx, def)
     this.ground = (def.y + 1) * TILE
-    // Bamboo scaffolding above the road ahead: the tell, if you look up.
+    // A house going up over the road: a slab with rebar sticking out, a half-built wall, bamboo
+    // scaffolding down to the road, and a worker on the edge with a brick in his hand. Look up.
     const top = this.ground - this.param(TRAPS.brick, 'dropPx')
     const sx = (def.x + 2) * TILE
-    for (const dx of [0, 40]) this.scene.add.rectangle(sx + dx, top - 40, 3, 60, 0xc9a45c).setOrigin(0.5, 0)
-    for (const dy of [0, 30]) this.scene.add.rectangle(sx - 6, top - 30 + dy, 54, 3, 0xc9a45c).setOrigin(0, 0.5)
+    const add = this.scene.add
+    for (const dx of [-26, 78]) add.rectangle(sx + dx, top - 56, 3, this.ground - top + 56, 0xc9a45c).setOrigin(0.5, 0) // bamboo poles
+    for (const dy of [-40, 24]) add.rectangle(sx - 30, top + dy, 112, 3, 0xc9a45c).setOrigin(0, 0.5)
+    add.line(0, 0, sx - 26, top + 24, sx + 78, top - 40, 0xc9a45c).setOrigin(0).setLineWidth(2)
+    add.rectangle(sx - 22, top, 96, 9, 0x9a9aa4).setOrigin(0, 0).setStrokeStyle(1, 0x5d5d66) // the slab
+    for (const [rx, lean] of [[-18, -4], [-12, 3], [68, 4], [62, -3]]) add.line(0, 0, sx + rx, top, sx + rx + lean, top - 22, 0x8a5a3c).setOrigin(0).setLineWidth(1.5) // rebar
+    for (let row = 0; row < 4; row++) for (let b = 0; b < 3; b++) add.rectangle(sx + 34 + b * 12 + (row % 2) * 6, top - 6 - row * 6, 11, 5, row % 2 ? 0x7b3d2f : 0xa4492f).setOrigin(0, 0).setStrokeStyle(1, 0x3e2420) // half-built wall
+    for (let i = 0; i < 3; i++) add.rectangle(sx + 14 + (i % 2) * 3, top - 5 - i * 5, 12, 5, 0xa4492f).setOrigin(0, 0).setStrokeStyle(1, 0x3e2420) // his stack
+    // The worker: legs, shirt, head, topi, one arm up with the brick.
+    add.rectangle(sx - 2, top, 3, 12, 0x3a3a48).setOrigin(0.5, 1)
+    add.rectangle(sx + 4, top, 3, 12, 0x3a3a48).setOrigin(0.5, 1)
+    add.rectangle(sx + 1, top - 11, 12, 14, 0xd9b04a).setOrigin(0.5, 1)
+    add.circle(sx + 1, top - 30, 5, 0xc98b5f)
+    add.rectangle(sx + 1, top - 34, 11, 5, 0x7a3b5c).setOrigin(0.5, 1).setStrokeStyle(1, 0xf2c53d)
+    add.line(0, 0, sx - 4, top - 22, sx - 10, top - 34, 0xc98b5f).setOrigin(0).setLineWidth(3)
+    add.rectangle(sx - 11, top - 36, 12, 6, 0xa4492f).setStrokeStyle(1, 0x3e2420)
   }
 
   update(): void {
@@ -46,7 +61,7 @@ export class Brick extends Trap {
     // Aimed: where your middle will be when it reaches the road, if you keep doing what you're doing.
     const x = this.player.body.center.x + this.player.body.velocity.x * (fallMs / 1000)
     this.say(x, this.ground - dropPx - 44, 'OI! 🧱', '#ffb36b')
-    this.brick = this.scene.add.rectangle(x, this.ground - dropPx, 16, 12, 0xa4492f).setStrokeStyle(1, 0x5a2216)
+    this.brick = this.scene.add.rectangle(x, this.ground - dropPx, 18, 10, 0xa4492f).setStrokeStyle(2, 0x3e2420)
     this.scene.physics.add.existing(this.brick)
     const body = this.brick.body as Phaser.Physics.Arcade.Body
     body.setAllowGravity(false).setVelocityY(dropPx / (fallMs / 1000))

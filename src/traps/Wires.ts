@@ -22,11 +22,31 @@ export class Wires extends Trap {
     const width = this.param(W, 'width') * TILE
     this.left = def.x * TILE
     this.ground = (def.y + 1) * TILE
-    // Two poles, and the bundle between them: a few cables and a junction box nobody owns.
-    for (const px of [this.left - 4, this.left + width + 2]) this.scene.add.rectangle(px, this.ground, 4, this.param(W, 'highPx') + 30, 0x6b6f7a).setOrigin(0.5, 1)
-    this.bundle = this.scene.add.container(this.left, this.ground - this.param(W, 'highPx'))
-    for (let i = 0; i < 4; i++) this.bundle.add(this.scene.add.rectangle(0, i * 3, width, 2, [0xa3a8b5, 0x7d8290, 0xc08f62, 0x8f95a3][i]).setOrigin(0, 0))
-    this.bundle.add(this.scene.add.rectangle(width * 0.6, 4, 10, 8, 0xb9bdc8).setOrigin(0.5, 0))
+    const high = this.param(W, 'highPx')
+    // Two concrete poles with crossarms, and the red danger sign every pole has (and everyone ignores).
+    for (const px of [this.left - 5, this.left + width + 5]) {
+      this.scene.add.rectangle(px, this.ground, 6, high + 34, 0x8a8d96).setOrigin(0.5, 1).setStrokeStyle(1, 0x55585f)
+      this.scene.add.rectangle(px, this.ground - high - 22, 26, 3, 0x6b6f7a)
+      for (const ix of [-10, 10]) this.scene.add.circle(px + ix, this.ground - high - 25, 2, 0xf2f2f2)
+    }
+    this.scene.add.rectangle(this.left - 5, this.ground - 96, 38, 22, 0xd9453d).setStrokeStyle(2, 0xffffff)
+    this.scene.add.text(this.left - 5, this.ground - 96, 'खतरा⚡', { fontSize: '12px', color: '#ffffff', fontStyle: 'bold' }).setOrigin(0.5)
+    // The bundle: ISP cables, each a little slack, outlined so it reads on the night days too.
+    this.bundle = this.scene.add.container(this.left, this.ground - high)
+    const g = this.scene.add.graphics()
+    const colors = [0x1a1a22, 0x3b6fd9, 0xe0a030, 0x2f2f38, 0xcf4b3c]
+    const cable = (i: number) => Array.from({ length: 13 }, (_, k) => new Phaser.Math.Vector2((k / 12) * width, i * 2.6 + (4 + i) * Math.sin((k / 12) * Math.PI)))
+    colors.forEach((_, i) => g.lineStyle(7, 0xffe66d, 0.35).strokePoints(cable(i)))
+    colors.forEach((c, i) => g.lineStyle(3, c).strokePoints(cable(i)))
+    g.lineStyle(3, 0x1a1a22).strokeCircle(width * 0.25, 16, 6) // the coil of spare cable. Every bundle has one.
+    this.bundle.add(g)
+    this.bundle.add(this.scene.add.rectangle(width * 0.65, 2, 14, 11, 0xb9bdc8).setOrigin(0.5, 0).setStrokeStyle(1, 0x55585f))
+    const led = this.scene.add.circle(width * 0.65 + 4, 6, 1.5, 0x5cff7a)
+    const spark = this.scene.add.text(width * 0.65 - 10, -6, '✦', { fontSize: '12px', color: '#ffe66d' }).setOrigin(0.5)
+    this.bundle.add([led, spark])
+    // Live, and it wants you to know: a blinking LED and the odd spark (picture only).
+    this.scene.tweens.add({ targets: led, alpha: 0.2, duration: 400, yoyo: true, repeat: -1 })
+    this.scene.tweens.add({ targets: spark, alpha: { from: 1, to: 0 }, scale: { from: 1.3, to: 0.6 }, duration: 260, repeat: -1, repeatDelay: 900 })
   }
 
   update(): void {
