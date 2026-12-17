@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { WEEK } from '../levels/week'
 import { isTouch } from '../systems/input'
+import { buildNumber, dailySeed, fixedSeed, playBuild } from '../systems/random'
 import type { WeekProgress } from '../systems/save'
 
 export function Title({ week, onPlay, onNewWeek, onRetro, onWeekend }: { week: WeekProgress; onPlay: (day: number) => void; onNewWeek: () => void; onRetro: () => void; onWeekend: () => void }) {
@@ -42,6 +43,22 @@ export function Title({ week, onPlay, onNewWeek, onRetro, onWeekend }: { week: W
 
           <h1 className="logo">STACK TRACE</h1>
           <p className="tagline">Ship it or crash trying.</p>
+
+          <p className="title-build">
+            {fixedSeed === null ? (
+              <button onClick={() => playBuild(dailySeed())}>
+                📅 Today's build #{buildNumber(dailySeed())}
+              </button>
+            ) : (
+              <>
+                <span>
+                  Playing build <code>#{buildNumber(fixedSeed)}</code>
+                  {fixedSeed === dailySeed() ? ' (today’s)' : ''}
+                </span>
+                <button onClick={() => playBuild(null)}>🎲 Random builds</button>
+              </>
+            )}
+          </p>
 
           <button className="start" onClick={resume} autoFocus>
             <span>{started ? `▶ Continue · ${WEEK[week.reached].name}` : `▶ Start ${WEEK[0].name}`}</span>

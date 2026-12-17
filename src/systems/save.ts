@@ -94,3 +94,19 @@ export function newWeek(): void {
     // nothing to clear
   }
 }
+
+// Causes that have crashed you before, ever: the crash card shows a cause's hint once.
+const SEEN_KEY = 'stack-trace:crashed:v1'
+
+/** True the first time a cause gets you (and remembers it). If storage is blocked, every time. */
+export function firstCrash(cause: string): boolean {
+  try {
+    const seen: unknown = JSON.parse(localStorage.getItem(SEEN_KEY) ?? '[]')
+    const list = Array.isArray(seen) ? (seen as string[]) : []
+    if (list.includes(cause)) return false
+    localStorage.setItem(SEEN_KEY, JSON.stringify([...list, cause]))
+  } catch {
+    // Not saved: you get the hint again. Harmless.
+  }
+  return true
+}

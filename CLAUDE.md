@@ -38,6 +38,7 @@ src/
   traps/               Trap base class, one file per trap, index.ts registry
   levels/              week.ts (the days, in order), level.ts (format + loader), slots.ts (random trap slots per run), *.json levels
   systems/             input.ts (keyboard + touch), save.ts (bests, week progress) and settings.ts (localStorage), sound.ts (Web Audio blips), random.ts (seeded)
+  dev/bot.js           The test bot (dev only, loads with ?bot): plays every day across many builds
 docs/                  architecture, levels, writing jokes, testing
 PLAN.md                Design: the week (one level per day), story, traps, surprises, milestones
 ```

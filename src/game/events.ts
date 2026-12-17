@@ -6,6 +6,8 @@ export interface CrashInfo {
   /** Multi-line stack trace shown as the death message. */
   trace: string
   crashes: number
+  /** The tell, the first time this cause ever gets you (see HINTS). */
+  hint?: string
 }
 
 export interface LevelResult {

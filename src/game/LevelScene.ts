@@ -2,7 +2,7 @@ import Phaser from 'phaser'
 import { BLACKOUT, BODY, BURNOUT, CAMERA, CRASH, DISK_FULL, NIGHT, PLAYER, RAIN, TILE, VIEW } from '../config'
 import { Player } from '../entities/Player'
 import { SOLID_TILES, findTiles, toTileGrid, type LevelData, type Tile } from '../levels/level'
-import { recordRun } from '../systems/save'
+import { firstCrash, recordRun } from '../systems/save'
 import { createInput, type InputState } from '../systems/input'
 import { settings } from '../systems/settings'
 import { play } from '../systems/sound'
@@ -11,7 +11,7 @@ import { newSeed } from '../systems/random'
 import { createTrap } from '../traps'
 import type { Trap } from '../traps/Trap'
 import { BELLY_STAGES, COWORK_LAYER, LAYERS, OFFICE_LAYER, PALETTE, TREK_LAYER, makeArt } from './art'
-import { stackTrace, type CrashCause } from './crashes'
+import { HINTS, stackTrace, type CrashCause } from './crashes'
 import { emit } from './events'
 import { Interruptions } from './interruptions'
 
@@ -238,6 +238,7 @@ export class LevelScene extends Phaser.Scene {
     emit(this.game, 'crash', {
       trace: stackTrace(cause, this.run.crashes, this.level.id, tile, this.run.checkpoint),
       crashes: this.run.crashes,
+      hint: HINTS[cause] && firstCrash(cause) ? HINTS[cause] : undefined,
     })
     const belly = bellyStage(this.run.carried + this.run.crashes)
     if (belly > bellyStage(this.run.carried + this.run.crashes - 1)) emit(this.game, 'belly', { stage: belly })

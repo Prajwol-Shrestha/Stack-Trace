@@ -10,10 +10,31 @@ export function seeded(seed: number): () => number {
   }
 }
 
-/** A new run's seed. 16 bits, so it reads as a 4-digit build number. */
-export const newSeed = (): number => Math.floor(Math.random() * 0x10000)
-
 export const buildNumber = (seed: number): string => seed.toString(16).padStart(4, '0')
+
+/** `?build=1a2b` in the URL: every run plays that build. A shared challenge, or today's build. */
+export const fixedSeed: number | null = (() => {
+  const n = parseInt(new URLSearchParams(location.search).get('build') ?? '', 16)
+  return n >= 0 && n <= 0xffff ? n : null
+})()
+
+/** A new run's seed. 16 bits, so it reads as a 4-digit build number. */
+export const newSeed = (): number => fixedSeed ?? Math.floor(Math.random() * 0x10000)
+
+/** Today's build: the same for everyone on the same (local) date. */
+export function dailySeed(d = new Date()): number {
+  let h = 2166136261 // FNV-1a
+  for (const c of `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`) h = Math.imul(h ^ c.charCodeAt(0), 16777619)
+  return (h >>> 0) & 0xffff
+}
+
+/** Play a given build (null: random builds again). Reloads: the week starts on that build. */
+export function playBuild(seed: number | null): void {
+  const url = new URL(location.href)
+  if (seed === null) url.searchParams.delete('build')
+  else url.searchParams.set('build', buildNumber(seed))
+  location.assign(url)
+}
 
 /** Fisher-Yates, in place, with the given generator. */
 export function shuffle<T>(items: T[], rnd: () => number): T[] {

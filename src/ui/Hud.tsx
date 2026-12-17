@@ -52,7 +52,7 @@ export function Hud({ game, level, onExit }: { game: Phaser.Game; level: LevelDa
   // Hide toasts after a moment. Keyed on the payload so each new one restarts the timer.
   useEffect(() => {
     if (!crash) return
-    const t = setTimeout(() => setCrash(null), CRASH_TOAST_MS)
+    const t = setTimeout(() => setCrash(null), crash.hint ? CRASH_HINT_MS : CRASH_TOAST_MS)
     return () => clearTimeout(t)
   }, [crash])
   useEffect(() => {
@@ -143,9 +143,9 @@ export function Hud({ game, level, onExit }: { game: Phaser.Game; level: LevelDa
         <button className="hud-btn" onClick={(e) => (toggle('muted'), e.currentTarget.blur())} aria-pressed={!prefs.muted} title="Sound (M)">
           {prefs.muted ? '🔇' : '🔊'}
         </button>
-        <button className="hud-btn" onClick={(e) => (toggle('shake'), e.currentTarget.blur())} aria-pressed={prefs.shake} title="Screen shake">
+        <button className="hud-btn" onClick={(e) => (toggle('shake'), e.currentTarget.blur())} aria-pressed={prefs.shake} title="Screen shake and flashes">
           {prefs.shake ? '〰' : '—'}
-          <span className="sr-only">Screen shake {prefs.shake ? 'on' : 'off'}</span>
+          <span className="sr-only">Screen shake and flashes {prefs.shake ? 'on' : 'off'}</span>
         </button>
         {isTouch && (
           <>
@@ -232,6 +232,7 @@ export function Hud({ game, level, onExit }: { game: Phaser.Game; level: LevelDa
 
 // Long enough to read a 4-line stack trace. Fades out over its last 0.5 s.
 const CRASH_TOAST_MS = 5000
+const CRASH_HINT_MS = 8000 // a first crash also carries the tell: time to read both
 
 // Crashes count as years at a desk. Shown when the developer's body changes.
 const BELLY_NOTES: Record<number, string> = {
@@ -248,11 +249,12 @@ function CrashCard({ crash }: { crash: CrashInfo }) {
   const [first, ...frames] = crash.trace.split('\n')
   const at = first.indexOf(': ')
   return (
-    <div className="hud-trace" role="alert" style={{ animationDelay: `0s, 0s, ${CRASH_TOAST_MS - 500}ms` }}>
+    <div className="hud-trace" role="alert" style={{ animationDelay: `0s, 0s, ${(crash.hint ? CRASH_HINT_MS : CRASH_TOAST_MS) - 500}ms` }}>
       <div className="hud-trace-head">✗ BUILD CRASHED · #{crash.crashes}</div>
       <div className="hud-trace-error">{first.slice(0, at)}</div>
       <div className="hud-trace-message">{first.slice(at + 2)}</div>
       <pre>{frames.join('\n')}</pre>
+      {crash.hint && <div className="hud-trace-hint">💡 {crash.hint}</div>}
     </div>
   )
 }

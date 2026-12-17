@@ -224,6 +224,39 @@ const MESSAGES: Record<CrashCause, [error: string, message: string][]> = {
   ],
 }
 
+/**
+ * What you'd have seen, shown on the crash card the first time a cause gets you (ever, per browser).
+ * Never before: the troll is finding out. After one death, it's learnable.
+ */
+export const HINTS: Partial<Record<CrashCause, string>> = {
+  knees: 'Drops past ~5 tiles show a "!" over your head. Take the stairs.',
+  microbus: 'It shakes and the conductor shouts before it pulls out. Jump it as it comes.',
+  cow: 'The 💢 cow headbutts on any touch. Jump clear over it.',
+  puddle: 'Rain rings mean water, not road. Jump the whole puddle.',
+  hallucination: '"✓ verified" by the model. The road it verified isn\'t there. Jump.',
+  deprecated: 'Each platform goes once you land on it. Keep moving.',
+  flaky: 'Watch the badge: jump on ✓ PASS, never on ⚠ flaky?.',
+  bots: 'The bots run for the leaked key. Jump them late, as they reach you.',
+  legacy: 'DO NOT TOUCH means it. Jump the door.',
+  typosquat: 'left-padd is fake. The real left-pad is the bridge up top.',
+  progress: 'The bar stops at 99%. Jump the last gap from the end of it.',
+  popup: '"Restart now" drops you. "Later" holds.',
+  freeze: 'Its shadow is on the road the whole time. Jump it as it lands.',
+  monkey: 'They chatter, then charge. Jump the first and land clear of the second.',
+  dns: 'It\'s always DNS. Watch the fire rate, not the first shot.',
+  sinkhole: 'The faint "PIPE" mark means a pipe was dug there. Jump it.',
+  overlay: 'There\'s a 5% outline 2 tiles up. Walk to the edge and tap jump.',
+  tank: 'It wobbles and goes "kreeek". Stop, let it land and drain, then jump it.',
+  wires: '"bzzt" and they sag to head height. Walk under, don\'t jump.',
+  brick: 'Look up for the scaffolding. When he shouts "OI!", stop.',
+  ticket: 'The asterisk on DEPLOYED*. Jump the finish.',
+  burnout: 'The HUD warns you first. Stop for half a second now and then.',
+  outage: 'The load-shedding schedule is on the pole. Remember where the gap is.',
+  quickCall: '"PM is typing…" means a call on your next jump. Know where you\'ll land.',
+  npm: 'The last plank fails, then audit fix removes the rest. Jump the gap early.',
+  merge: 'One door has no floor, and it changes per build. Hop over its floor.',
+}
+
 export function stackTrace(cause: CrashCause, crashes: number, levelId: string, tile: [number, number], checkpoint: number): string {
   const pool = MESSAGES[cause]
   const [error, message] = pool[crashes % pool.length]

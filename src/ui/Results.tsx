@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import type { LevelResult } from '../game/events'
 import { buildNumber } from '../systems/random'
 import { formatTime } from './format'
@@ -13,6 +13,24 @@ export function Results({ result, onRetry, next, onExit }: { result: LevelResult
   const newBestTime = !best || timeMs < best.timeMs
   const review = crashes === 0 ? 'LGTM 👍 (didn’t read it)' : REVIEWS[crashes % REVIEWS.length]
   const prNumber = 100 + (Math.round(timeMs) % 900)
+  const [shared, setShared] = useState('')
+
+  // Share: the result and a link that plays this exact build. The native sheet on phones, the clipboard elsewhere.
+  const share = async (button: HTMLButtonElement) => {
+    button.blur()
+    const url = new URL(location.href)
+    url.search = `?build=${buildNumber(seed)}`
+    const text = `Stack Trace · ${levelId} · build #${buildNumber(seed)}\n✗ ${crashes} crash${crashes === 1 ? '' : 'es'} · ⏱ ${formatTime(timeMs)}\nSame build, beat it: ${url}`
+    try {
+      if (navigator.share) await navigator.share({ text })
+      else {
+        await navigator.clipboard.writeText(text)
+        setShared('Copied ✓')
+      }
+    } catch {
+      setShared('') // cancelled, or no clipboard: nothing to do
+    }
+  }
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -68,6 +86,9 @@ export function Results({ result, onRetry, next, onExit }: { result: LevelResult
           </button>
           <button className="ghost" onClick={onRetry}>
             Retry <kbd>R</kbd>
+          </button>
+          <button className="ghost" onClick={(e) => void share(e.currentTarget)}>
+            {shared || 'Share ↗'}
           </button>
           <button className="ghost" onClick={onExit}>
             Title <kbd>Esc</kbd>

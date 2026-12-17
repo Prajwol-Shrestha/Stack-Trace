@@ -2,13 +2,15 @@
 
 *Ship it or crash trying.*
 
-A browser troll platformer about developer life in Kathmandu. You're a developer trying to ship one release across a single sprint week, and the level lies to you the whole way. Every death is a crash with its own stack trace. Every trap is something a working developer has actually lived through.
+**[▶ Play it](https://stack-trace.shresthaprajwol.com.np/)** · A browser troll platformer about developer life in Kathmandu. You're a developer trying to ship one release across a single sprint week, and the level lies to you the whole way. Every death is a crash with its own stack trace. Every trap is something a working developer has actually lived through.
 
 ```bash
 pnpm install
 pnpm dev        # http://localhost:5173
 pnpm build      # type-check and production build
 ```
+
+**Challenge a friend:** every run is a random *build* (layout). Finish a day and hit **Share**: it copies your result and a link (`?build=1a2b`) that plays the exact same build. **📅 Today's build** on the title screen is the same for everyone today. Your first crash to each trap shows its tell; after that you're on your own.
 
 **Controls:** arrows or A/D to move · Space, W or Up to jump (hold for higher) · R to restart from your checkpoint · M to mute · Esc for the title screen. On a phone, turn it sideways: touch buttons appear.
 

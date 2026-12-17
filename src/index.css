@@ -1017,3 +1017,22 @@ html { -webkit-text-size-adjust: 100%; }
 .quick-call small, .standup small { opacity: 0.7; }
 .standup { background: #1f1d3a; border-color: #8b8cf0; }
 .standup b { font-size: 1.3em; font-variant-numeric: tabular-nums; }
+
+/* Calm mode (the shake toggle, off by default with prefers-reduced-motion): no flashes either. */
+.hud.calm .hud-flash, .hud.calm .huddle-flash { display: none; }
+
+/* The tell, on the first crash of each kind. */
+.hud-trace-hint {
+  margin: 0 0.8em 0.8em;
+  padding: 0.5em 0.8em;
+  border-radius: 8px;
+  background: rgb(242 197 61 / 0.14);
+  color: #f6d77a;
+  font-size: 1.05em;
+  line-height: 1.35;
+  text-wrap: balance;
+}
+
+.title-build { display: flex; gap: 0.6em; align-items: center; flex-wrap: wrap; justify-content: center; margin: 0.4em 0 0.8em; font-size: 0.9em; }
+.title-build button { background: none; border: 1px solid #4a4466; color: #c9c3e0; border-radius: 6px; padding: 0.3em 0.7em; font: inherit; cursor: pointer; }
+.title-build button:hover, .title-build button:focus-visible { border-color: #2bb3a3; color: #fff; }

@@ -3,6 +3,7 @@ import { INTERRUPTIONS as I, TILE } from '../config'
 import type { Player } from '../entities/Player'
 import type { LevelData } from '../levels/level'
 import { seeded } from '../systems/random'
+import { settings } from '../systems/settings'
 import { play } from '../systems/sound'
 import { emit } from './events'
 import type { Run } from './LevelScene'
@@ -224,7 +225,7 @@ export class Interruptions {
   /** Friday: the pager. A red flash and a toast; nothing in your way. */
   private prodAlert(): void {
     play('siren')
-    this.scene.cameras.main.flash(I.alertFlashMs, 200, 30, 30)
+    if (settings().shake) this.scene.cameras.main.flash(I.alertFlashMs, 200, 30, 30) // calm mode: no flash
     emit(this.scene.game, 'interrupt', { kind: 'prodAlert', title: '🚨 prod · P1', text: pick(PROD_ALERTS) })
   }
 
