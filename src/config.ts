@@ -95,6 +95,7 @@ export const BURNOUT = {
 // The checkpoint that fakes a save ("diskFull" levels): it lights up, then fails a beat later.
 export const DISK_FULL = {
   failMs: 900,
+  maxStretchTiles: 90, // it only fails where the two stretches it joins add up to this or less
 } as const
 
 // Trap slots: stretches of flat road that get a random trap per run (levels/slots.ts).

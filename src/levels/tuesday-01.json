@@ -170,8 +170,7 @@
     "techDebt",
     "rebar",
     "cow",
-    "repaved",
-    "mergeConflict"
+    "repaved"
   ],
   "ambushes": [
     [
@@ -226,10 +225,9 @@
   "ambushPool": [
     "none",
     "overlay",
-    "brick",
-    "quickCall",
     "sinkhole",
-    "tank"
+    "tank",
+    "wires"
   ],
   "diskFull": true
 }

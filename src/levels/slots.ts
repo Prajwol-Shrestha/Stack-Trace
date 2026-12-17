@@ -1,6 +1,6 @@
 // A random day: each slot in a level gets one trap from the level's pool, chosen by the run's seed.
 // The seed lives in Run, so a respawn rebuilds the exact same day; a new run reshuffles.
-import { SLOT } from '../config'
+import { SLOT, DISK_FULL } from '../config'
 import { seeded, shuffle } from '../systems/random'
 import type { LevelData, Tile, TrapDef } from './level'
 
@@ -137,7 +137,10 @@ export function rollLevel(source: LevelData, seed: number): LevelData {
     for (const [dx, dy, ch] of stamp.tiles ?? []) if (rows[y + dy]) rows[y + dy][x + dx] = ch
     traps.push(...(stamp.traps?.(x, y) ?? []))
   })
-  const diskFullAt = source.diskFull ? Math.floor(seeded(seed ^ 0x1b873593)() * source.checkpoints.length) : undefined
+  // The checkpoint that fails to save merges the stretches either side of it: only where that stays fair.
+  const xs = [source.spawn[0], ...source.checkpoints.map(([x]) => x), source.finish[0]]
+  const fair = source.checkpoints.map((_, i) => i).filter((i) => xs[i + 2] - xs[i] <= DISK_FULL.maxStretchTiles)
+  const diskFullAt = source.diskFull && fair.length ? fair[Math.floor(seeded(seed ^ 0x1b873593)() * fair.length)] : undefined
   return { ...source, tiles: rows.map((r) => r.join('')), traps, slotPicks: picks, ambushPicks, diskFullAt }
 }
 

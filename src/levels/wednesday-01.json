@@ -184,7 +184,8 @@
     "overlay",
     "popRebar",
     "wires",
-    "brick"
+    "brick",
+    "quickCall"
   ],
   "diskFull": true
 }

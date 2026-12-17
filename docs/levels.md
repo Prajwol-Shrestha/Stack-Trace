@@ -98,9 +98,9 @@ A day is hand-built set pieces plus **slots**: stretches of flat road that get o
 - **`quickCall`** (ambush): "PM is typing…" over a 2-tile gap. Take off near it and a call screen covers the middle (`showMs` 1400). The game runs on underneath.
 - **`autocorrect`** (ambush): "Input: नेपाली (Romanized)", then left and right swap for `swapMs` 2000. Tell: the popup. Beat it: let go.
 - **`npmInstall`** (slot, Wed/Thu/Fri): an 8-tile pit; a bridge installs plank by plank, the last plank fails (ERESOLVE), then `npm audit fix --force` removes them from the start. Jump the last gap before the planks go.
-- **`mergeConflict`** (slot, Tue/Thu/Fri): a low passage with two doors, `<<<<<<< HEAD` and `>>>>>>> main`. One door's floor drops (seeded per run). The ceiling stops you jumping both.
+- **`mergeConflict`** (slot, Thu/Fri): a low passage with two doors, `<<<<<<< HEAD` and `>>>>>>> main`. One door's floor drops (seeded per run). The ceiling stops you jumping both.
 - **`ticket`** (a trap, Tuesday on): a second DEPLOYED banner where the finish used to be, over a 3-tile pit. Touch it: the jingle, "✓ DONE! 🎉", then the road drops and it's "TICKET-4128: one small thing". The real finish is 28 tiles on, no checkpoint in between, two ambush spots on the way. Tell: the asterisk. Beat it: jump the finish. `delayMs` 250.
-- **`"diskFull": true`** (a level field, Tuesday on): one checkpoint per run (from the seed, `diskFullAt`) lights up, then a beat later drops its flag: "commit failed: ENOSPC". It isn't saved, every time you pass it. `DISK_FULL.failMs` in config.
+- **`"diskFull": true`** (a level field, Tuesday on): one checkpoint per run (from the seed, `diskFullAt`) lights up, then a beat later drops its flag: "commit failed: ENOSPC". It isn't saved, every time you pass it. It only picks a checkpoint where the two stretches it joins add up to `DISK_FULL.maxStretchTiles` (90) or less, so it never makes a 100+ tile run without a save (Wednesday's checkpoints are too far apart: it never fires there). `DISK_FULL.failMs` in config.
 - **Burnout** (every level, in LevelScene): moving adds up; standing still for `BURNOUT.restMs` resets it; `BURNOUT.limitMs` of moving without a break crashes you. The HUD meter shows from `warnAt`, and the developer goes red. Keep `limitMs` well over any stretch a level forces you to run non-stop.
 
 ## Ambushes
@@ -113,8 +113,9 @@ seed, like slots (`ambushPicks`). Tells are subtle on purpose, but every one has
 after one death.
 
 Each day debuts a few ambushes and mixes in some it already taught, so no two days feel the same:
-Monday the road (sinkhole, pop-up rebar, wires, tank), Tuesday debuts the overlay, brick and quick
-call, Wednesday the wrong mark and keyboard swap, Thursday the load-shedding. Friday gets all of them
+Monday the road (sinkhole, pop-up rebar, wires, tank), Tuesday debuts the overlay (it already has
+the most new slot traps), Wednesday the brick, quick call, wrong mark and keyboard swap, Thursday the
+load-shedding and the merge-conflict doors. Friday gets all of them
 (release day). The weekend gets the Kathmandu ones, plus the PM's quick call (it's never the weekend for him).
 
 | Ambush | What happens | Tell | Beat it |
