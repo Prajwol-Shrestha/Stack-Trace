@@ -112,6 +112,11 @@ of flat road with headroom) and what may go there in `ambushPool`; each run fill
 seed, like slots (`ambushPicks`). Tells are subtle on purpose, but every one has one, and it's learnable
 after one death.
 
+Each day debuts a few ambushes and mixes in some it already taught, so no two days feel the same:
+Monday the road (sinkhole, pop-up rebar, wires, tank), Tuesday debuts the overlay, brick and quick
+call, Wednesday the wrong mark and keyboard swap, Thursday the load-shedding. Friday gets all of them
+(release day). The weekend gets the Kathmandu ones, plus the PM's quick call (it's never the weekend for him).
+
 | Ambush | What happens | Tell | Beat it |
 |---|---|---|---|
 | `none` | Nothing. Keeps you guessing | | |

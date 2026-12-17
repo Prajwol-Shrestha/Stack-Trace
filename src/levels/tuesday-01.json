@@ -225,16 +225,11 @@
   ],
   "ambushPool": [
     "none",
-    "sinkhole",
-    "popRebar",
     "overlay",
-    "tank",
-    "wrongMark",
-    "wires",
     "brick",
-    "outage",
     "quickCall",
-    "autocorrect"
+    "sinkhole",
+    "tank"
   ],
   "diskFull": true
 }
