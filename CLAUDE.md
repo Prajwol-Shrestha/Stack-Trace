@@ -28,7 +28,7 @@ Phaser 4 differs from Phaser 3 in places. Before using a Phaser API, check the i
 src/
   main.tsx, App.tsx    React entry; App runs the week: Title -> DayChange -> Brief -> Game -> next day ... -> Retro (-> Weekend bonus)
   config.ts            ALL tuning numbers (movement, camera, crash timing, knees, belly)
-  ui/                  React: Title, DayChange (between days), Brief (PM message), Game (owns the Phaser.Game), Hud, Touch, Results, Retro, format
+  ui/                  React: Title, DayChange (between days), Brief (PM message), Game (owns the Phaser.Game), Hud, Touch, Results, Retro, Party (room panel, in-game list), usePoll, format
   game/
     LevelScene.ts      The one Phaser scene: builds a level from JSON, crash/respawn/finish
     events.ts          Typed game.events bridge, Phaser -> React

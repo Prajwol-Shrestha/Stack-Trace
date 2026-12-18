@@ -228,6 +228,16 @@ Traps are listed in the level's `traps` array. Each one is built from its defini
 | `freeze` | Tile it lands in, standing on the row below | Yes: it falls (lands before you arrive) | `fallPx` 260, `fallMs` 350 | Its shadow on the road |
 | `noSignal` | First column of the stretch (row: where its sign goes) | No: being in it | `width` 26, `graceMs` 6000 | "📶 ✗ no signal ahead"; inside, the page escalates P2 → P1 → manager → VP |
 | `approve` | First tile of the trapdoor, **on the road row** (cells empty, pit below) | No: standing on it | `width` 3, `delayMs` 120, `wallX/wallY/wallW/wallH` (the diff to paint on a wall) | A big green "✓ Approve" in front of a wall of diff |
+| `outage` | Tile where it goes dark, on the road row (the gap is 2 tiles on) | No: walking up to it | `darkMs` 1300 | The load-shedding schedule board ("today: 4–6 PM") |
+| `quickCall` | First tile of the 2-tile gap, on the road row | No: jumping near it | `showMs` 1400 | "PM is typing…" |
+| `autocorrect` | Where it triggers (the row you stand in) | No: passing it | `tellMs`, `swapMs` 2000 | The keyboard-layout popup |
+| `npmInstall` | First plank tile, on the road row; the pit is in the tiles | Yes: where it starts installing | `count` planks (the last fails) | The install progress text |
+| `mergeConflict` | First door's first tile, on the road row (2-tile doors, a tile of road between, pit under both) | No | `delayMs` 80 | `<<<<<<< HEAD` / `>>>>>>> main`; which door drops is this run's |
+| `ticket` | First tile of the 3-tile pit, on the road row | No: touching the fake finish | `delayMs` 250 | The asterisk, and the road going on past it |
+| `offByOne` | First tile of the gap, on the road row (that gap plus one more tile empty, pit below) | No: landing on the extra tile | `width` 1, `delayMs` 60, `tellAlpha` 0.35 | `for (i = 0; i <= 1; i++)` and a faint index on the tile that caves |
+| `infiniteLoop` | First tile of the loop (the row you stand in) | No: reaching the `}` | `width` 10, `laps` 3, `breakUpTiles` 3 | `while (true) {`, ↻ arrows, the `break;` block over the middle |
+| `formatOnSave` | First tile of the pit, on the road row (pit in the tiles) | No: every jump near it | `pit` 10, `width` 2, `firstAt` 2, `secondAt` 6, `shiftTiles` 1, `shiftMs` 120 | "⚙ format on save" |
+| `gitRebase` | First tile of the pit, on the road row (pit in the tiles) | Yes: the rebase starts | `pit` 10, `width` 2, `stepMs` 550, `moveMs` 150; layouts in `REBASE_LAYOUTS` | "$ git rebase -i main", then "Rebasing (n/4)…" |
 
 A level's `look` is `"dusk"` (default), `"monsoon"` (grey sky, rain), `"night"` (the office after hours), `"blackout"` (power cut: dark except a warm glow around you), `"trek"` (clear morning on a trail above the valley) or `"cowork"` (clear day, co-working space, framework graveyard). `interruptions` adds a day's own interruptions to everyone's: `["rateLimit"]` (Wednesday's 429: no jumping for a moment, only with flat road ahead) `["twoFactor"]` (Thursday's 2FA codes: a harmless toast) and `["prodAlert"]` (the pager, Friday and the Weekend: a red flash and a toast). `noInterruptions` drops everyone's, e.g. `["powerCut"]` when the power is already off.
 

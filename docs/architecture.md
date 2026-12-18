@@ -6,7 +6,7 @@ React owns the page and every screen that is ordinary UI. Phaser owns one `<canv
 
 | React (`src/ui/`) | Phaser (`src/game/`, `src/entities/`) |
 |---|---|
-| Title screen, HUD, crash and checkpoint toasts, results screen | Physics, collisions, camera, tiles, player, hazards |
+| Title screen, day change, PM brief, HUD, toasts and calls, results, retro, party panel | Physics, collisions, camera, tiles, player, traps, interruptions, ghosts |
 | Keyboard shortcuts for screens (Enter, Esc, R on results) | Gameplay input (move, jump, restart) |
 
 `ui/Game.tsx` creates the `Phaser.Game` in an effect and destroys it in the cleanup. The canvas sits in a 16:9 `.stage` box, and the HUD is absolutely positioned over that same box, so HUD and canvas always line up.
@@ -17,21 +17,24 @@ Phaser to React goes through `game.events`, typed in `game/events.ts`:
 
 | Event | Payload | Used by |
 |---|---|---|
-| `time` | `{ ms, crashes }`, every 100 ms | HUD timer and crash count |
-| `crash` | `{ trace, crashes }` | HUD stack-trace toast |
-| `checkpoint` | `{ index }` | HUD "committed" toast |
+| `time` | `{ ms, crashes, burnout }`, every 100 ms | HUD timer, crash count, burnout meter |
+| `crash` | `{ trace, crashes, hint? }` | HUD stack-trace card (the hint only on your first crash to that cause) |
+| `checkpoint` | `{ index, failed? }` | HUD "committed" toast (`failed`: the disk-full checkpoint) |
 | `belly` | `{ stage }` | HUD belly note |
-| `complete` | `{ levelId, crashes, timeMs, best }` | Results screen |
+| `interrupt` | `{ kind, text, title?, costMs? }` | Toasts, calls, the standup, the quick call |
+| `complete` | `{ levelId, seed, crashes, timeMs, best }` | Results screen |
 
-React to Phaser is a direct method call on the scene: `restartRun()` starts the level over with a fresh run.
+React to Phaser is a direct method call on the scene, such as `restartRun()`, `answerHuddle()` or `endStandup()`.
 
 ## The level scene
 
 `LevelScene` is the only scene. It takes `{ level, run }`:
 - `level` is the parsed JSON (`levels/level.ts`).
-- `run` is the only state that outlives a respawn: `crashes`, `checkpoint` (index, `-1` = spawn) and `timeMs`.
+- `run` is the only state that outlives a respawn: `crashes`, `carried` (crashes from earlier days), `checkpoint` (index, `-1` = spawn), `timeMs`, `seed` (this run's layout and interruptions), the interruption count, and `seen` (traps reached, for Works on My Machine).
 
-**Traps:** after the player, `create()` builds one `Trap` per entry in `level.traps` through `traps/index.ts`. A trap gets `{ scene, player, crash }` and its JSON definition. Traps are thrown away with the scene on respawn, which is why they have no reset code.
+The scene keeps the level JSON in `source` and this run's day in `level` (`rollLevel(source, seed)` fills the random trap slots and ambush spots, and applies the day's twists). A respawn restarts with `source` and the same `run`, so it rebuilds the same day.
+
+**Traps:** after the player, `create()` builds one `Trap` per entry in `level.traps` through `traps/index.ts`. A trap gets `{ scene, player, run, crash, triggered, swapKeys }` and its JSON definition. Traps are thrown away with the scene on respawn, which is why they have no reset code.
 
 **Crash:** freeze, show the burst, emit `crash`, then after `CRASH.freezeMs` call `scene.restart({ level, run })`. `create()` rebuilds everything from the JSON, so traps can never stay half-triggered.
 
@@ -64,4 +67,22 @@ Everything is drawn in code in `game/art.ts` onto canvas textures, made once per
 
 ## Saving
 
-`systems/save.ts` keeps the best crashes and best time per level, under one `localStorage` key (`stack-trace:best:v1`). Every read and write is wrapped in try/catch. Change the key's version suffix if the shape changes.
+Everything lives in `localStorage`, and every read and write is wrapped in try/catch:
+
+| Key | What |
+|---|---|
+| `stack-trace:best:v1` | Best crashes and time per level (`systems/save.ts`) |
+| `stack-trace:week:v1` | How far into the week you are, and each finished day (`systems/save.ts`) |
+| `stack-trace:crashed:v1` | Crash causes you've seen, so each hint shows once |
+| `stack-trace:settings:v1` | Mute, screen shake (`systems/settings.ts`) |
+| `stack-trace:name` | Your party-mode name (`systems/party.ts`) |
+
+Change a key's version suffix if its shape changes.
+
+## Party mode
+
+Only in dev (`pnpm party` is `vite --host`). There is no game server: a small plugin in `vite.config.ts` relays `party:msg` messages over the dev server's own WebSocket (the one hot reload uses) to everyone else in the same room. The client side is `systems/party.ts`, through `import.meta.hot`, which is undefined in a production build, so the deployed site has no party mode at all.
+
+- **Room:** joining puts `?party=CODE&build=<hash of CODE>&name=X` in the URL and reloads, so everyone in a room plays the same layout and the name survives two tabs sharing one `localStorage`.
+- **Ghosts:** each client sends its position every `PARTY.sendMs`. `game/ghosts.ts` draws the others on the same level, see-through, with name and crash count, and drops anyone not heard from in `PARTY.staleMs`.
+- **Pranks (sabotage):** saving a checkpoint earns a charge (`PARTY.chargesMax`). Spending one sends `{ t: 'sabotage', to? }`. The target's `Interruptions.sabotage()` queues it, and it cycles through six kinds. Each waits until you're on the ground with fair road ahead; after `INTERRUPTIONS.sabotageWaitMs` it lands as a call instead, which pauses the game and so is always fair.

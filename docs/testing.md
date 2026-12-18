@@ -58,11 +58,11 @@ To check that respawn leaks nothing, compare `sc().children.list.length`, `sc().
 
 ## Can the level be finished?
 
-This bot holds right and jumps over gaps, walls, rebar, cows, fake road, the microbus, puddles, coffee and meeting rooms, walks the Estimate bar, stands on live Framework/Model/Flaky platforms, the filled part of the 99% bar and bridge planks, waits at the edge until the next one is up (and a flaky one has time left), jumps the .env bots, charging monkeys, DNS shots and the code freeze, Legacy doors and Approve trapdoors, stops while rate-limited (429), hops the bad merge-conflict door, holds left while the keyboard layout is swapped, and skips the standup. It plays with interruptions on. It walks off ledges that have ground within 3 tiles below, so it takes the stairs, not the knee-breaking jump. It lives in [src/dev/bot.js](../src/dev/bot.js) and loads only in dev with `?bot` in the URL (never in a production build). Open http://localhost:5173/?bot, make sure the days you want are unlocked on the title screen, then in the console:
+This bot holds right and jumps over gaps, walls, rebar, cows, fake road, the microbus, puddles, coffee and meeting rooms, walks the Estimate bar, stands on live Framework/Model/Flaky platforms, the filled part of the 99% bar and bridge planks, waits at the edge until the next one is up (and a flaky one has time left), jumps the .env bots, charging monkeys, DNS shots and the code freeze, Legacy doors and Approve trapdoors, stops while rate-limited (429), hops the bad merge-conflict door and the off-by-one tile, headbutts `break;` out of the infinite loop, drops onto format-on-save and rebase platforms where they are now, holds left while the keyboard layout is swapped, and skips the standup. It plays with interruptions on. It walks off ledges that have ground within 3 tiles below, so it takes the stairs, not the knee-breaking jump. It lives in [src/dev/bot.js](../src/dev/bot.js) and loads only in dev with `?bot` in the URL (never in a production build). Open http://localhost:5173/?bot, make sure the days you want are unlocked on the title screen, then in the console:
 
 ```js
 await stackBot.week(7)        // every unlocked day, 7 builds each, at 60 and 144 Hz; a table of any failures
-await stackBot.day('Thu', 7)  // one day
+await stackBot.day('Thu', 7)  // one day ('Mon' to 'Fri', or 'Weekend')
 await stackBot.seed(0x1a2b)   // one build of the day you're in
 ```
 
