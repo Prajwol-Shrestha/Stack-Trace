@@ -1036,3 +1036,19 @@ html { -webkit-text-size-adjust: 100%; }
 .title-build { display: flex; gap: 0.6em; align-items: center; flex-wrap: wrap; justify-content: center; margin: 0.4em 0 0.8em; font-size: 0.9em; }
 .title-build button { background: none; border: 1px solid #4a4466; color: #c9c3e0; border-radius: 6px; padding: 0.3em 0.7em; font: inherit; cursor: pointer; }
 .title-build button:hover, .title-build button:focus-visible { border-color: #2bb3a3; color: #fff; }
+
+/* Party mode (LAN) */
+.party { display: flex; flex-wrap: wrap; gap: 0.5em 0.8em; align-items: center; justify-content: center; margin: 0.4em 0; padding: 0.6em 0.8em; border: 1px dashed #4a4466; border-radius: 8px; font-size: 0.9em; }
+.party p { margin: 0; width: 100%; text-align: center; }
+.party input { background: #14121f; border: 1px solid #4a4466; color: #fff; border-radius: 6px; padding: 0.3em 0.5em; font: inherit; width: 9em; }
+.party .party-code-input { width: 4.5em; text-transform: uppercase; letter-spacing: 0.15em; }
+.party button { background: none; border: 1px solid #4a4466; color: #c9c3e0; border-radius: 6px; padding: 0.3em 0.7em; font: inherit; cursor: pointer; }
+.party button:hover:not(:disabled), .party button:focus-visible { border-color: #2bb3a3; color: #fff; }
+.party button:disabled { opacity: 0.4; cursor: default; }
+.party-code { font-size: 1.2em; letter-spacing: 0.15em; color: #ffcf73; }
+.party-names { color: #9be3b1; }
+.party-help { color: #8a84a8; font-size: 0.85em; }
+.party-hud { position: absolute; top: 3.2em; right: 0.6em; display: flex; flex-direction: column; align-items: flex-end; gap: 0.3em; font: 12px/1.4 monospace; color: #c9c3e0; pointer-events: auto; }
+.party-hud ul { list-style: none; margin: 0; padding: 0.3em 0.5em; background: #0d0c1acc; border-radius: 6px; text-align: right; }
+.party-hud .muted { color: #8a84a8; }
+.party-hud .hud-btn:disabled { opacity: 0.4; }

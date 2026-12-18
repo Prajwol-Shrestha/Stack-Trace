@@ -21,12 +21,15 @@ export const fixedSeed: number | null = (() => {
 /** A new run's seed. 16 bits, so it reads as a 4-digit build number. */
 export const newSeed = (): number => fixedSeed ?? Math.floor(Math.random() * 0x10000)
 
-/** Today's build: the same for everyone on the same (local) date. */
-export function dailySeed(d = new Date()): number {
-  let h = 2166136261 // FNV-1a
-  for (const c of `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`) h = Math.imul(h ^ c.charCodeAt(0), 16777619)
+/** A string to a build number (FNV-1a, 16 bits). */
+export function hash16(s: string): number {
+  let h = 2166136261
+  for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619)
   return (h >>> 0) & 0xffff
 }
+
+/** Today's build: the same for everyone on the same (local) date. */
+export const dailySeed = (d = new Date()): number => hash16(`${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`)
 
 /** Play a given build (null: random builds again). Reloads: the week starts on that build. */
 export function playBuild(seed: number | null): void {

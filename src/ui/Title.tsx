@@ -2,14 +2,16 @@ import { useEffect } from 'react'
 import { WEEK } from '../levels/week'
 import { isTouch } from '../systems/input'
 import { buildNumber, dailySeed, fixedSeed, playBuild } from '../systems/random'
+import { partyAvailable, room } from '../systems/party'
 import type { WeekProgress } from '../systems/save'
+import { PartyPanel } from './Party'
 
 export function Title({ week, onPlay, onNewWeek, onRetro, onWeekend }: { week: WeekProgress; onPlay: (day: number) => void; onNewWeek: () => void; onRetro: () => void; onWeekend: () => void }) {
   const started = week.reached > 0 || week.done
   const resume = () => onPlay(week.reached)
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Enter' && document.activeElement?.tagName !== 'BUTTON') resume() // a focused button handles its own Enter
+      if (e.key === 'Enter' && !['BUTTON', 'INPUT'].includes(document.activeElement?.tagName ?? '')) resume() // a focused button or field handles its own Enter
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
@@ -44,7 +46,8 @@ export function Title({ week, onPlay, onNewWeek, onRetro, onWeekend }: { week: W
           <h1 className="logo">STACK TRACE</h1>
           <p className="tagline">Ship it or crash trying.</p>
 
-          <p className="title-build">
+          {partyAvailable && <PartyPanel />}
+          {!room && <p className="title-build">
             {fixedSeed === null ? (
               <button onClick={() => playBuild(dailySeed())}>
                 📅 Today's build #{buildNumber(dailySeed())}
@@ -58,7 +61,7 @@ export function Title({ week, onPlay, onNewWeek, onRetro, onWeekend }: { week: W
                 <button onClick={() => playBuild(null)}>🎲 Random builds</button>
               </>
             )}
-          </p>
+          </p>}
 
           <button className="start" onClick={resume} autoFocus>
             <span>{started ? `▶ Continue · ${WEEK[week.reached].name}` : `▶ Start ${WEEK[0].name}`}</span>

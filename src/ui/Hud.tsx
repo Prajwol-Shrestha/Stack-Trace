@@ -8,6 +8,7 @@ import { isTouch, touch } from '../systems/input'
 import { ring } from '../systems/sound'
 import { setSetting, settings, type Settings } from '../systems/settings'
 import { formatTime } from './format'
+import { PartyHud } from './Party'
 
 /** The disk-full checkpoint's excuses (Math.random is fine: which line shows doesn't change play). */
 const DISK_FULL_LINES = [
@@ -158,6 +159,8 @@ export function Hud({ game, level, onExit }: { game: Phaser.Game; level: LevelDa
           </>
         )}
       </div>
+
+      <PartyHud />
 
       {crash && <div className="hud-flash" key={`f${crash.crashes}`} />}
 

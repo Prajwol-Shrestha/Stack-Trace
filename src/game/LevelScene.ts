@@ -14,6 +14,8 @@ import { BELLY_STAGES, COWORK_LAYER, LAYERS, OFFICE_LAYER, PALETTE, TREK_LAYER, 
 import { HINTS, stackTrace, type CrashCause } from './crashes'
 import { emit } from './events'
 import { Interruptions } from './interruptions'
+import { Ghosts } from './ghosts'
+import { earnCharge, me, room, setSabotageHandler } from '../systems/party'
 
 /** Survives respawns. Everything else in the scene is rebuilt from the level JSON on every respawn. */
 export interface Run {
@@ -50,6 +52,7 @@ export class LevelScene extends Phaser.Scene {
   swapUntil = 0
   private traps: Trap[] = []
   private interruptions!: Interruptions
+  private ghosts?: Ghosts // party mode only
 
   constructor() {
     super('level')
@@ -63,6 +66,7 @@ export class LevelScene extends Phaser.Scene {
     this.burnMs = 0
     this.restMs = 0
     this.swapUntil = 0
+    this.ghosts = undefined // scene fields outlive a restart
   }
 
   create(): void {
@@ -117,6 +121,11 @@ export class LevelScene extends Phaser.Scene {
     this.interruptions = new Interruptions(this, this.player, this.run, this.level)
     const ctx = { scene: this, player: this.player, run: this.run, crash: (cause: CrashCause) => this.crash(cause), triggered: () => this.interruptions.hush(), swapKeys: (ms: number) => (this.swapUntil = this.stepClock + ms) }
     this.traps = (this.level.traps ?? []).map((def) => createTrap(ctx, def))
+    if (room) {
+      this.ghosts = new Ghosts(this, this.player, this.level.id)
+      setSabotageHandler((from) => this.interruptions.sabotage(from))
+      this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => setSabotageHandler(null))
+    }
 
     this.level.checkpoints.forEach((t, i) => {
       let tried = false
@@ -125,7 +134,7 @@ export class LevelScene extends Phaser.Scene {
         flags[i].setTexture('flag-on')
         play('checkpoint')
         emit(this.game, 'checkpoint', { index: i })
-        if (i !== this.level.diskFullAt) return void (this.run.checkpoint = i)
+        if (i !== this.level.diskFullAt) return void ((this.run.checkpoint = i), earnCharge())
         // Looks saved. Isn't: a beat later the flag drops and the HUD says why. Every time you pass it.
         tried = true
         this.time.delayedCall(DISK_FULL.failMs, () => {
@@ -197,6 +206,7 @@ export class LevelScene extends Phaser.Scene {
   }
 
   update(_time: number, delta: number): void {
+    this.ghosts?.update(this.run.crashes) // the others keep running while you're down
     if (this.frozen) return
     this.run.timeMs += delta
     if (this.input_.restart) return this.crash('restart')
@@ -253,6 +263,7 @@ export class LevelScene extends Phaser.Scene {
     this.player.syncVisual()
     const { crashes, timeMs } = this.run
     const best = recordRun(this.level.id, { crashes, timeMs })
+    me.done = this.ghosts !== undefined
     play('complete')
     emit(this.game, 'complete', { levelId: this.level.id, seed: this.run.seed, crashes, timeMs, best })
   }

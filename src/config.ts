@@ -62,6 +62,16 @@ export const SPEECH = {
   msPerChar: 60, // ~16 characters a second, a relaxed reading pace mid-jump
 } as const
 
+// Party mode (LAN): ghosts of the others in your room, and sabotage (systems/party.ts).
+export const PARTY = {
+  sendMs: 100, // your position, this often
+  staleMs: 3000, // a ghost not heard from this long is gone (closed the tab)
+  ghostAlpha: 0.4,
+  ghostLerp: 0.3, // per frame toward the last position heard: smooth at 10 updates a second
+  nameMax: 12, // characters
+  chargesMax: 2, // sabotage charges you can hold; one per checkpoint saved
+} as const
+
 // Random interruptions, like a real day. Times are run time, so the schedule carries across respawns.
 export const INTERRUPTIONS = {
   firstMs: [8000, 14000], // first one lands somewhere in here

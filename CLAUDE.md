@@ -9,6 +9,7 @@ Guidance for AI coding agents (Claude Code and others) working in this repositor
 ```bash
 pnpm install      # pnpm only; there is a pnpm-lock.yaml
 pnpm dev          # Vite dev server on http://localhost:5173
+pnpm party        # the same, on the LAN: party mode (rooms, ghosts, sabotage)
 pnpm build        # tsc -b (strict) + vite build. Must pass before every commit.
 pnpm lint         # oxlint. Must be clean.
 ```
@@ -17,7 +18,7 @@ There are no unit tests by design. Verification is the build, a clean console, a
 
 ## Stack
 
-React 19 + Vite + TypeScript (strict) + Phaser 4. No backend, no accounts, no other frameworks or runtime dependencies. Ask before adding a dependency.
+React 19 + Vite + TypeScript (strict) + Phaser 4. No backend, no accounts, no other frameworks or runtime dependencies. Party mode (LAN) relays through the dev server's own WebSocket (the plugin in vite.config.ts); the deployed build has no party. Ask before adding a dependency.
 
 Phaser 4 differs from Phaser 3 in places. Before using a Phaser API, check the installed docs: `node_modules/phaser/skills/<topic>/SKILL.md` (physics-arcade, tilemaps, input-keyboard-mouse-touch, scale-and-responsive, tweens, ...).
 
@@ -32,12 +33,13 @@ src/
     LevelScene.ts      The one Phaser scene: builds a level from JSON, crash/respawn/finish
     events.ts          Typed game.events bridge, Phaser -> React
     crashes.ts         Crash causes and their stack-trace messages
+    ghosts.ts          Party mode: the others as see-through ghosts, names over heads
     interruptions.ts   Random interruptions (PM ping, breach email, cookie banner, load-shedding, huddle call, 429 on Wednesday, 2FA on Thursday, prod alerts on Friday), seeded
     art.ts             All placeholder art, drawn in code onto canvas textures
   entities/Player.ts   Movement, coyote time, jump buffer, knee tracking, squash/stretch
   traps/               Trap base class, one file per trap, index.ts registry
   levels/              week.ts (the days, in order), level.ts (format + loader), slots.ts (random trap slots per run), *.json levels
-  systems/             input.ts (keyboard + touch), save.ts (bests, week progress) and settings.ts (localStorage), sound.ts (Web Audio blips), random.ts (seeded)
+  systems/             input.ts (keyboard + touch), save.ts (bests, week progress) and settings.ts (localStorage), sound.ts (Web Audio blips), random.ts (seeded), party.ts (LAN rooms: peers, sabotage)
   dev/bot.js           The test bot (dev only, loads with ?bot): plays every day across many builds
 docs/                  architecture, levels, writing jokes, testing
 PLAN.md                Design: the week (one level per day), story, traps, surprises, milestones

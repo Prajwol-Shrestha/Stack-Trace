@@ -98,6 +98,8 @@ function schedule(seed: number, kinds: Kind[]): { at: number; kind: Kind }[] {
 const COOKIE_FROM = 4
 const COOKIE_TILES = 7 // the texture is 224 px
 
+let sabotages = 0 // received this session (party mode), so they alternate
+
 const pick = <T,>(items: T[]) => items[Math.floor(Math.random() * items.length)]
 
 /**
@@ -129,7 +131,21 @@ export class Interruptions {
     this.quietUntil = this.run.timeMs + I.trapQuietMs
   }
 
+  /** Party mode: someone spent a sabotage on you. It lands at the next fair moment (on the ground, not right after a trap). */
+  private sabotageFrom: string | null = null
+  sabotage(from: string): void {
+    this.sabotageFrom = from
+  }
+
   update(): void {
+    if (this.sabotageFrom && this.player.body!.blocked.down && this.run.timeMs >= this.quietUntil) {
+      const from = this.sabotageFrom
+      this.sabotageFrom = null
+      // A call, then the lights: alternates, no dice.
+      if (sabotages++ % 2 === 0) return this.huddle(`😈 ${from} added you. Nothing personal, it's a race.`)
+      emit(this.scene.game, 'interrupt', { kind: 'ping', title: `😈 ${from}`, text: 'had a word with the electricity office. Your area is next on the schedule.' })
+      return this.powerCut()
+    }
     const next = this.plan[this.run.interrupts]
     const t = this.run.timeMs
     if (!next || t < next.at) return
@@ -177,9 +193,9 @@ export class Interruptions {
   }
 
   /** A huddle or a video meeting call: the game pauses until React's popup is answered (LevelScene.answerHuddle). */
-  private huddle(): void {
+  private huddle(text?: string): void {
     this.callKind = Math.random() < 0.5 ? 'call' : 'huddle' // which app rings doesn't change play
-    emit(this.scene.game, 'interrupt', { kind: this.callKind, text: pick(this.callKind === 'call' ? CALLS : HUDDLES) })
+    emit(this.scene.game, 'interrupt', { kind: this.callKind, text: text ?? pick(this.callKind === 'call' ? CALLS : HUDDLES) })
     this.scene.scene.pause()
   }
 
