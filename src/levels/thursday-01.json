@@ -110,10 +110,10 @@
     "legacy",
     "typosquat",
     "techDebt",
-    "rebar",
     "repaved",
     "npmInstall",
-    "mergeConflict"
+    "mergeConflict",
+    "infiniteLoop"
   ],
   "ambushes": [
     [
@@ -164,7 +164,8 @@
     "autocorrect",
     "sinkhole",
     "tank",
-    "wrongMark"
+    "wrongMark",
+    "offByOne"
   ],
   "diskFull": true
 }

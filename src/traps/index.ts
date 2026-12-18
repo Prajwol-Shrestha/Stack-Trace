@@ -21,6 +21,10 @@ import { QuickCall } from './QuickCall'
 import { Autocorrect } from './Autocorrect'
 import { NpmInstall } from './NpmInstall'
 import { MergeConflict } from './MergeConflict'
+import { OffByOne } from './OffByOne'
+import { InfiniteLoop } from './InfiniteLoop'
+import { FormatOnSave } from './FormatOnSave'
+import { GitRebase } from './GitRebase'
 import { Brick } from './Brick'
 import { Popup } from './Popup'
 import { ProdDown } from './ProdDown'
@@ -86,6 +90,10 @@ const TRAP_TYPES = {
   autocorrect: Autocorrect,
   npmInstall: NpmInstall,
   mergeConflict: MergeConflict,
+  offByOne: OffByOne,
+  infiniteLoop: InfiniteLoop,
+  formatOnSave: FormatOnSave,
+  gitRebase: GitRebase,
   brick: Brick,
 } satisfies Record<string, new (ctx: TrapContext, def: TrapDef) => Trap>
 

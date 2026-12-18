@@ -59,6 +59,10 @@ const STAMPS: Record<string, Stamp> = {
     tiles: [...hole(5, 2), ...hole(8, 2), ...[3, 4, 5, 6, 7, 8, 9, 10, 11].map((dx): [number, number, string] => [dx, -3, '#'])],
     traps: (x, y) => [{ type: 'mergeConflict', x: x + 5, y }],
   },
+  // Code: a loop with a way out, platforms that move when you save, a rebase that moves them under you.
+  infiniteLoop: { traps: (x, y) => [{ type: 'infiniteLoop', x: x + 3, y: y - 1 }] },
+  formatOnSave: { tiles: hole(3, 10), traps: (x, y) => [{ type: 'formatOnSave', x: x + 3, y }] },
+  gitRebase: { tiles: hole(3, 10), traps: (x, y) => [{ type: 'gitRebase', x: x + 3, y, trigger: [x + 1, 0, 1, 99] }] },
   // Weekend
   monkey: { traps: (x, y) => [{ type: 'monkey', x: x + 12, y: y - 1, trigger: [x + 3, 0, 1, 99] }] },
   typosquat: {
@@ -80,12 +84,14 @@ const AMBUSHES: Record<string, Stamp> = {
   // At the spot's far end: spots often start where you land from the last trap, and you need road to stop on.
   tank: { traps: (x, y) => [{ type: 'tank', x: x + 3, y: y - 1 }] },
   // Against the hoppers: cables that sag to just over your head (walk under), a brick aimed at where you're going (stop).
-  wires: { traps: (x, y) => [{ type: 'wires', x, y: y - 1 }] }, // at the spot's start: the drop twist needs landing room before a slot's trap
+  wires: { traps: (x, y) => [{ type: 'wires', x: x + 1, y: y - 1 }] },
   brick: { traps: (x, y) => [{ type: 'brick', x, y: y - 1 }] },
   outage: { tiles: hole(2, 2), traps: (x, y) => [{ type: 'outage', x, y }] },
   quickCall: { tiles: hole(2, 2), traps: (x, y) => [{ type: 'quickCall', x: x + 2, y }] },
   autocorrect: { traps: (x, y) => [{ type: 'autocorrect', x: x + 1, y: y - 1 }] },
   // The crew sprayed "PIPE" one tile early: the mark is on solid road, the 3 unmarked tiles after it cave.
+  // "0" painted over a 1-tile gap; the next tile (index 1, `i <= length`) caves. Two tiles of road first: spots often start where you land.
+  offByOne: { tiles: hole(2, 2), traps: (x, y) => [{ type: 'offByOne', x: x + 2, y }] },
   wrongMark: { tiles: hole(1, 3), traps: (x, y) => [{ type: 'sinkhole', x: x + 1, y, params: { width: 3, markAt: -1 } }] },
 }
 

@@ -266,6 +266,30 @@ export const TRAPS = {
   mergeConflict: {
     delayMs: 80, // the bad door's floor goes this long after you step on it
   },
+  offByOne: {
+    width: 1, // open tiles, numbered 0..width-1; tile `width` looks like road and caves (a hop clears the gap and lands on it)
+    delayMs: 60, // you can't walk off it in time
+    tellAlpha: 0.35, // the faint index on the fake tile
+  },
+  infiniteLoop: {
+    width: 10, // tiles from `while (true) {` to `}`
+    laps: 3, // reaching the `}` this many times hangs the page
+    breakUpTiles: 3, // the `break;` block's bottom, over the road: a full jump bonks it, walking under doesn't
+  },
+  formatOnSave: {
+    pit: 10, // tiles
+    width: 2, // each platform
+    firstAt: 2, // pit tiles to each platform's resting spot (gaps of 2)
+    secondAt: 6,
+    shiftTiles: 1, // each save re-indents them this far (the next one un-indents): steer mid-air
+    shiftMs: 120,
+  },
+  gitRebase: {
+    pit: 10, // tiles
+    width: 2, // each commit
+    stepMs: 550, // one rebase step this often...
+    moveMs: 150, // ...and the commits slide this fast (whoever was on one falls)
+  },
   ticket: {
     delayMs: 250, // the jingle, then the road: running flat out you're over the middle of the pit
   },
@@ -328,6 +352,9 @@ export const TRAPS = {
     sagPx: 10, // the ropes' sag (drawn only)
   },
 } as const
+
+/** Git rebase: pit tiles of each commit, one layout per step; the last holds (gaps of 2, like the start). */
+export const REBASE_LAYOUTS: readonly (readonly number[])[] = [[5, 1], [0, 7], [7, 3], [2, 6]]
 
 // Monsoon (Tuesday): rain streaks scroll over the whole screen.
 export const RAIN = {

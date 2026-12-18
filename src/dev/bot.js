@@ -74,13 +74,14 @@ async function play(hz) {
     const merge = s.traps.find((t) => t.badX !== undefined && cx >= t.def.x - 3 && cx < t.def.x + 6) // hop the bad door
 
     if ((b.blocked.down || b.touching.down) && !jumpHeld && !wired) {
-      let gap = trap(['techDebt', 'doneFlag', 'approve', 'sinkhole', 'ticket'], 0) || [0, 1, 2, 3].every((d) => !solid(feet + d, cx))
+      let gap = trap(['techDebt', 'doneFlag', 'approve', 'sinkhole', 'ticket', 'offByOne'], 0) || [0, 1, 2, 3].every((d) => !solid(feet + d, cx))
       const wall = '#^'.includes(at(feet - 1, cx)) || at(feet - 2, cx) === '#'
       const stairs = at(feet, cx) !== '#' && [1, 2, 3].some((u) => [0, 1, 2].some((d) => at(feet - u, cx + d) === '#'))
       const bus = s.traps.some((t) => t.bus?.active && t.driving && t.bus.x - 56 - b.right > 0 && t.bus.x - 56 - b.right < 110)
       const bots = s.traps.some((t) => t.movers?.some((m) => m.active && m.x - 10 - b.right > 0 && m.x - 10 - b.right < 70))
       const bar = s.level.traps.some((t) => t.type === 'estimate' && cx >= t.x - 1 && cx < t.x + 11)
       const room = s.level.traps.some((t) => t.type === 'meeting' && cx >= t.x - 2 && cx < t.x)
+      const loop = s.traps.some((t) => t.breakX !== undefined && !t.broken && Math.abs(b.center.x - t.breakX) < 12) // headbutt break;
       const down = s.traps.some((t) => t.down && t.left - b.right > 0 && t.left - b.right < 16) // twist: wires on the road, jump them
       const tank = s.traps.some((t) => t.landed && t.def.y === feet - 1 && cx >= t.def.x - 1 && cx < t.def.x + 2) // only once it's down
       for (const t of s.traps) {
@@ -92,13 +93,15 @@ async function play(hz) {
       const tap = () => { key('keydown', 32); jumpHeld = 2 }
       if (ov) { gap = false; if (b.right >= ov.x * 32 + 10) tap() } // walk to the edge, tap under the overlay
       else if (merge) { if (b.right >= merge.badX * 32 - 4 && b.right < merge.badX * 32 + 6) tap() }
-      else if ((!stop || bus) && !bar && !s.player.jumpLocked && (gap || wall || stairs || bus || bots || room || tank || down || trap(['cow', 'coffee', 'legacy', 'freeze', 'popRebar'], -1))) {
+      else if ((!stop || bus) && !bar && !s.player.jumpLocked && (gap || wall || stairs || bus || bots || room || tank || down || loop || trap(['cow', 'coffee', 'legacy', 'freeze', 'popRebar'], -1))) {
         key('keydown', 32)
         jumpHeld = hz / 2
       }
     }
     if (jumpHeld > 0 && --jumpHeld <= 0) key('keyup', 32)
-    const want = stop ? 0 : s.stepClock < s.swapUntil ? 37 : 39 // layout swapped: left goes right
+    // Format on save and rebase: 2-tile platforms (format's move while you're in the air). Over one on the way down: drop straight onto it.
+    const hover = !b.blocked.down && b.velocity.y > 0 && s.traps.some((t) => ['formatOnSave', 'gitRebase'].includes(t.def?.type) && t.platforms.some((p) => b.center.x > p.x0 * 32 + 4 && b.center.x < p.x1 * 32 - 4 && b.bottom < p.y * 32 + 4))
+    const want = stop || hover ? 0 : s.stepClock < s.swapUntil ? 37 : 39 // layout swapped: left goes right
     if (want !== held) { if (held) key('keyup', held); if (want) key('keydown', want); held = want }
     if (s.scene.isPaused()) { // huddle: decline; standup: skip. The pause drops held keys, so press them again.
       await wait(0)

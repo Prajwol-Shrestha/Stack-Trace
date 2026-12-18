@@ -132,9 +132,9 @@
     "deprecated",
     "techDebt",
     "cow",
-    "rebar",
     "repaved",
-    "npmInstall"
+    "npmInstall",
+    "formatOnSave"
   ],
   "ambushes": [
     [
@@ -185,7 +185,8 @@
     "popRebar",
     "wires",
     "brick",
-    "quickCall"
+    "quickCall",
+    "offByOne"
   ],
   "diskFull": true
 }

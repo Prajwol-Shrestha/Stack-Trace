@@ -16,6 +16,8 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
   speedScale = 1
   /** 429: jump presses are ignored (Wednesday's rate limit). Reset by the respawn. */
   jumpLocked = false
+  /** Take-offs so far (format on save reformats on each one). */
+  jumps = 0
 
   // Timestamps in ms (physics-step clock), so coyote time and buffering don't depend on frame rate.
   private lastGroundedAt = -Infinity
@@ -74,6 +76,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
       this.lastJumpPressedAt = -Infinity
       this.lastGroundedAt = -Infinity
       this.canCutJump = true
+      this.jumps++
       this.squash(0.75, 1.25, 160) // take-off stretch
       play('jump')
     }

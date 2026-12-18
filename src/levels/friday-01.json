@@ -134,11 +134,12 @@
     "fridayDeploy",
     "popup",
     "freeze",
-    "techDebt",
     "legacy",
-    "repaved",
     "npmInstall",
-    "mergeConflict"
+    "mergeConflict",
+    "gitRebase",
+    "infiniteLoop",
+    "formatOnSave"
   ],
   "ambushes": [
     [
@@ -193,7 +194,8 @@
     "brick",
     "outage",
     "quickCall",
-    "autocorrect"
+    "autocorrect",
+    "offByOne"
   ],
   "diskFull": true
 }

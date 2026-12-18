@@ -1,6 +1,6 @@
 // Death messages, written as stack traces. Each cause has a few so repeat crashes stay funny.
 
-export type CrashCause = 'pit' | 'rebar' | 'knees' | 'microbus' | 'cow' | 'puddle' | 'hallucination' | 'deprecated' | 'flaky' | 'bots' | 'legacy' | 'typosquat' | 'lgtm' | 'progress' | 'prodDown' | 'friday' | 'monkey' | 'bridge' | 'womm' | 'popup' | 'freeze' | 'escalated' | 'dns' | 'sinkhole' | 'overlay' | 'tank' | 'wires' | 'brick' | 'wiresDown' | 'tankFixed' | 'brickAimed' | 'ticket' | 'burnout' | 'outage' | 'quickCall' | 'npm' | 'merge' | 'restart'
+export type CrashCause = 'pit' | 'rebar' | 'knees' | 'microbus' | 'cow' | 'puddle' | 'hallucination' | 'deprecated' | 'flaky' | 'bots' | 'legacy' | 'typosquat' | 'lgtm' | 'progress' | 'prodDown' | 'friday' | 'monkey' | 'bridge' | 'womm' | 'popup' | 'freeze' | 'escalated' | 'dns' | 'sinkhole' | 'overlay' | 'tank' | 'wires' | 'brick' | 'wiresDown' | 'tankFixed' | 'brickAimed' | 'offByOne' | 'loop' | 'format' | 'rebase' | 'ticket' | 'burnout' | 'outage' | 'quickCall' | 'npm' | 'merge' | 'restart'
 
 const MESSAGES: Record<CrashCause, [error: string, message: string][]> = {
   pit: [
@@ -224,6 +224,30 @@ const MESSAGES: Record<CrashCause, [error: string, message: string][]> = {
     ['StaticTarget', 'moving targets are hard. You fixed that for him.'],
     ['PolicyUpdated', 'new site policy: aim at whoever stops. You stopped.'],
   ],
+  offByOne: [
+    ['IndexOutOfBoundsException', 'index 1 out of bounds for length 1. It looked like road.'],
+    ['OffByOneError', 'there are two hard problems: naming, cache invalidation and off-by-one errors.'],
+    ['FencepostError', 'one gap, two posts. You landed on the second.'],
+    ['ArrayIndexOutOfBounds', 'i <= length. Code review approved it. So did you.'],
+  ],
+  loop: [
+    ['PageUnresponsive', '"This page is slowing down your browser." Wait / Kill. You chose wait. Twice.'],
+    ['WatchdogTimeout', 'three laps of the same road. CPU: 100%. Fans: audible from the next desk.'],
+    ['InfiniteLoopError', 'while (true) { commute() }. The break; was right there, over your head.'],
+    ['HeisenLoop', 'it only loops when you\'re looking. You were looking.'],
+  ],
+  format: [
+    ['FormatterConflict', 'you saved. The formatter moved everything 1 tile. You landed where it used to be.'],
+    ['DiffNoise', '+2 −2 lines, all whitespace. One of them was the floor.'],
+    ['TabsVsSpaces', 'the platform was indented with tabs. You landed on spaces.'],
+    ['LintFixedYou', '"fixed 2 problems automatically". You were problem 3.'],
+  ],
+  rebase: [
+    ['RebaseInProgress', 'you stood on a commit mid-rebase. It got squashed. So did you.'],
+    ['DetachedHead', 'HEAD detached at a1b2c3. So were your feet.'],
+    ['HistoryRewritten', 'the commit you stood on no longer exists. Neither does your progress.'],
+    ['ForcePushRequired', 'rebased onto main. You were not in main.'],
+  ],
   overlay: [
     ['ClickInterceptedError', 'element <div class="overlay"> would receive the click'],
     ['ZIndexWar', 'z-index: 9999 vs your head. z-index won.'],
@@ -270,6 +294,10 @@ export const HINTS: Partial<Record<CrashCause, string>> = {
   wiresDown: 'Already sagging and sparking? It drops to the road. Let it land, then jump it.',
   tankFixed: '"FIXED ✓" and it doesn\'t wobble: it goes when you stand still. Run under it.',
   brickAimed: 'The hard hat waits for you to stop. Keep moving past the scaffolding.',
+  offByOne: 'The faint number on the next tile: it\'s part of the gap. Full jump from the edge.',
+  loop: 'Reach the } and you\'re back at the start. Jump into the break; block over the middle.',
+  format: 'Every jump is a save: the platforms shift a tile while you\'re in the air. Steer to where they went.',
+  rebase: 'The commits move every step of the rebase. Wait at the edge for "Successfully rebased".',
   ticket: 'The asterisk on DEPLOYED*. Jump the finish.',
   burnout: 'The HUD warns you first. Stop for half a second now and then.',
   outage: 'The load-shedding schedule is on the pole. Remember where the gap is.',
