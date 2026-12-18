@@ -91,6 +91,11 @@ export const INTERRUPTIONS = {
   rateLimitMs: 2500, // Wednesday: 429, no jumping for this long (after the tell)
   rateLimitCalmTiles: 12, // flat road ahead it needs before it fires: room to stop
   rateLimitOkMs: 700, // "200 OK" stays up this long after
+  sabotageWaitMs: 5000, // party mode: a sabotage waits this long for clear road, then lands as a huddle
+  sabotageCalmTiles: 6, // clear road the 429, swap and Docker sabotages need ahead (room to stop)
+  sabotageSwapMs: 2500, // party mode: left and right swapped this long (after the tell)
+  sabotageSlow: 0.55, // party mode: the Docker build, your speed while it runs...
+  sabotageSlowMs: 3000, // ...for this long (after the tell)
   alertFlashMs: 300, // Friday: the red flash with a prod alert
 } as const
 

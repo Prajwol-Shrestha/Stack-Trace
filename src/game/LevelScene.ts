@@ -118,8 +118,8 @@ export class LevelScene extends Phaser.Scene {
     }
 
     // Traps: built fresh from JSON on every (re)spawn, so they never need resetting.
-    this.interruptions = new Interruptions(this, this.player, this.run, this.level)
     const ctx = { scene: this, player: this.player, run: this.run, crash: (cause: CrashCause) => this.crash(cause), triggered: () => this.interruptions.hush(), swapKeys: (ms: number) => (this.swapUntil = this.stepClock + ms) }
+    this.interruptions = new Interruptions(this, this.player, this.run, this.level, ctx.swapKeys)
     this.traps = (this.level.traps ?? []).map((def) => createTrap(ctx, def))
     if (room) {
       this.ghosts = new Ghosts(this, this.player, this.level.id)

@@ -98,7 +98,10 @@ function schedule(seed: number, kinds: Kind[]): { at: number; kind: Kind }[] {
 const COOKIE_FROM = 4
 const COOKIE_TILES = 7 // the texture is 224 px
 
-let sabotages = 0 // received this session (party mode), so they alternate
+// Party mode: what lands on you when someone spends a sabotage. Cycles (received this session), no dice.
+const SABOTAGES = ['huddle', 'powerCut', 'rateLimit', 'swap', 'docker', 'cookie'] as const
+type Sabotage = (typeof SABOTAGES)[number]
+let sabotages = 0
 
 const pick = <T,>(items: T[]) => items[Math.floor(Math.random() * items.length)]
 
@@ -117,7 +120,10 @@ export class Interruptions {
   private readonly run: Run
   private readonly level: LevelData
 
-  constructor(scene: Phaser.Scene, player: Player, run: Run, level: LevelData) {
+  private readonly swapKeys: (ms: number) => void
+
+  constructor(scene: Phaser.Scene, player: Player, run: Run, level: LevelData, swapKeys: (ms: number) => void) {
+    this.swapKeys = swapKeys
     this.scene = scene
     this.player = player
     this.run = run
@@ -132,19 +138,20 @@ export class Interruptions {
   }
 
   /** Party mode: someone spent a sabotage on you. It lands at the next fair moment (on the ground, not right after a trap). */
-  private sabotageFrom: string | null = null
+  private sabotageNext: { from: string; kind: Sabotage; at: number } | null = null
   sabotage(from: string): void {
-    this.sabotageFrom = from
+    this.sabotageNext = { from, kind: SABOTAGES[sabotages++ % SABOTAGES.length], at: this.run.timeMs }
   }
 
   update(): void {
-    if (this.sabotageFrom && this.player.body!.blocked.down && this.run.timeMs >= this.quietUntil) {
-      const from = this.sabotageFrom
-      this.sabotageFrom = null
-      // A call, then the lights: alternates, no dice.
-      if (sabotages++ % 2 === 0) return this.huddle(`😈 ${from} added you. Nothing personal, it's a race.`)
-      emit(this.scene.game, 'interrupt', { kind: 'ping', title: `😈 ${from}`, text: 'had a word with the electricity office. Your area is next on the schedule.' })
-      return this.powerCut()
+    const s = this.sabotageNext
+    if (s && this.player.body!.blocked.down && this.run.timeMs >= this.quietUntil) {
+      // Busy days rarely have clear road: after a wait, a huddle (it pauses the game, so it's always fair).
+      const kind = this.sabotageFair(s.kind) ? s.kind : this.run.timeMs - s.at > I.sabotageWaitMs ? 'huddle' : null
+      if (kind) {
+        this.sabotageNext = null
+        return this.landSabotage(s.from, kind)
+      }
     }
     const next = this.plan[this.run.interrupts]
     const t = this.run.timeMs
@@ -168,18 +175,63 @@ export class Interruptions {
     }
   }
 
-  /** Wednesday: 429. A warning over your head first, then jump does nothing for a bit. Stop and wait it out. */
-  private rateLimit(): void {
-    play('ping')
-    emit(this.scene.game, 'interrupt', { kind: 'rateLimit', title: '⚠ api.model', text: pick(RATE_LIMITS) })
+  /** Party mode: each kind waits for a moment where its tell gives you time (the same checks as the day's own). */
+  private sabotageFair(kind: Sabotage): boolean {
+    if (kind === 'cookie') return this.calmRoadAhead()
+    if (kind === 'rateLimit' || kind === 'swap' || kind === 'docker') return this.calmRoadAhead(I.sabotageCalmTiles) // room to stop
+    return true
+  }
+
+  private landSabotage(from: string, kind: Sabotage): void {
+    const title = `😈 ${from}`
+    const toast = (text: string) => emit(this.scene.game, 'interrupt', { kind: 'ping', title, text })
+    switch (kind) {
+      case 'huddle': return this.huddle(`😈 ${from} added you. Nothing personal, it's a race.`)
+      case 'powerCut':
+        toast('had a word with the electricity office. Your area is next on the schedule.')
+        return this.powerCut()
+      case 'rateLimit': return this.rateLimit(title, 'pasted your API key in the team chat. Everyone is using it now.')
+      case 'swap':
+        play('ping')
+        toast('changed your keyboard layout while you were making tea. ← and → may feel different.')
+        return void this.scene.time.delayedCall(I.tellMs, () => this.swapKeys(I.sabotageSwapMs))
+      case 'docker': {
+        play('ping')
+        toast('started a Docker build on your laptop. The fans are louder than the traffic.')
+        const label = this.overHead('🐳 docker build · CPU 100%', '#ff8b80')
+        this.scene.time.delayedCall(I.tellMs, () => {
+          this.player.speedScale = I.sabotageSlow
+          this.scene.time.delayedCall(I.sabotageSlowMs, () => {
+            this.player.speedScale = 1
+            label.destroy()
+          })
+        })
+        return
+      }
+      case 'cookie':
+        toast('added 47 analytics scripts to your page. Accept all?')
+        return this.cookie()
+    }
+  }
+
+  /** A label that follows the player's head until it's destroyed. */
+  private overHead(text: string, color: string): Phaser.GameObjects.Text {
     const label = this.scene.add
-      .text(0, 0, '⚠ rate limit: 80% used', { fontFamily: 'monospace', fontSize: '12px', fontStyle: 'bold', color: '#ffcf73', backgroundColor: '#0d0c1acc', padding: { x: 5, y: 2 } })
+      .text(0, 0, text, { fontFamily: 'monospace', fontSize: '12px', fontStyle: 'bold', color, backgroundColor: '#0d0c1acc', padding: { x: 5, y: 2 } })
       .setOrigin(0.5, 1)
       .setDepth(10)
     const follow = () => label.setPosition(this.player.x, this.player.body!.top - 10)
     follow()
     this.scene.events.on(Phaser.Scenes.Events.UPDATE, follow)
     label.once(Phaser.GameObjects.Events.DESTROY, () => this.scene.events.off(Phaser.Scenes.Events.UPDATE, follow)) // scene events outlive a restart
+    return label
+  }
+
+  /** Wednesday: 429. A warning over your head first, then jump does nothing for a bit. Stop and wait it out. */
+  private rateLimit(title = '⚠ api.model', text = pick(RATE_LIMITS)): void {
+    play('ping')
+    emit(this.scene.game, 'interrupt', { kind: 'rateLimit', title, text })
+    const label = this.overHead('⚠ rate limit: 80% used', '#ffcf73')
     this.scene.time.delayedCall(I.tellMs, () => {
       this.player.jumpLocked = true
       play('drop')
