@@ -138,7 +138,7 @@ async function day(name, seeds = 7) {
 }
 
 async function week(seeds = 7) {
-  const days = [...document.querySelectorAll('.days button')].map((b) => b.textContent.replace('✓ ', '')).filter((d) => d !== 'Retro')
+  const days = [...document.querySelectorAll('.days button')].map((b) => b.textContent.replace(/^[✓★] /, '')).filter((d) => d !== 'Week review')
   const fails = []
   for (const d of days) fails.push(...(await day(d, seeds)))
   if (fails.length) console.table(fails)

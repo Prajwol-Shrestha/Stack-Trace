@@ -187,7 +187,7 @@ kbd {
 }
 
 .tagline {
-  margin: 0 0 1.6rem;
+  margin: 0 0 0.6rem;
   color: var(--muted);
 }
 
@@ -229,18 +229,24 @@ kbd {
   box-shadow: 0 0 0 3px rgb(43 179 163 / 0.45);
 }
 
+.pitch { margin: 0 0 1.3rem; color: var(--text); font-family: system-ui, sans-serif; font-size: 0.95rem; line-height: 1.5; max-width: 36em; }
+
+.party-box { margin: 0.6rem 0 0; font-size: 0.9em; }
+.party-box summary { cursor: pointer; color: var(--muted); width: fit-content; margin: 0 auto; padding: 0.2em 0.5em; border-radius: 6px; }
+.party-box summary:hover, .party-box summary:focus-visible { color: var(--text); outline: none; }
+.party-box[open] summary { margin-bottom: 0.4rem; }
+
 .controls {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.5rem 1.2rem;
-  margin: 1.4rem 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.4rem 0.9rem;
+  margin: 1.2rem 0 0;
   font-size: 0.78rem;
   color: var(--muted);
 }
 
-.controls div { display: flex; flex-direction: column; gap: 0.15rem; }
-.controls dt { color: var(--text); }
-.controls dd { margin: 0; }
+.controls kbd { margin-right: 0.3em; }
 
 .title-foot {
   font-size: 0.75rem;
@@ -632,7 +638,7 @@ kbd {
 /* Screen shake off: the crash card appears without its wobble. */
 .hud.calm .hud-trace { animation-name: toast-in, none, fade-out; }
 
-p.controls { display: block; line-height: 1.6; }
+.controls-touch { display: block; line-height: 1.6; }
 
 /* ---------- Touch controls ---------- */
 
@@ -688,7 +694,8 @@ html { -webkit-text-size-adjust: 100%; }
   .term-body { padding-top: 0.6rem; padding-bottom: 0.8rem; }
   .checks { display: none; }
   .logo { margin-top: 0.3rem; font-size: 2.2rem; }
-  .tagline { margin-bottom: 0.8rem; }
+  .tagline { margin-bottom: 0.3rem; }
+  .pitch { margin-bottom: 0.6rem; font-size: 0.85rem; }
   .controls { margin-top: 0.8rem; }
   .brief { padding: 0.6rem; }
   .chat-body { padding: 0.7rem 1.1rem; }
@@ -832,7 +839,7 @@ html { -webkit-text-size-adjust: 100%; }
   cursor: pointer;
 }
 .days button:hover, .days button:focus-visible { border-color: var(--teal); outline: none; }
-.days .days-new { margin-left: auto; color: var(--muted); }
+.title-build .days-new { color: var(--muted); }
 
 /* Between days */
 .story {
@@ -1033,13 +1040,14 @@ html { -webkit-text-size-adjust: 100%; }
   text-wrap: balance;
 }
 
-.title-build { display: flex; gap: 0.6em; align-items: center; flex-wrap: wrap; justify-content: center; margin: 0.4em 0 0.8em; font-size: 0.9em; }
+.title-build { display: flex; gap: 0.6em; align-items: center; flex-wrap: wrap; justify-content: center; margin: 0.9em 0 0; font-size: 0.9em; }
 .title-build button { background: none; border: 1px solid #4a4466; color: #c9c3e0; border-radius: 6px; padding: 0.3em 0.7em; font: inherit; cursor: pointer; }
 .title-build button:hover, .title-build button:focus-visible { border-color: #2bb3a3; color: #fff; }
 
 /* Party mode (LAN) */
 .party { display: flex; flex-wrap: wrap; gap: 0.5em 0.8em; align-items: center; justify-content: center; margin: 0.4em 0; padding: 0.6em 0.8em; border: 1px dashed #4a4466; border-radius: 8px; font-size: 0.9em; }
 .party p { margin: 0; width: 100%; text-align: center; }
+.party > label:first-child { flex-basis: 100%; text-align: center; }
 .party input { background: #14121f; border: 1px solid #4a4466; color: #fff; border-radius: 6px; padding: 0.3em 0.5em; font: inherit; width: 9em; }
 .party .party-code-input { width: 4.5em; text-transform: uppercase; letter-spacing: 0.15em; }
 .party button { background: none; border: 1px solid #4a4466; color: #c9c3e0; border-radius: 6px; padding: 0.3em 0.7em; font: inherit; cursor: pointer; }

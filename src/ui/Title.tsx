@@ -45,26 +45,12 @@ export function Title({ week, onPlay, onNewWeek, onRetro, onWeekend }: { week: W
 
           <h1 className="logo">STACK TRACE</h1>
           <p className="tagline">Ship it or crash trying.</p>
-
-          {partyAvailable && <PartyPanel />}
-          {!room && <p className="title-build">
-            {fixedSeed === null ? (
-              <button onClick={() => playBuild(dailySeed())}>
-                📅 Today's build #{buildNumber(dailySeed())}
-              </button>
-            ) : (
-              <>
-                <span>
-                  Playing build <code>#{buildNumber(fixedSeed)}</code>
-                  {fixedSeed === dailySeed() ? ' (today’s)' : ''}
-                </span>
-                <button onClick={() => playBuild(null)}>🎲 Random builds</button>
-              </>
-            )}
-          </p>}
+          <p className="pitch">
+            Get to the office and ship your work, Monday to Friday. The road lies: anything can be a trap. Every crash teaches you one.
+          </p>
 
           <button className="start" onClick={resume} autoFocus>
-            <span>{started ? `▶ Continue · ${WEEK[week.reached].name}` : `▶ Start ${WEEK[0].name}`}</span>
+            <span>{week.done ? '▶ Play Friday again' : started ? `▶ Continue · ${WEEK[week.reached].name}` : `▶ Start Monday`}</span>
             {!isTouch && <kbd>Enter</kbd>}
           </button>
 
@@ -76,24 +62,49 @@ export function Title({ week, onPlay, onNewWeek, onRetro, onWeekend }: { week: W
                   {d.name.slice(0, 3)}
                 </button>
               ))}
-              {week.done && <button onClick={onRetro}>Retro</button>}
-              {week.done && <button onClick={onWeekend} title="Bonus: on call on a mountain trail">{week.days.weekend ? '✓ ' : ''}Wkd</button>}
-              <button className="days-new" onClick={onNewWeek} title="Start over from Monday; carried crashes are cleared">
-                New week
-              </button>
+              {week.done && <button onClick={onWeekend} title="Bonus day: on call on a mountain trail">{week.days.weekend ? '✓ ' : '★ '}Weekend</button>}
+              {week.done && <button onClick={onRetro}>Week review</button>}
             </nav>
           )}
 
+          {!room && (
+            <p className="title-build">
+              {fixedSeed === null ? (
+                <button onClick={() => playBuild(dailySeed())} title="Everyone gets the same traps today. Compare crashes with friends.">
+                  📅 Daily challenge
+                </button>
+              ) : (
+                <>
+                  <span>{fixedSeed === dailySeed() ? '📅 Playing today’s challenge' : `Playing a shared level (#${buildNumber(fixedSeed)})`}</span>
+                  <button onClick={() => playBuild(null)}>🎲 Back to random traps</button>
+                </>
+              )}
+              {started && (
+                <button className="days-new" onClick={onNewWeek} title="Back to Monday; your crash count is cleared">
+                  ↺ Start over
+                </button>
+              )}
+            </p>
+          )}
+
+          {partyAvailable &&
+            (room ? (
+              <PartyPanel />
+            ) : (
+              <details className="party-box">
+                <summary>🎉 Play with friends on the same Wi-Fi</summary>
+                <PartyPanel />
+              </details>
+            ))}
+
           {isTouch ? (
-            <p className="controls">◀ ▶ bottom left to move · ⤒ bottom right to jump (hold for higher) · ↺ restart · turn your phone sideways</p>
+            <p className="controls controls-touch">◀ ▶ bottom left to move · ⤒ bottom right to jump (hold for higher) · ↺ restart · turn your phone sideways</p>
           ) : (
-          <dl className="controls">
-            <div><dt><kbd>←</kbd><kbd>→</kbd> / <kbd>A</kbd><kbd>D</kbd></dt><dd>move</dd></div>
-            <div><dt><kbd>Space</kbd> / <kbd>W</kbd> / <kbd>↑</kbd></dt><dd>jump (hold for higher)</dd></div>
-            <div><dt><kbd>R</kbd></dt><dd>restart</dd></div>
-            <div><dt><kbd>M</kbd></dt><dd>mute</dd></div>
-            <div><dt><kbd>Esc</kbd></dt><dd>back to title</dd></div>
-          </dl>
+            <p className="controls">
+              <span><kbd>←</kbd><kbd>→</kbd> move</span>
+              <span><kbd>Space</kbd> jump (hold to go higher)</span>
+              <span><kbd>R</kbd> restart</span>
+            </p>
           )}
         </div>
       </section>

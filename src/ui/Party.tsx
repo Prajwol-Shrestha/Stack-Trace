@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
 import { PARTY } from '../config'
-import { fixedSeed, buildNumber } from '../systems/random'
 import { joinParty, leaveParty, me, partyName, peers, room, sabotage, sabotageCharges } from '../systems/party'
 import { usePoll } from './usePoll'
 
@@ -18,11 +17,11 @@ export function PartyPanel() {
     return (
       <div className="party">
         <p>
-          🎉 Party <code className="party-code">{room}</code> · build <code>#{buildNumber(fixedSeed ?? 0)}</code> · {names.length} online
+          🎉 Room <code className="party-code">{room}</code> · {names.length} playing
         </p>
         <p className="party-names">{names.join(', ')}</p>
-        <p className="party-help">Others on your Wi-Fi: open this page's network address and join <b>{room}</b>.</p>
-        <button onClick={leaveParty}>Leave party</button>
+        <p className="party-help">Friends on the same Wi-Fi: open this same address and join with code <b>{room}</b>. Everyone gets the same traps. Each checkpoint you reach lets you prank another player.</p>
+        <button onClick={leaveParty}>Leave room</button>
       </div>
     )
   }
@@ -30,11 +29,11 @@ export function PartyPanel() {
   return (
     <form className="party" onSubmit={(e) => (e.preventDefault(), ok && joinParty(name, code.length === 4 ? code : undefined))}>
       <label>
-        Name <input value={name} maxLength={PARTY.nameMax} onChange={(e) => setName(e.target.value)} placeholder="your name" />
+        Your name <input value={name} maxLength={PARTY.nameMax} onChange={(e) => setName(e.target.value)} placeholder="your name" />
       </label>
-      <button type="button" disabled={!ok} onClick={() => joinParty(name)}>🎉 Host party</button>
+      <button type="button" disabled={!ok} onClick={() => joinParty(name)}>Create a room</button>
       <label>
-        or code <input value={code} maxLength={4} onChange={(e) => setCode(e.target.value.toUpperCase().replace(/[^A-Z]/g, ''))} placeholder="ABCD" className="party-code-input" />
+        or a friend's code <input value={code} maxLength={4} onChange={(e) => setCode(e.target.value.toUpperCase().replace(/[^A-Z]/g, ''))} placeholder="ABCD" className="party-code-input" />
       </label>
       <button type="submit" disabled={!ok || code.length !== 4}>Join</button>
     </form>
