@@ -265,10 +265,17 @@ export const TRAPS = {
     lowPx: 40, // where it sags to: 10 px over your head standing, under any jump
     rangePx: 70, // how close you get before the tie snaps
     sagMs: 160,
+    drop: 0, // twist: 1 = already sagging at head height; walk up and the other tie snaps, down to the road. Jump it.
+    dropRangePx: 120, // further out than rangePx: you see it land before you get there
+    dropMinPx: 70, // landing closer than this (from the last trap), it holds: no time to see it and jump
+    downPx: 8, // px: the live part on the road, under any jump
+    downInsetPx: 8, // px off each end (the ends hang off the poles)
   },
   brick: {
     dropPx: 200, // how high the worker is
     fallMs: 420, // aimed this far ahead: stop within ~0.2 s of the shout and it lands in front of you
+    aim: 1, // twist: 0 = the hard-hat worker shouts and waits: stop near and he drops it on you. Keep moving.
+    watchPx: 160, // px past the scaffolding he still watches for you to stop
   },
   tank: {
     upPx: 96, // the slab's height over the road
@@ -277,6 +284,9 @@ export const TRAPS = {
     floodPx: 320, // the water runs this far down the road to the right: past it, it gets you
     floodHeightPx: 14,
     floodMs: 1000, // longer than a full jump's air time: you can't hop it
+    fixed: 0, // twist: 1 = "FIXED ✓": runners pass under; stand still near it and it lets go, the flood runs back at you
+    fixedRangePx: 110, // px left of the tank (and under it) where standing still counts
+    fixedStillMs: 350, // standing still this long (a burnout break, waiting for a creak)
   },
   popRebar: {
     rangePx: 50, // it springs when you're this close

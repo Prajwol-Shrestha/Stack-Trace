@@ -125,9 +125,24 @@ load-shedding and the merge-conflict doors. Friday gets all of them
 | `popRebar` | Rebar springs out of the road when you walk up to it (not when you land near it) | The tips poke out of the road | Jump before you're on it |
 | `overlay` | A 2-tile gap with an invisible block 2 tiles up; a full jump bonks your head and drops you in | A 1px outline at 5% opacity | Walk to the very edge, tap jump |
 | `tank` | A rooftop water tank on a slab over the road lets go as you run up, timed to land on a runner; it splits and 1000 L floods the road ahead for a second, so anyone past it (ran, hopped, jumped) is washed off | It wobbles, then "kreeek" | Stop on the creak, let it land and drain, jump the tank (it's in the road now) |
-| `wires` | A bundle of ISP cables between two poles sags to just over your head as you walk up | The bundle, then "bzzt" | Walk under. Any jump, even a tap, touches it |
+| `wires` | (At the spot's first tile.) A bundle of ISP cables between two poles sags to just over your head as you walk up | The bundle, then "bzzt" | Walk under. Any jump, even a tap, touches it |
 | `brick` | A worker on bamboo scaffolding shouts and drops a brick aimed at where you'll be | The scaffolding, then "OI!" | Stop when he shouts; it lands in front of you |
 | `wrongMark` | "PIPE" is sprayed one tile early, on solid road; the 3 unmarked tiles after it cave | The mark (in the wrong place) | A full jump from the mark, not a hop over it |
+
+### Twists: same trap, another day
+
+A level's `twists` (`{ "wires": { "drop": 1 } }`) overrides params for every trap of that type that day
+(`rollLevel` merges it in; a placement's own `params` win). The point: the dodge you learned on Monday
+is how you die on Thursday. Each twist looks different (its own tell) and has its own crash cause, so the
+first-crash hint teaches it.
+
+| Twist | Days | What changed | Tell | Beat it |
+|---|---|---|---|---|
+| wires `drop: 1` | Tue, Fri | Already sagging at head height; walk up and the other tie snaps, the bundle lands on the road (live only once it's down; land too close to it and it holds) | Hanging low, sparking fast, "bzzt… SNAP" | Let it land, then jump it |
+| tank `fixed: 1` | Thu, Wkd | Never drops on a runner. Stand still near it (0.35 s) and it goes, and the flood runs left, at you | "FIXED ✓", tape, extra wires, no wobble | Run under it, don't stop |
+| brick `aim: 0` | Fri, Wkd | The worker shouts and waits; stop near the scaffolding and he drops it on your head | A hard hat, "OI! 🎯 stay there" | Keep moving |
+
+Wednesday's own twist is the wrong mark (a sinkhole with the spray paint one tile early).
 
 Add spots by hand: the 4 tiles before each checkpoint and
 one in the spawn run-up, wherever that's flat, clear road. Monday's pool is `none`, `sinkhole`, `popRebar`, `tank`, `wires`, `brick`; Tuesday adds the rest; from Wednesday there's no `none`.

@@ -80,7 +80,7 @@ const AMBUSHES: Record<string, Stamp> = {
   // At the spot's far end: spots often start where you land from the last trap, and you need road to stop on.
   tank: { traps: (x, y) => [{ type: 'tank', x: x + 3, y: y - 1 }] },
   // Against the hoppers: cables that sag to just over your head (walk under), a brick aimed at where you're going (stop).
-  wires: { traps: (x, y) => [{ type: 'wires', x: x + 1, y: y - 1 }] },
+  wires: { traps: (x, y) => [{ type: 'wires', x, y: y - 1 }] }, // at the spot's start: the drop twist needs landing room before a slot's trap
   brick: { traps: (x, y) => [{ type: 'brick', x, y: y - 1 }] },
   outage: { tiles: hole(2, 2), traps: (x, y) => [{ type: 'outage', x, y }] },
   quickCall: { tiles: hole(2, 2), traps: (x, y) => [{ type: 'quickCall', x: x + 2, y }] },
@@ -112,7 +112,7 @@ export function pickSlots(pool: string[], count: number, rnd: () => number): str
 /** The concrete level for this run: the source level with every slot filled. Pure: same seed, same level. */
 export function rollLevel(source: LevelData, seed: number): LevelData {
   const slots = source.slots ?? []
-  if (!slots.length) return source
+  if (!slots.length) return source // ponytail: twists only apply to slotted levels; every day has slots
   const pool = source.pool ?? []
   const ambushPool = source.ambushPool ?? []
   for (const name of ambushPool) if (!AMBUSHES[name]) throw new Error(`${source.id}: ambush "${name}" unknown. Known: ${Object.keys(AMBUSHES).join(', ')}`)
@@ -141,7 +141,9 @@ export function rollLevel(source: LevelData, seed: number): LevelData {
   const xs = [source.spawn[0], ...source.checkpoints.map(([x]) => x), source.finish[0]]
   const fair = source.checkpoints.map((_, i) => i).filter((i) => xs[i + 2] - xs[i] <= DISK_FULL.maxStretchTiles)
   const diskFullAt = source.diskFull && fair.length ? fair[Math.floor(seeded(seed ^ 0x1b873593)() * fair.length)] : undefined
-  return { ...source, tiles: rows.map((r) => r.join('')), traps, slotPicks: picks, ambushPicks, diskFullAt }
+  // The day's twists: the same trap, behaving differently today (docs/levels.md).
+  const twisted = traps.map((t) => (source.twists?.[t.type] ? { ...t, params: { ...source.twists[t.type], ...t.params } } : t))
+  return { ...source, tiles: rows.map((r) => r.join('')), traps: twisted, slotPicks: picks, ambushPicks, diskFullAt }
 }
 
 /** A slot must be plain road with headroom, so every stamp fits. Throws at load if a level breaks that. */

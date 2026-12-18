@@ -32,6 +32,8 @@ export interface LevelData {
   /** Spots of 4 tiles of flat road between the obvious traps, each given a small ambush per run from `ambushPool`. */
   ambushes?: Tile[]
   ambushPool?: string[]
+  /** This day's twists: param overrides for every trap of a type, e.g. { "wires": { "drop": 1 } }. A placement's own params win. */
+  twists?: Record<string, Record<string, number>>
   /** One checkpoint (picked per run) fakes its save: it lights up, then "disk full". */
   diskFull?: boolean
   /** Set by rollLevel: which checkpoint that is. */

@@ -64,11 +64,13 @@ async function play(hz) {
     if (s.traps.some((t) => t.brick?.body.enable && t.brick.x - b.right > -30 && t.brick.x - b.right < 140)) stop = true // OI!: stop
     if (b.blocked.down && s.traps.some((t) => (t.dropped && !t.landed) || t.flooding)) stop = true // kreeek: let it land and drain
     // Burnout: a 0.6 s break on solid road with nothing coming; cut short if something starts coming.
-    const plain = b.blocked.down && [b.left, b.right].every((px) => at(feet, Math.floor(px / 32)) === '#') && !moving(320) && !s.traps.some((t) => t.bus?.active && t.driving && Math.abs(t.bus.x - b.x) < 400)
+    // Twists: never stand still near a FIXED tank or under a watching hard hat.
+    const noStop = s.traps.some((t) => t.watching || (t.fixed && !t.dropped && b.x > t.cx - 200 && b.x < t.cx + 40))
+    const plain = !noStop && b.blocked.down && [b.left, b.right].every((px) => at(feet, Math.floor(px / 32)) === '#') && !moving(320) && !s.traps.some((t) => t.bus?.active && t.driving && Math.abs(t.bus.x - b.x) < 400)
     if (!rest && s.burnMs > BURN && plain) rest = Math.ceil(hz * 0.6)
     if (rest > 0 && moving(220)) rest = 0
     if (rest > 0) { rest--; stop = true }
-    const wired = s.level.traps.some((t) => t.type === 'wires' && t.y === feet - 1 && b.right > t.x * 32 - 40 && b.left < (t.x + 3) * 32 + 4) // walk under
+    const wired = s.level.traps.some((t) => t.type === 'wires' && !t.params?.drop && t.y === feet - 1 && b.right > t.x * 32 - 40 && b.left < (t.x + 3) * 32 + 4) // walk under
     const merge = s.traps.find((t) => t.badX !== undefined && cx >= t.def.x - 3 && cx < t.def.x + 6) // hop the bad door
 
     if ((b.blocked.down || b.touching.down) && !jumpHeld && !wired) {
@@ -79,6 +81,7 @@ async function play(hz) {
       const bots = s.traps.some((t) => t.movers?.some((m) => m.active && m.x - 10 - b.right > 0 && m.x - 10 - b.right < 70))
       const bar = s.level.traps.some((t) => t.type === 'estimate' && cx >= t.x - 1 && cx < t.x + 11)
       const room = s.level.traps.some((t) => t.type === 'meeting' && cx >= t.x - 2 && cx < t.x)
+      const down = s.traps.some((t) => t.down && t.left - b.right > 0 && t.left - b.right < 16) // twist: wires on the road, jump them
       const tank = s.traps.some((t) => t.landed && t.def.y === feet - 1 && cx >= t.def.x - 1 && cx < t.def.x + 2) // only once it's down
       for (const t of s.traps) {
         if (!t.platforms || t.from === undefined || !gap || cx < t.from || cx >= t.end) continue
@@ -89,7 +92,7 @@ async function play(hz) {
       const tap = () => { key('keydown', 32); jumpHeld = 2 }
       if (ov) { gap = false; if (b.right >= ov.x * 32 + 10) tap() } // walk to the edge, tap under the overlay
       else if (merge) { if (b.right >= merge.badX * 32 - 4 && b.right < merge.badX * 32 + 6) tap() }
-      else if ((!stop || bus) && !bar && !s.player.jumpLocked && (gap || wall || stairs || bus || bots || room || tank || trap(['cow', 'coffee', 'legacy', 'freeze', 'popRebar'], -1))) {
+      else if ((!stop || bus) && !bar && !s.player.jumpLocked && (gap || wall || stairs || bus || bots || room || tank || down || trap(['cow', 'coffee', 'legacy', 'freeze', 'popRebar'], -1))) {
         key('keydown', 32)
         jumpHeld = hz / 2
       }

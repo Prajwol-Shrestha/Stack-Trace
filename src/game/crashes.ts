@@ -1,6 +1,6 @@
 // Death messages, written as stack traces. Each cause has a few so repeat crashes stay funny.
 
-export type CrashCause = 'pit' | 'rebar' | 'knees' | 'microbus' | 'cow' | 'puddle' | 'hallucination' | 'deprecated' | 'flaky' | 'bots' | 'legacy' | 'typosquat' | 'lgtm' | 'progress' | 'prodDown' | 'friday' | 'monkey' | 'bridge' | 'womm' | 'popup' | 'freeze' | 'escalated' | 'dns' | 'sinkhole' | 'overlay' | 'tank' | 'wires' | 'brick' | 'ticket' | 'burnout' | 'outage' | 'quickCall' | 'npm' | 'merge' | 'restart'
+export type CrashCause = 'pit' | 'rebar' | 'knees' | 'microbus' | 'cow' | 'puddle' | 'hallucination' | 'deprecated' | 'flaky' | 'bots' | 'legacy' | 'typosquat' | 'lgtm' | 'progress' | 'prodDown' | 'friday' | 'monkey' | 'bridge' | 'womm' | 'popup' | 'freeze' | 'escalated' | 'dns' | 'sinkhole' | 'overlay' | 'tank' | 'wires' | 'brick' | 'wiresDown' | 'tankFixed' | 'brickAimed' | 'ticket' | 'burnout' | 'outage' | 'quickCall' | 'npm' | 'merge' | 'restart'
 
 const MESSAGES: Record<CrashCause, [error: string, message: string][]> = {
   pit: [
@@ -206,6 +206,24 @@ const MESSAGES: Record<CrashCause, [error: string, message: string][]> = {
     ["WaterSupplyRestored", "first water this street has had all week. All of it, on you."],
     ["StreamProcessingError", "the water was streaming. You were the consumer."],
   ],
+  wiresDown: [
+    ['BreakingChange', 'yesterday you walked under it. Today it is on the road. Nobody sent release notes.'],
+    ['HotfixDeployed', 'the ISP "fixed" the sag. With gravity.'],
+    ['CableManagement', 'the other cable tie was also load-bearing.'],
+    ['ContractViolated', 'the wires were always overhead. Were.'],
+  ],
+  tankFixed: [
+    ['RegressionError', 'they fixed the tank. They also fixed the slope. Towards you.'],
+    ['IdleTimeout', 'you stood still for 0.35 s. The tank took that as an invitation.'],
+    ['WorksAsIntended', 'marked FIXED ✓. Nobody said what it was fixed to do.'],
+    ['FlakyFix', 'the fix passed QA. QA was running at the time.'],
+  ],
+  brickAimed: [
+    ['TargetAcquired', 'he said "stay there". You did. Instruction-following is a weakness.'],
+    ['ApiChanged', 'Wednesday\'s worker aimed ahead. Today\'s has a hard hat and a plan.'],
+    ['StaticTarget', 'moving targets are hard. You fixed that for him.'],
+    ['PolicyUpdated', 'new site policy: aim at whoever stops. You stopped.'],
+  ],
   overlay: [
     ['ClickInterceptedError', 'element <div class="overlay"> would receive the click'],
     ['ZIndexWar', 'z-index: 9999 vs your head. z-index won.'],
@@ -249,6 +267,9 @@ export const HINTS: Partial<Record<CrashCause, string>> = {
   tank: 'It wobbles and goes "kreeek". Stop, let it land and drain, then jump it.',
   wires: '"bzzt" and they sag to head height. Walk under, don\'t jump.',
   brick: 'Look up for the scaffolding. When he shouts "OI!", stop.',
+  wiresDown: 'Already sagging and sparking? It drops to the road. Let it land, then jump it.',
+  tankFixed: '"FIXED ✓" and it doesn\'t wobble: it goes when you stand still. Run under it.',
+  brickAimed: 'The hard hat waits for you to stop. Keep moving past the scaffolding.',
   ticket: 'The asterisk on DEPLOYED*. Jump the finish.',
   burnout: 'The HUD warns you first. Stop for half a second now and then.',
   outage: 'The load-shedding schedule is on the pole. Remember where the gap is.',

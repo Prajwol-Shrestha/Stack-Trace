@@ -8,6 +8,8 @@ import { Trap, type TrapContext } from './Trap'
  * Wires: the bundle of ISP cables strung pole to pole, with nobody's name on any of them. Walk up
  * and a cable tie snaps: the bundle sags to just over your head. Walk under it. Jump (like you have
  * been all day) and you're in it. Tell: the bundle hangs there, and it crackles as it drops.
+ * Twist (params.drop = 1, some days): it's already sagging at head height, sparking. Walk up and the
+ * other tie goes: the whole bundle drops onto the road. Walk under it (Monday's answer) and you're in it. Jump it.
  * JSON: x, y = the first tile it spans (in the row you stand in).
  */
 export class Wires extends Trap {
@@ -15,6 +17,9 @@ export class Wires extends Trap {
   private readonly left: number
   private readonly ground: number
   private sagged = false
+  /** Public for the playtest bot: the drop twist, and the bundle down on the road. */
+  readonly drop: boolean
+  down = false
 
   constructor(ctx: TrapContext, def: TrapDef) {
     super(ctx, def)
@@ -23,6 +28,7 @@ export class Wires extends Trap {
     this.left = def.x * TILE
     this.ground = (def.y + 1) * TILE
     const high = this.param(W, 'highPx')
+    this.drop = this.param(W, 'drop') === 1
     // Two concrete poles with crossarms, and the red danger sign every pole has (and everyone ignores).
     for (const px of [this.left - 5, this.left + width + 5]) {
       this.scene.add.rectangle(px, this.ground, 6, high + 34, 0x8a8d96).setOrigin(0.5, 1).setStrokeStyle(1, 0x55585f)
@@ -46,7 +52,18 @@ export class Wires extends Trap {
     this.bundle.add([led, spark])
     // Live, and it wants you to know: a blinking LED and the odd spark (picture only).
     this.scene.tweens.add({ targets: led, alpha: 0.2, duration: 400, yoyo: true, repeat: -1 })
-    this.scene.tweens.add({ targets: spark, alpha: { from: 1, to: 0 }, scale: { from: 1.3, to: 0.6 }, duration: 260, repeat: -1, repeatDelay: 900 })
+    this.scene.tweens.add({ targets: spark, alpha: { from: 1, to: 0 }, scale: { from: 1.3, to: 0.6 }, duration: 260, repeat: -1, repeatDelay: this.drop ? 250 : 900 })
+    if (!this.drop) return
+    // The twist: one tie already gone. It hangs at head height, sparking a lot more. (Live only once
+    // it's on the road: a jump from the last trap coming down into it would be unbeatable.)
+    this.bundle.y = this.ground - this.param(W, 'lowPx') - 10
+  }
+
+  private liveZone(cy: number, h: number, inset: number): void {
+    const width = this.param(TRAPS.wires, 'width') * TILE
+    const z = this.scene.add.zone(this.left + width / 2, cy, width - 2 * inset, h)
+    this.scene.physics.add.existing(z, true)
+    this.scene.physics.add.overlap(this.player, z, () => this.ctx.crash(this.drop ? 'wiresDown' : 'wires'))
   }
 
   update(): void {
@@ -55,21 +72,28 @@ export class Wires extends Trap {
     const body = this.player.body
     const dx = this.left - body.right
     // It snaps on someone walking up, not on someone mid-jump from the last trap (that'd be unbeatable).
-    if (dx > this.param(W, 'rangePx') || !body.blocked.down) return
-    if (dx < 0) return void (this.sagged = true) // you're already under or past it: it holds
+    if (dx > this.param(W, this.drop ? 'dropRangePx' : 'rangePx') || !body.blocked.down) return
+    // You're already under or past it (or, the drop twist, too close to see it land and jump): it holds.
+    if (dx < (this.drop ? this.param(W, 'dropMinPx') : 0)) return void (this.sagged = true)
     this.sagged = true
     this.ctx.triggered()
     play('drop')
-    const lowPx = this.param(W, 'lowPx')
     const sagMs = this.param(W, 'sagMs')
+    if (this.drop) {
+      this.say(this.left + TILE, this.ground - 70, 'bzzt… SNAP', '#ffe66d')
+      this.scene.tweens.add({ targets: this.bundle, y: this.ground - 18, duration: sagMs, ease: 'Bounce.easeOut' })
+      // Rule 17: the hitbox moves on the scene clock, the picture on the tween.
+      this.scene.time.delayedCall(sagMs, () => {
+        this.down = true
+        const h = this.param(W, 'downPx')
+        this.liveZone(this.ground - h / 2, h, this.param(W, 'downInsetPx'))
+      })
+      return
+    }
+    const lowPx = this.param(W, 'lowPx')
     this.say(this.left + TILE, this.ground - this.param(W, 'highPx') - 8, 'bzzt', '#ffe66d')
     this.scene.tweens.add({ targets: this.bundle, y: this.ground - lowPx - 10, duration: sagMs, ease: 'Bounce.easeOut' })
     // The live part arrives on the scene clock (rule 17): from just over your head up 10 px.
-    this.scene.time.delayedCall(sagMs, () => {
-      const width = this.param(W, 'width') * TILE
-      const z = this.scene.add.zone(this.left + width / 2, this.ground - lowPx - 5, width, 10)
-      this.scene.physics.add.existing(z, true)
-      this.scene.physics.add.overlap(this.player, z, () => this.ctx.crash('wires'))
-    })
+    this.scene.time.delayedCall(sagMs, () => this.liveZone(this.ground - lowPx - 5, 10, 0))
   }
 }

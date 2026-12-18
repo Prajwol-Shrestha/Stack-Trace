@@ -147,6 +147,7 @@
       15
     ]
   ],
+  "twists": { "tank": { "fixed": 1 }, "brick": { "aim": 0 } },
   "ambushPool": [
     "sinkhole",
     "popRebar",

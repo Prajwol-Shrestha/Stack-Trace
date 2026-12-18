@@ -222,6 +222,7 @@
       15
     ]
   ],
+  "twists": { "wires": { "drop": 1 } },
   "ambushPool": [
     "none",
     "overlay",

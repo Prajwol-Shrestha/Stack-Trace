@@ -182,6 +182,7 @@
       15
     ]
   ],
+  "twists": { "wires": { "drop": 1 }, "brick": { "aim": 0 } },
   "ambushPool": [
     "sinkhole",
     "popRebar",

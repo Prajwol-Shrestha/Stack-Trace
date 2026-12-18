@@ -157,6 +157,7 @@
       15
     ]
   ],
+  "twists": { "tank": { "fixed": 1 } },
   "ambushPool": [
     "outage",
     "quickCall",
