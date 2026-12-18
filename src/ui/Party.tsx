@@ -41,19 +41,26 @@ export function PartyPanel() {
   )
 }
 
-/** In a level (party mode): who's where, and the sabotage button (Q). A checkpoint saved earns a charge. */
+/**
+ * In a level (party mode): who's where, and sabotage. A checkpoint saved earns a charge. Click a name
+ * (or press its number) to hit that player; 😈 (or Q) hits everyone else.
+ */
 export function PartyHud() {
   const [sent, setSent] = useState<number | null>(null) // the button says "sent!" for a moment (keyed, like the HUD's toasts)
   const others = usePoll(readPeers, 250)
   const charges = usePoll(readCharges, 250)
-  const fire = () => sabotage() && setSent((n) => (n ?? 0) + 1)
+  const fire = (to?: string) => sabotage(to) && setSent((n) => (n ?? 0) + 1)
   useEffect(() => {
     if (sent === null) return
     const t = setTimeout(() => setSent(null), 1500)
     return () => clearTimeout(t)
   }, [sent])
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key.toLowerCase() === 'q' && !e.repeat && fire()
+    const onKey = (e: KeyboardEvent) => {
+      if (e.repeat) return
+      if (e.key.toLowerCase() === 'q') fire()
+      else if (/^[1-9]$/.test(e.key) && others[Number(e.key) - 1]) fire(others[Number(e.key) - 1].id)
+    }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   })
@@ -61,15 +68,18 @@ export function PartyHud() {
   return (
     <div className="party-hud">
       <ul>
-        {others.map((p) => (
+        {others.map((p, i) => (
           <li key={p.id}>
-            {p.name} <span className="muted">{p.level ? p.level.replace(/-\d+$/, '') : 'title'}</span> {p.done ? '✓' : `✗${p.crashes}`}
+            {/* Blur after click so Space (jump) can never press a focused button. */}
+            <button disabled={!charges} onClick={(e) => (fire(p.id), e.currentTarget.blur())} title={`Sabotage ${p.name} (${i + 1})`}>
+              {i < 9 && <kbd>{i + 1}</kbd>} {p.name} <span className="muted">{p.level ? p.level.replace(/-\d+$/, '') : 'title'}</span> {p.done ? '✓' : `✗${p.crashes}`}
+            </button>
           </li>
         ))}
         {!others.length && <li className="muted">nobody else here yet</li>}
       </ul>
       {/* Blur after click so Space (jump) can never press a focused button. */}
-      <button className="hud-btn" disabled={!charges || !others.length} onClick={(e) => (fire(), e.currentTarget.blur())} title="Sabotage everyone else (Q). Save a checkpoint to earn one.">
+      <button className="hud-btn" disabled={!charges || !others.length} onClick={(e) => (fire(), e.currentTarget.blur())} title="Sabotage everyone else (Q), or click a name. Save a checkpoint to earn one.">
         {sent !== null ? '😈 sent!' : `😈 ×${charges}`}
       </button>
     </div>

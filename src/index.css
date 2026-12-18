@@ -1052,3 +1052,8 @@ html { -webkit-text-size-adjust: 100%; }
 .party-hud ul { list-style: none; margin: 0; padding: 0.3em 0.5em; background: #0d0c1acc; border-radius: 6px; text-align: right; }
 .party-hud .muted { color: #8a84a8; }
 .party-hud .hud-btn:disabled { opacity: 0.4; }
+.party-hud li button { background: none; border: 0; padding: 0.1em 0; color: inherit; font: inherit; cursor: pointer; }
+.party-hud li button:hover:not(:disabled) { color: #ff8b80; }
+.party-hud li button:hover:not(:disabled)::after { content: ' 😈'; }
+.party-hud li button:disabled { cursor: default; }
+.party-hud kbd { font-size: 0.85em; padding: 0 0.3em; border: 1px solid #4a4466; border-radius: 3px; color: #8a84a8; }

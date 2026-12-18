@@ -12,7 +12,7 @@ pnpm build      # type-check and production build
 
 **Challenge a friend:** every run is a random *build* (layout). Finish a day and hit **Share**: it copies your result and a link (`?build=1a2b`) that plays the exact same build. **📅 Today's build** on the title screen is the same for everyone today. Your first crash to each trap shows its tell; after that you're on your own.
 
-**Party mode (same Wi-Fi):** one person runs `pnpm party` and shares the *Network* address it prints. Everyone opens it, types a name, and one of you hosts: the 4-letter code is the room, and everyone in it plays the same build. The others run beside you as ghosts with their names and crash counts. Every checkpoint you save earns a sabotage (😈, or **Q**): it lands on everyone else as a surprise huddle or a load-shedding blackout. Party mode needs the dev server (its WebSocket is the relay), so it isn't on the deployed site.
+**Party mode (same Wi-Fi):** one person runs `pnpm party` and shares the *Network* address it prints. Everyone opens it, types a name, and one of you hosts: the 4-letter code is the room, and everyone in it plays the same build. The others run beside you as ghosts with their names and crash counts. Every checkpoint you save earns a sabotage: click a name in the list (or press its number) to hit that player, or 😈 / **Q** to hit everyone else. It lands as a surprise huddle or a load-shedding blackout. Party mode needs the dev server (its WebSocket is the relay), so it isn't on the deployed site.
 
 **Controls:** arrows or A/D to move · Space, W or Up to jump (hold for higher) · R to restart from your checkpoint · M to mute · Esc for the title screen. On a phone, turn it sideways: touch buttons appear.
 

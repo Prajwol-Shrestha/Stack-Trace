@@ -15,7 +15,7 @@ export interface Peer {
   done: boolean
   seen: number // performance.now() when last heard
 }
-type Msg = ({ t: 'state' } & Omit<Peer, 'seen'>) | { t: 'sabotage'; name: string }
+type Msg = ({ t: 'state' } & Omit<Peer, 'seen'>) | { t: 'sabotage'; name: string; to?: string } // to: one player's id, or everyone
 
 const hot = import.meta.hot
 /** A relay to talk through: only when served by Vite. */
@@ -71,7 +71,7 @@ const send = (msg: Msg) => hot!.send('party:msg', { room, msg })
 if (hot && room) {
   hot.on('party:msg', (msg: Msg) => {
     if (msg.t === 'state') peers.set(msg.id, { ...msg, seen: performance.now() })
-    else onSabotage?.(msg.name)
+    else if (!msg.to || msg.to === me.id) onSabotage?.(msg.name)
   })
   setInterval(() => {
     send({ t: 'state', ...me })
@@ -85,10 +85,10 @@ export const sabotageCharges = () => charges
 export function earnCharge(): void {
   if (room) charges = Math.min(PARTY.chargesMax, charges + 1)
 }
-/** Spends a charge on everyone else in the room. False if there's none (or nobody to hit). */
-export function sabotage(): boolean {
-  if (!room || !charges || !peers.size) return false
+/** Spends a charge on one player (their id), or everyone else in the room. False if there's no charge (or nobody to hit). */
+export function sabotage(to?: string): boolean {
+  if (!room || !charges || !(to ? peers.has(to) : peers.size)) return false
   charges--
-  send({ t: 'sabotage', name: me.name })
+  send({ t: 'sabotage', name: me.name, to })
   return true
 }
