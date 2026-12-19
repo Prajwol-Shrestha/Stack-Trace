@@ -37,10 +37,6 @@ pnpm lint
 - [docs/writing-jokes.md](docs/writing-jokes.md): the bar every joke has to clear
 - [docs/testing.md](docs/testing.md): how changes are verified, and the bot that plays every day
 
-## How it was made
-
-I designed the game: the week and its story, every trap and joke, and the rules each trap has to follow (a tell, learnable after one crash, always beatable), and playtested it. Most of the code was written with [Claude Code](https://claude.com/claude-code), working from the rules in [CLAUDE.md](CLAUDE.md); a bot that plays every day across many random layouts checks that each one can still be beaten.
-
 ## Stack
 
 React 19, Vite, TypeScript (strict), Phaser 4. All art is drawn in code. No game server: online party mode passes messages through a Cloudflare Worker with a Durable Object per room (`relay/`, about 50 lines); on a LAN, through the Vite dev server.
