@@ -40,3 +40,5 @@ pnpm lint
 ## Stack
 
 React 19, Vite, TypeScript (strict), Phaser 4. All art is drawn in code. No game server: online party mode passes messages through a Cloudflare Worker with a Durable Object per room (`relay/`, about 50 lines); on a LAN, through the Vite dev server.
+
+![Architecture: players connect through a Cloudflare Worker to one Durable Object per room, which relays positions and pranks; the game itself (React, Phaser, the level JSON, saved progress) runs in each player's browser](docs/architecture.png)
