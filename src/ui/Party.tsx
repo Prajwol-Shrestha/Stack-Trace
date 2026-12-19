@@ -1,11 +1,22 @@
 import { useEffect, useState } from 'react'
 import { PARTY } from '../config'
-import { invite, inviteLink, joinParty, leaveParty, me, partyName, partyOnline, peers, relayConnected, room, sabotage, sabotageCharges } from '../systems/party'
+import { invite, inviteLink, joinParty, leaveParty, me, news, partyName, partyOnline, peers, relayConnected, room, sabotage, sabotageCharges } from '../systems/party'
 import { usePoll } from './usePoll'
 
 const readPeers = () => [...peers.values()]
 const readCharges = () => sabotageCharges()
 const readConnected = () => relayConnected()
+const readNews = () => news.filter((n) => performance.now() - n.at < PARTY.newsMs).map((n) => n.text)
+
+/** Who just joined or left, for a moment. */
+function PartyNews() {
+  const lines = usePoll(readNews, 250)
+  return lines.map((text, i) => (
+    <p key={`${i}-${text}`} className="party-news">
+      {text}
+    </p>
+  ))
+}
 
 /** On the title screen (when there's a relay: online, or under `pnpm party`): host or join a room, or see who's in yours. */
 export function PartyPanel() {
@@ -38,6 +49,7 @@ export function PartyPanel() {
           🎉 Room <code className="party-code">{room}</code> · {names.length} playing
         </p>
         <p className="party-names">{connected ? names.join(', ') : 'connecting to the party server…'}</p>
+        <PartyNews />
         <p className="party-help">{partyOnline ? 'Send friends the invite link, or have them join with code' : 'Friends on the same Wi-Fi: open this same address and join with code'} <b>{room}</b>. Everyone gets the same traps. Each checkpoint you reach lets you prank another player.</p>
         {partyOnline && <button onClick={shareInvite}>{invited || '🔗 Invite link'}</button>}
         <button onClick={leaveParty}>Leave room</button>
@@ -96,6 +108,7 @@ export function PartyHud() {
         ))}
         {!others.length && <li className="muted">nobody else here yet</li>}
       </ul>
+      <PartyNews />
       {/* Blur after click so Space (jump) can never press a focused button. */}
       <button className="hud-btn" disabled={!charges || !others.length} onClick={(e) => (fire(), e.currentTarget.blur())} title="Sabotage everyone else (Q), or click a name. Save a checkpoint to earn one.">
         {sent !== null ? '😈 sent!' : `😈 ×${charges}`}

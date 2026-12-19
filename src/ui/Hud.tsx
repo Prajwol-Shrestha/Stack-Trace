@@ -233,7 +233,7 @@ export function Hud({ game, level, onExit }: { game: Phaser.Game; level: LevelDa
   )
 }
 
-// Long enough to read a 4-line stack trace. Fades out over its last 0.5 s.
+// Long enough to read the error and a glance at the frames. Fades out over its last 0.5 s.
 const CRASH_TOAST_MS = 5000
 const CRASH_HINT_MS = 8000 // a first crash also carries the tell: time to read both
 

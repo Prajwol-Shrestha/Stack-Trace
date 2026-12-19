@@ -10,6 +10,7 @@ const MESSAGES: Record<CrashCause, [error: string, message: string][]> = {
     ["OffByOneError", "the road ended one tile earlier than expected"],
     ["CoverageGap", "the road had 94% coverage. You found the other 6%."],
     ["SegmentationFault", "fell between two road segments. Core dumped (it was you)."],
+    ["TypeError", "Cannot read properties of undefined (reading 'road')"],
   ],
   rebar: [
     ['UnfinishedFloorError', "rebar left out for the 'next floor', since 2014"],
@@ -27,10 +28,11 @@ const MESSAGES: Record<CrashCause, [error: string, message: string][]> = {
     ['PostureException', 'landed the way you sit: badly'],
     ['StackOverflowError', 'you, stacked on your own knees'],
     ["PhysioPending", "appointment booked for \"after this sprint\". Which sprint? Yes."],
+    ["ErgonomicsDebt", "you bought the ergonomic chair. You never adjusted it."],
   ],
   microbus: [
     ['RightOfWayException', 'the microbus has it. It always has it.'],
-    ['CapacityError', "conductor said there was space"],
+    ['CapacityError', "conductor said there was space. There is always space. There was not."],
     ['UnhandledPromiseRejection', 'the bus promised it would stop'],
     ["MergeConflict", "you and a microbus edited the same lane. The microbus resolved it."],
     ["ConductorException", "\"Khali cha, khali cha!\" It was not khali."],
@@ -41,6 +43,7 @@ const MESSAGES: Record<CrashCause, [error: string, message: string][]> = {
     ['PermissionDenied', 'this cow has root. You do not. lol'],
     ["ImmutableObjectError", "cows are const. You tried to mutate one."],
     ["RootCauseAnalysis", "root cause: cow. Action items: none. The cow will be there tomorrow."],
+    ["NationalAnimalException", "the cow is the national animal. You are a contractor."],
   ],
   puddle: [
     ['DeepWaterException', 'that puddle was a pothole. It is always a pothole.'],
@@ -54,6 +57,7 @@ const MESSAGES: Record<CrashCause, [error: string, message: string][]> = {
     ['CitationNeededError', 'source: "trust me". The model was very sure.'],
     ['ConfidentlyWrongError', '"Great question! Yes, the road continues." It did not.'],
     ["ContextWindowExceeded", "the road was going to continue, but the model ran out of tokens"],
+    ["ApologyLoop", "\"You're absolutely right, there is no road. Here is the corrected road:\" (there is no road)"],
   ],
   deprecated: [
     ['DeprecationWarning', 'this platform is no longer supported. Neither are you.'],
@@ -78,11 +82,13 @@ const MESSAGES: Record<CrashCause, [error: string, message: string][]> = {
     ['ChestertonsFenceError', 'nobody knew why it was there. Now everybody does.'],
     ['UndocumentedBehavior', 'that door was holding up the billing system'],
     ["YouHadOneJob", "the one rule in this codebase: not that one"],
+    ["GitBlameError", "git blame says you wrote it. In 2019. You don't remember."],
   ],
   typosquat: [
     ['TyposquatError', 'installed left-padd. It installed a miner. And you, into the pit.'],
     ['SupplyChainAttack', 'one extra letter, 40 million weekly downloads'],
     ['MalwareDetected', 'the README said "totally legit". It was not.'],
+    ['PostinstallScript', 'postinstall: curl | sh. You ran it. It ran you.'],
   ],
   lgtm: [
     ['LGTMException', 'approved 4,012 lines without reading. So did the trapdoor.'],
@@ -263,6 +269,7 @@ const MESSAGES: Record<CrashCause, [error: string, message: string][]> = {
     ['ManualRestartError', 'turned it off and on again'],
     ['SIGINT', 'developer pressed Ctrl+C on themselves'],
     ["TurnYourselfOffAndOn", "have you tried turning yourself off and on again? You have now."],
+    ['GitResetHard', 'everything since the last checkpoint: gone, like it never happened. Like this sprint.'],
   ],
 }
 
@@ -306,13 +313,31 @@ export const HINTS: Partial<Record<CrashCause, string>> = {
   merge: 'One door has no floor, and it changes per build. Hop over its floor.',
 }
 
+/** One joke frame in every trace: the week's real call stack. */
+const FRAMES = [
+  'Standup.couldHaveBeenAMessage (calendar.ts:9:15)',
+  'PM.justOneMoreThing (chat.ts:∞)',
+  'async Promise.all (yourWeekend.ts:0:0)',
+  'Chiya.notYet (canteen.ts:16:00)',
+  'Client.changedTheirMind (email.ts:23:59)',
+  'Sprint.estimate (board.ts:2:days)',
+  'LoadShedding.schedule (inverter.ts:18:00)',
+  'Meeting.alignOnAlignment (huddle.ts:1:1)',
+  'Laptop.fansAudible (node_modules.ts:9:99)',
+]
+
 export function stackTrace(cause: CrashCause, crashes: number, levelId: string, tile: [number, number], checkpoint: number): string {
   const pool = MESSAGES[cause]
   const [error, message] = pool[crashes % pool.length]
+  // Which joke frame and how many hidden ones: Math.random is fine, it changes nothing in play.
+  const frame = FRAMES[Math.floor(Math.random() * FRAMES.length)]
+  const hidden = 40 + Math.floor(Math.random() * 400)
   return [
     `${error}: ${message}`,
     `    at ${levelId} (tile ${tile[0]}, ${tile[1]})`,
     `    at ${checkpoint < 0 ? 'spawn' : `checkpoint ${checkpoint + 1}`}`,
+    `    at ${frame}`,
     `    at Developer.ship (${levelId.split('-')[0]}.ts:8:47)`,
+    `    ... ${hidden} more (node_modules)`,
   ].join('\n')
 }

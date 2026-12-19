@@ -17,7 +17,7 @@ export interface Peer {
   done: boolean
   seen: number // performance.now() when last heard
 }
-type Msg = ({ t: 'state' } & Omit<Peer, 'seen'>) | { t: 'sabotage'; name: string; to?: string } // to: one player's id, or everyone
+type Msg = ({ t: 'state' } & Omit<Peer, 'seen'>) | { t: 'sabotage'; name: string; to?: string } | { t: 'bye'; id: string } // to: one player's id, or everyone
 
 const hot = import.meta.hot
 const relayUrl: string | undefined = import.meta.env.VITE_PARTY_URL
@@ -79,6 +79,22 @@ export const setSabotageHandler = (fn: typeof onSabotage) => void (onSabotage = 
 
 let send: (msg: Msg) => void = () => {}
 
+/** Who came and went, newest last: the room panel and the in-level list show each for PARTY.newsMs. */
+export const news: { text: string; at: number }[] = []
+const JOINED = ['joined the room', 'joined (camera off)', 'joined, says "sorry, I was on mute"', 'joined 5 minutes late']
+const LEFT = ['left the room', 'left the meeting', 'went for chiya', 'lost Wi-Fi (load-shedding?)', 'has to drop for another call', 'rage-quit']
+const pick = (list: string[]) => list[Math.floor(Math.random() * list.length)] // which joke only: Math.random is fine
+function note(text: string): void {
+  news.push({ text, at: performance.now() })
+  if (news.length > PARTY.newsMax) news.shift()
+}
+function gone(id: string): void {
+  const p = peers.get(id)
+  if (!p) return
+  peers.delete(id)
+  note(`${p.name} ${pick(LEFT)}`)
+}
+
 /** Online: whether the relay is connected right now (the LAN relay is always there while the page is). */
 let connected = !relayUrl
 export const relayConnected = () => connected
@@ -91,8 +107,11 @@ function receive(data: unknown): void {
   const num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : 0)
   if (m.t === 'state' && typeof m.id === 'string') {
     const id = text(m.id, 12)
+    // Everyone already in the room shows up in the first second or two: that's not news.
+    if (!peers.has(id) && performance.now() > PARTY.quietJoinsMs) note(`${text(m.name, PARTY.nameMax) || 'dev'} ${pick(JOINED)}`)
     peers.set(id, { id, name: text(m.name, PARTY.nameMax) || 'dev', level: text(m.level, 40), x: num(m.x), y: num(m.y), flip: m.flip === true, crashes: num(m.crashes), done: m.done === true, seen: performance.now() })
-  } else if (m.t === 'sabotage' && (m.to === undefined || m.to === me.id)) onSabotage?.(text(m.name, PARTY.nameMax) || 'dev')
+  } else if (m.t === 'bye' && typeof m.id === 'string') gone(m.id)
+  else if (m.t === 'sabotage' && (m.to === undefined || m.to === me.id)) onSabotage?.(text(m.name, PARTY.nameMax) || 'dev')
 }
 
 /** The online relay: one WebSocket to this room, reconnected if it drops (Wi-Fi blips, a laptop waking up). */
@@ -121,8 +140,10 @@ if (room) {
   }
   setInterval(() => {
     send({ t: 'state', ...me })
-    for (const [id, p] of peers) if (performance.now() - p.seen > PARTY.staleMs) peers.delete(id)
+    for (const [id, p] of peers) if (performance.now() - p.seen > PARTY.staleMs) gone(id)
   }, PARTY.sendMs)
+  // Closing the tab says goodbye at once; without it, the others notice after PARTY.staleMs.
+  addEventListener('pagehide', () => send({ t: 'bye', id: me.id }))
 }
 
 /** Sabotage charges: one per checkpoint saved, up to PARTY.chargesMax. */

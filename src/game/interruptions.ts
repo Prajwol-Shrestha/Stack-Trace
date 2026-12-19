@@ -12,7 +12,7 @@ type Kind = 'ping' | 'breach' | 'cookie' | 'powerCut' | 'huddle' | 'standup' | '
 const KINDS: Kind[] = ['ping', 'breach', 'cookie', 'powerCut', 'huddle', 'standup']
 const DAY_KINDS: Kind[] = ['rateLimit', 'twoFactor', 'prodAlert'] // only on days whose level lists them
 
-const PINGS = ['quick call? 🙏', 'got 2 mins?', 'any update on the button?', 'just checking in 👀', 'can you join standup? only 5 mins']
+const PINGS = ['hey', 'quick call? 🙏', 'got 2 mins?', 'any update on the button?', 'just checking in 👀', 'per my last message 🙂', 'client is asking again 👀', 'can you join standup? only 5 mins']
 const BREACHES = [
   'Security notice: your data may have been involved in an incident. We take your security seriously.',
   'Action required: reset your password (again).',

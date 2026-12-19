@@ -71,6 +71,9 @@ export const PARTY = {
   nameMax: 12, // characters
   chargesMax: 2, // sabotage charges you can hold; one per checkpoint saved
   reconnectMs: 2000, // online: wait this long before reconnecting to the relay
+  newsMs: 4000, // "Asha joined the room" shows this long
+  newsMax: 5, // and only the latest few
+  quietJoinsMs: 2500, // after the page loads: everyone already in the room appears now, so no "joined" for them
 } as const
 
 // Random interruptions, like a real day. Times are run time, so the schedule carries across respawns.
