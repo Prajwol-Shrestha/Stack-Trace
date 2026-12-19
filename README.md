@@ -26,26 +26,6 @@ pnpm build      # type-check and production build
 pnpm lint
 ```
 
-## Status
-
-| Milestone | |
-|---|---|
-| 1. Movement | ✅ |
-| 2. Crashes, checkpoints, results | ✅ |
-| 3. Traps | ✅ |
-| 4. Level 1 and polish | ✅ |
-| 5. Tune Monday | skipped: kept as is |
-| 6. A random day: trap slots shuffled per run, random interruptions (on Monday) | ✅ |
-| 7. The week loop (day transitions, carry-over, save, retro) | ✅ |
-| 8. Tuesday: monsoon, Estimate bridge, puddles, coffee, meeting rooms | ✅ |
-| 9. Wednesday: the AI feed, hallucinated road, deprecated platforms, 429s | ✅ |
-| 10. Thursday: night office, the 4,000-line PR, flaky tests, leaked keys, typosquats | ✅ |
-| 11. Friday: power cut, production down, the 99% bridge, it's DNS | ✅ |
-| 12. Weekend (bonus, after the retro): on call on a trek, monkeys, a rope bridge | ✅ |
-| Tuning passes 1 to 7: hidden traps on the calm road, burnout, fake finishes, traps that change by day | ✅ |
-| Party mode on the same Wi-Fi: rooms, ghosts, pranks | ✅ |
-| Code traps: off-by-one, infinite loop, format on save, git rebase | ✅ |
-
 ## Docs
 
 - [PLAN.md](PLAN.md): game design, worlds, traps, milestones
@@ -54,9 +34,9 @@ pnpm lint
 - [docs/writing-jokes.md](docs/writing-jokes.md): the bar every joke has to clear
 - [docs/testing.md](docs/testing.md): how changes are verified, and the bot that plays every day
 
-## Built with AI
+## How it was made
 
-This game is built with [Claude Code](https://claude.com/claude-code), one milestone at a time, with a human playtesting between milestones. [CLAUDE.md](CLAUDE.md) holds the rules the agent works by, and [AGENTS.md](AGENTS.md) points other agents to the same rules.
+I designed the game: the week and its story, every trap and joke, and the rules each trap has to follow (a tell, learnable after one crash, always beatable), and playtested it. Most of the code was written with [Claude Code](https://claude.com/claude-code), working from the rules in [CLAUDE.md](CLAUDE.md); a bot that plays every day across many random layouts checks that each one can still be beaten.
 
 ## Stack
 

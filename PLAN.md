@@ -323,7 +323,7 @@ Done when: it can be finished on desktop and on a phone in landscape.
 ### 5. Tune Monday
 Playtest notes become changes: jump feel, trap timings, checkpoint spacing, readability of tells, sound and shake levels. Numbers change in `config.ts`, layout in the level JSON.
 Done when: Monday feels fair and funny to a first-time player.
-*Skipped: Monday is kept as it is. A developer's day isn't tuned either.*
+*Done after the tuning passes: Monday is the first impression, so it lost half its ambush spots, including both before the first checkpoint. The meanness starts Wednesday.*
 
 ### 6. A random day (on Monday)
 - Seed in `Run` and a small seeded random function; same seed, same day
