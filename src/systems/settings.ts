@@ -7,6 +7,9 @@ export interface Settings {
 
 const KEY = 'stack-trace:settings:v1'
 
+/** Phones and tablets: touch buttons show, keyboard hints hide. Lives here, not in input.ts, so the title screen doesn't pull in Phaser. */
+export const isTouch = typeof matchMedia === 'function' && matchMedia('(any-pointer: coarse)').matches
+
 function load(): Settings {
   const reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
   const defaults: Settings = { muted: false, shake: !reduced }

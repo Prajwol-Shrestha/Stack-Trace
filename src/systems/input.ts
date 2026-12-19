@@ -7,8 +7,7 @@ export interface InputState {
   restart: boolean
 }
 
-/** Phones and tablets: touch buttons show, keyboard hints hide. */
-export const isTouch = typeof matchMedia === 'function' && matchMedia('(any-pointer: coarse)').matches
+export { isTouch } from './settings'
 
 /** Held by the on-screen buttons (ui/Touch.tsx). restart is a press: the reader clears it. */
 export const touch = { left: false, right: false, jump: false, restart: false }

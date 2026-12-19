@@ -1,12 +1,15 @@
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import type { LevelResult } from './game/events'
 import { WEEK, WEEKEND } from './levels/week'
 import { finishDay, getWeek, newWeek, type WeekProgress } from './systems/save'
 import { Brief } from './ui/Brief'
 import { DayChange } from './ui/DayChange'
-import { Game } from './ui/Game'
 import { Retro } from './ui/Retro'
 import { Title } from './ui/Title'
+
+// Phaser is most of the download: load it only when a day starts, while the day card and the PM's brief play.
+const loadGame = () => import('./ui/Game')
+const Game = lazy(() => loadGame().then((m) => ({ default: m.Game })))
 
 type Screen =
   | { name: 'title' }
@@ -25,7 +28,7 @@ export default function App() {
   const [screen, setScreen] = useState<Screen>({ name: 'title' })
   const [week, setWeek] = useState(getWeek)
   const toTitle = () => setScreen({ name: 'title' })
-  const startDay = (day: number) => setScreen({ name: 'story', day, walkHome: false })
+  const startDay = (day: number) => (void loadGame(), setScreen({ name: 'story', day, walkHome: false }))
 
   switch (screen.name) {
     case 'title':
@@ -47,18 +50,20 @@ export default function App() {
       const last = day === WEEK.length - 1
       const bonus = day === WEEK.length
       return (
-        <Game
-          key={day}
-          level={DAYS[day].level}
-          carried={carriedInto(day, week)}
-          onComplete={(r: LevelResult) => setWeek(finishDay(DAYS[day].id, { crashes: r.crashes, timeMs: r.timeMs }))}
-          next={
-            bonus
-              ? { label: 'Back to title', go: toTitle }
-              : { label: last ? 'Sprint Retro' : WEEK[day + 1].name, go: () => setScreen(last ? { name: 'retro' } : { name: 'story', day: day + 1, walkHome: true }) }
-          }
-          onExit={toTitle}
-        />
+        <Suspense fallback={null}>
+          <Game
+            key={day}
+            level={DAYS[day].level}
+            carried={carriedInto(day, week)}
+            onComplete={(r: LevelResult) => setWeek(finishDay(DAYS[day].id, { crashes: r.crashes, timeMs: r.timeMs }))}
+            next={
+              bonus
+                ? { label: 'Back to title', go: toTitle }
+                : { label: last ? 'Sprint Retro' : WEEK[day + 1].name, go: () => setScreen(last ? { name: 'retro' } : { name: 'story', day: day + 1, walkHome: true }) }
+            }
+            onExit={toTitle}
+          />
+        </Suspense>
       )
     }
     case 'retro':

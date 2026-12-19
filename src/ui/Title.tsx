@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { WEEK } from '../levels/week'
-import { isTouch } from '../systems/input'
+import { isTouch } from '../systems/settings'
 import { buildNumber, dailySeed, fixedSeed, playBuild } from '../systems/random'
 import { partyAvailable, room } from '../systems/party'
 import type { WeekProgress } from '../systems/save'

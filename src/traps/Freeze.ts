@@ -1,5 +1,6 @@
 import { TILE, TRAPS } from '../config'
 import type { TrapDef } from '../levels/level'
+import { settings } from '../systems/settings'
 import { play } from '../systems/sound'
 import { Trap, type TrapContext } from './Trap'
 
@@ -39,7 +40,7 @@ export class Freeze extends Trap {
         this.scene.tweens.killTweensOf(block)
         block.y = ground - TILE / 2
         play('drop')
-        this.scene.cameras.main.shake(80, 0.004)
+        if (settings().shake) this.scene.cameras.main.shake(80, 0.004)
         label.setVisible(true)
         shadow.destroy()
         this.solid(cx, ground - 14, 26, 28, () => this.ctx.crash('freeze'))

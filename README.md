@@ -4,6 +4,8 @@
 
 **[▶ Play it](https://stack-trace.shresthaprajwol.com.np/)** · A browser troll platformer about developer life in Kathmandu. You're a developer trying to ship one release across a single sprint week, and the level lies to you the whole way. Every death is a crash with its own stack trace. Every trap is something a working developer has actually lived through.
 
+![Monday: a blocker cow, a creaking water tank and the climb over the rooftops](docs/gameplay.gif)
+
 ## How it plays
 
 Five days, Monday to Friday, one level each, plus a bonus weekend. Each day's road to the office is full of things that look harmless: a cow that never moves, a "DONE" flag that isn't deployed, a progress bar stuck at 99%, a bridge that `npm install`s itself and fails on the last plank, a road stuck in `while (true)`. Every crash tells you what got you, and your first crash to each trap shows a hint. Crashes carry over through the week, and the developer gets rounder with each one.

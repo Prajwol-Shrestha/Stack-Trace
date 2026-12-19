@@ -1,6 +1,7 @@
 import Phaser from 'phaser'
 import { TILE, TRAPS } from '../config'
 import type { TrapDef } from '../levels/level'
+import { settings } from '../systems/settings'
 import { play } from '../systems/sound'
 import { Trap, type TrapContext } from './Trap'
 
@@ -35,7 +36,7 @@ export class ProdDown extends Trap {
     }
     this.onTrigger(() => {
       play('siren')
-      this.scene.cameras.main.flash(this.param(TRAPS.prodDown, 'flashMs'), 200, 30, 30)
+      if (settings().shake) this.scene.cameras.main.flash(this.param(TRAPS.prodDown, 'flashMs'), 200, 30, 30)
       this.say((def.x + 2) * TILE, top - 40, '🚨 PROD IS DOWN · don’t stop', '#ff8b80')
     })
 

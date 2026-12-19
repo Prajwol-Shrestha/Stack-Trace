@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { STORY } from '../config'
 import { WEEK, type Day } from '../levels/week'
-import { isTouch } from '../systems/input'
+import { isTouch } from '../systems/settings'
 
 /**
  * Between days: walk home at night, the late commit, the clock flips to 09:00, then the day's title card.

@@ -1,6 +1,7 @@
 import Phaser from 'phaser'
 import { TILE, TRAPS } from '../config'
 import type { TrapDef } from '../levels/level'
+import { settings } from '../systems/settings'
 import { play } from '../systems/sound'
 import { Trap, type TrapContext } from './Trap'
 
@@ -63,7 +64,7 @@ export class Tank extends Trap {
       this.falling = undefined
       this.landed = true
       play('drop')
-      this.scene.cameras.main.shake(90, 0.005)
+      if (settings().shake) this.scene.cameras.main.shake(90, 0.005)
       this.solid(this.cx, this.ground - 15, 24, 30) // it's in the road now: jump it
       this.flood()
       return
