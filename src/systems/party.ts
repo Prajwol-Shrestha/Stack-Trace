@@ -1,6 +1,8 @@
-// Party mode (LAN): everyone in the same room plays the same build and sees the others as ghosts,
-// and can sabotage them. The relay is the dev server's own WebSocket (the party plugin in
-// vite.config.ts), so it only exists under `pnpm party` (or `pnpm dev`); the deployed build has no party.
+// Party mode: everyone in the same room plays the same build and sees the others as ghosts,
+// and can sabotage them. Messages go through a relay, one of two:
+//   online: the Cloudflare relay (relay/index.js) at VITE_PARTY_URL, when the build sets it;
+//   LAN: the dev server's own WebSocket (the party plugin in vite.config.ts), under `pnpm party`.
+// Neither runs the game; they pass messages along. Without either, there's no party.
 import { PARTY } from '../config'
 import { buildNumber, hash16 } from './random'
 
@@ -18,12 +20,15 @@ export interface Peer {
 type Msg = ({ t: 'state' } & Omit<Peer, 'seen'>) | { t: 'sabotage'; name: string; to?: string } // to: one player's id, or everyone
 
 const hot = import.meta.hot
-/** A relay to talk through: only when served by Vite. */
-export const partyAvailable = !!hot
+const relayUrl: string | undefined = import.meta.env.VITE_PARTY_URL
+/** A relay to talk through: online, or the dev server's. */
+export const partyAvailable = !!(relayUrl || hot)
+/** Online (anyone, anywhere) or only on this Wi-Fi: what the title screen tells you. */
+export const partyOnline = !!relayUrl
 
 /** This tab's room code, from `?party=ABCD` (the room's build comes with it, as `?build=`). */
 const params = new URLSearchParams(location.search)
-export const room: string | null = (hot && params.get('party')?.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4)) || null
+export const room: string | null = (partyAvailable && params.get('party')?.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4)) || null
 
 const NAME_KEY = 'stack-trace:name'
 export function partyName(): string {
@@ -66,13 +71,40 @@ export const peers = new Map<string, Peer>()
 let onSabotage: ((from: string) => void) | null = null
 export const setSabotageHandler = (fn: typeof onSabotage) => void (onSabotage = fn)
 
-const send = (msg: Msg) => hot!.send('party:msg', { room, msg })
+let send: (msg: Msg) => void = () => {}
 
-if (hot && room) {
-  hot.on('party:msg', (msg: Msg) => {
-    if (msg.t === 'state') peers.set(msg.id, { ...msg, seen: performance.now() })
-    else if (!msg.to || msg.to === me.id) onSabotage?.(msg.name)
-  })
+/** What the others send, checked first: online, anyone can send anything. Bad messages are dropped. */
+function receive(data: unknown): void {
+  const m = data as Record<string, unknown> | null
+  if (!m || typeof m !== 'object') return
+  const text = (v: unknown, max: number) => (typeof v === 'string' ? v.slice(0, max) : '')
+  const num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : 0)
+  if (m.t === 'state' && typeof m.id === 'string') {
+    const id = text(m.id, 12)
+    peers.set(id, { id, name: text(m.name, PARTY.nameMax) || 'dev', level: text(m.level, 40), x: num(m.x), y: num(m.y), flip: m.flip === true, crashes: num(m.crashes), done: m.done === true, seen: performance.now() })
+  } else if (m.t === 'sabotage' && (m.to === undefined || m.to === me.id)) onSabotage?.(text(m.name, PARTY.nameMax) || 'dev')
+}
+
+/** The online relay: one WebSocket to this room, reconnected if it drops (Wi-Fi blips, a laptop waking up). */
+function connect(url: string): void {
+  const ws = new WebSocket(`${url}/room/${room}`)
+  send = (msg) => ws.readyState === WebSocket.OPEN && ws.send(JSON.stringify(msg))
+  ws.onmessage = (e) => {
+    try {
+      receive(JSON.parse(String(e.data)))
+    } catch {
+      // not JSON: ignore it
+    }
+  }
+  ws.onclose = () => setTimeout(() => connect(url), PARTY.reconnectMs)
+}
+
+if (room) {
+  if (relayUrl) connect(relayUrl)
+  else {
+    hot!.on('party:msg', receive)
+    send = (msg) => hot!.send('party:msg', { room, msg })
+  }
   setInterval(() => {
     send({ t: 'state', ...me })
     for (const [id, p] of peers) if (performance.now() - p.seen > PARTY.staleMs) peers.delete(id)

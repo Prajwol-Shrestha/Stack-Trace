@@ -70,6 +70,7 @@ export const PARTY = {
   ghostLerp: 0.3, // per frame toward the last position heard: smooth at 10 updates a second
   nameMax: 12, // characters
   chargesMax: 2, // sabotage charges you can hold; one per checkpoint saved
+  reconnectMs: 2000, // online: wait this long before reconnecting to the relay
 } as const
 
 // Random interruptions, like a real day. Times are run time, so the schedule carries across respawns.

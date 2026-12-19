@@ -10,6 +10,7 @@ Guidance for AI coding agents (Claude Code and others) working in this repositor
 pnpm install      # pnpm only; there is a pnpm-lock.yaml
 pnpm dev          # Vite dev server on http://localhost:5173
 pnpm party        # the same, on the LAN: party mode (rooms, ghosts, sabotage)
+pnpm relay        # the online party relay (relay/), locally on :8787; relay:deploy puts it on Cloudflare
 pnpm build        # tsc -b (strict) + vite build. Must pass before every commit.
 pnpm lint         # oxlint. Must be clean.
 ```
@@ -18,7 +19,7 @@ There are no unit tests by design. Verification is the build, a clean console, a
 
 ## Stack
 
-React 19 + Vite + TypeScript (strict) + Phaser 4. No backend, no accounts, no other frameworks or runtime dependencies. Party mode (LAN) relays through the dev server's own WebSocket (the plugin in vite.config.ts); the deployed build has no party. Ask before adding a dependency.
+React 19 + Vite + TypeScript (strict) + Phaser 4. No backend, no accounts, no other frameworks or runtime dependencies. Party mode relays messages, never runs the game: online through `relay/` (a Cloudflare Worker + one Durable Object per room, set by `VITE_PARTY_URL` at build time), on a LAN through the dev server's own WebSocket (the plugin in vite.config.ts). Without either, there's no party. Ask before adding a dependency.
 
 Phaser 4 differs from Phaser 3 in places. Before using a Phaser API, check the installed docs: `node_modules/phaser/skills/<topic>/SKILL.md` (physics-arcade, tilemaps, input-keyboard-mouse-touch, scale-and-responsive, tweens, ...).
 
@@ -39,8 +40,9 @@ src/
   entities/Player.ts   Movement, coyote time, jump buffer, knee tracking, squash/stretch
   traps/               Trap base class, one file per trap, index.ts registry
   levels/              week.ts (the days, in order), level.ts (format + loader), slots.ts (random trap slots per run), *.json levels
-  systems/             input.ts (keyboard + touch), save.ts (bests, week progress) and settings.ts (localStorage), sound.ts (Web Audio blips), random.ts (seeded), party.ts (LAN rooms: peers, sabotage)
+  systems/             input.ts (keyboard + touch), save.ts (bests, week progress) and settings.ts (localStorage), sound.ts (Web Audio blips), random.ts (seeded), party.ts (rooms, online or LAN: peers, sabotage)
   dev/bot.js           The test bot (dev only, loads with ?bot): plays every day across many builds
+relay/                 The online party relay (Cloudflare Worker + Durable Object), deployed on its own
 docs/                  architecture, levels, writing jokes, testing
 PLAN.md                Design: the week (one level per day), story, traps, surprises, milestones
 ```

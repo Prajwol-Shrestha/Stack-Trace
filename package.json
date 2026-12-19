@@ -6,6 +6,8 @@
   "scripts": {
     "dev": "vite",
     "party": "vite --host",
+    "relay": "wrangler dev -c relay/wrangler.jsonc",
+    "relay:deploy": "wrangler deploy -c relay/wrangler.jsonc",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "preview": "vite preview"
@@ -26,6 +28,7 @@
     "babel-plugin-react-compiler": "^1.0.0",
     "oxlint": "^1.97.0",
     "typescript": "~7.0.2",
-    "vite": "^8.4.3"
+    "vite": "^8.4.3",
+    "wrangler": "^4.176.0"
   }
 }

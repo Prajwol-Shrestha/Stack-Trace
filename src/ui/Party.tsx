@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react'
 import { PARTY } from '../config'
-import { joinParty, leaveParty, me, partyName, peers, room, sabotage, sabotageCharges } from '../systems/party'
+import { joinParty, leaveParty, me, partyName, partyOnline, peers, room, sabotage, sabotageCharges } from '../systems/party'
 import { usePoll } from './usePoll'
 
 const readPeers = () => [...peers.values()]
 const readCharges = () => sabotageCharges()
 
-/** On the title screen (only under `pnpm party`): host or join a room, or see who's in yours. */
+/** On the title screen (when there's a relay: online, or under `pnpm party`): host or join a room, or see who's in yours. */
 export function PartyPanel() {
   const [name, setName] = useState(partyName)
   const [code, setCode] = useState('')
@@ -20,7 +20,7 @@ export function PartyPanel() {
           🎉 Room <code className="party-code">{room}</code> · {names.length} playing
         </p>
         <p className="party-names">{names.join(', ')}</p>
-        <p className="party-help">Friends on the same Wi-Fi: open this same address and join with code <b>{room}</b>. Everyone gets the same traps. Each checkpoint you reach lets you prank another player.</p>
+        <p className="party-help">{partyOnline ? 'Friends anywhere: open this game' : 'Friends on the same Wi-Fi: open this same address'} and join with code <b>{room}</b>. Everyone gets the same traps. Each checkpoint you reach lets you prank another player.</p>
         <button onClick={leaveParty}>Leave room</button>
       </div>
     )

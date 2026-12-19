@@ -16,7 +16,7 @@ Five days, Monday to Friday, one level each, plus a bonus weekend. Each day's ro
 
 **Daily challenge:** the same layout for everyone today. Finish a day and hit **Share** to copy your result and a link that plays the exact same layout.
 
-**Play with friends (same Wi-Fi):** one person runs `pnpm party` and shares the *Network* address it prints. Everyone opens it, opens **Play with friends**, types a name, and one of you creates a room; the others join with its 4-letter code. Everyone gets the same traps, and you see the others as see-through runners with their names and crash counts. Every checkpoint you reach earns a prank: click a name (or press its number) to hit that player, or 😈 / **Q** to hit everyone else. The pranks come in turn: a surprise call, a power cut, an API limit that stops you jumping, a swapped keyboard, a slow laptop, a cookie banner at head height. Each waits until it's fair (or becomes a call after 5 s). This needs the dev server, so it isn't on the deployed site.
+**Play with friends:** open **Play with friends**, types a name, and one of you creates a room; the others join with its 4-letter code. Everyone gets the same traps, and you see the others as see-through runners with their names and crash counts. Every checkpoint you reach earns a prank: click a name (or press its number) to hit that player, or 😈 / **Q** to hit everyone else. The pranks come in turn: a surprise call, a power cut, an API limit that stops you jumping, a swapped keyboard, a slow laptop, a cookie banner at head height. Each waits until it's fair (or becomes a call after 5 s). Online, messages go through a small relay on Cloudflare (`relay/`); on your own Wi-Fi, `pnpm party` works with no relay: share the *Network* address it prints.
 
 ## Run it
 
@@ -24,6 +24,7 @@ Five days, Monday to Friday, one level each, plus a bonus weekend. Each day's ro
 pnpm install
 pnpm dev        # http://localhost:5173
 pnpm party      # the same, on your Wi-Fi, for playing with friends
+pnpm relay      # the online party relay, locally (http://localhost:8787)
 pnpm build      # type-check and production build
 pnpm lint
 ```
@@ -42,4 +43,4 @@ I designed the game: the week and its story, every trap and joke, and the rules 
 
 ## Stack
 
-React 19, Vite, TypeScript (strict), Phaser 4. All art is drawn in code. No backend (party mode relays through the Vite dev server).
+React 19, Vite, TypeScript (strict), Phaser 4. All art is drawn in code. No game server: online party mode passes messages through a Cloudflare Worker with a Durable Object per room (`relay/`, about 50 lines); on a LAN, through the Vite dev server.

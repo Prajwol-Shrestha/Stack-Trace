@@ -81,7 +81,14 @@ Change a key's version suffix if its shape changes.
 
 ## Party mode
 
-Only in dev (`pnpm party` is `vite --host`). There is no game server: a small plugin in `vite.config.ts` relays `party:msg` messages over the dev server's own WebSocket (the one hot reload uses) to everyone else in the same room. The client side is `systems/party.ts`, through `import.meta.hot`, which is undefined in a production build, so the deployed site has no party mode at all.
+There is no game server: each browser runs its own game, and a relay passes messages to everyone else in the same room. `systems/party.ts` picks one of two:
+
+- **Online:** when the build sets `VITE_PARTY_URL` (e.g. `wss://stack-trace-party.<you>.workers.dev`), one WebSocket to `relay/`, a Cloudflare Worker. The Worker reads the room code from `/room/ABCD` and hands the connection to that room's **Durable Object**: one object per code, worldwide, holding the room's connections and forwarding each message to the rest. It hibernates between messages, so a quiet room costs nothing. Limits, since anyone can connect: 8 players a room, 600 characters a message, 30 messages a second a player, and only the game's own pages (`ORIGINS` in `relay/wrangler.jsonc`). The client checks every incoming message's shape before using it, and reconnects after `PARTY.reconnectMs` if the connection drops.
+- **LAN:** under `pnpm party` (`vite --host`) with no relay set, a small plugin in `vite.config.ts` relays `party:msg` over the dev server's own WebSocket (the one hot reload uses), through `import.meta.hot`.
+
+Without either (a production build with no `VITE_PARTY_URL`), there's no party panel.
+
+**Putting the relay online:** a free Cloudflare account, then `pnpm wrangler login` once and `pnpm relay:deploy`. It prints the relay's address; build the site with `VITE_PARTY_URL=wss://<that address>` (the host's build settings, or a `.env.production`), and add the site's address to `ORIGINS` if it moves.
 
 - **Room:** joining puts `?party=CODE&build=<hash of CODE>&name=X` in the URL and reloads, so everyone in a room plays the same layout and the name survives two tabs sharing one `localStorage`.
 - **Ghosts:** each client sends its position every `PARTY.sendMs`. `game/ghosts.ts` draws the others on the same level, see-through, with name and crash count, and drops anyone not heard from in `PARTY.staleMs`.

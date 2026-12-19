@@ -1,0 +1,13 @@
+// Cloudflare config for the party relay (relay/index.js). `pnpm relay` runs it locally, `pnpm relay:deploy` puts it online.
+{
+  "name": "stack-trace-party",
+  "main": "index.js",
+  "compatibility_date": "2026-12-01",
+  "durable_objects": { "bindings": [{ "name": "ROOMS", "class_name": "Room" }] },
+  // SQLite-backed Durable Objects are the kind the free plan includes.
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Room"] }],
+  "vars": {
+    // Pages allowed to connect: the live site, and the dev server for testing.
+    "ORIGINS": "https://stack-trace.shresthaprajwol.com.np,http://localhost:5173"
+  }
+}
