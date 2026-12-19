@@ -8,6 +8,8 @@ export interface CrashInfo {
   crashes: number
   /** The tell, the first time this cause ever gets you (see HINTS). */
   hint?: string
+  /** The same thing got you again: an issue-tracker status (see triage in crashes.ts). */
+  triage?: string
 }
 
 export interface LevelResult {

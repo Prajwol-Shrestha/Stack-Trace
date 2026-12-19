@@ -254,6 +254,7 @@ function CrashCard({ crash }: { crash: CrashInfo }) {
   return (
     <div className="hud-trace" role="alert" style={{ animationDelay: `0s, 0s, ${(crash.hint ? CRASH_HINT_MS : CRASH_TOAST_MS) - 500}ms` }}>
       <div className="hud-trace-head">✗ BUILD CRASHED · #{crash.crashes}</div>
+      {crash.triage && <div className="hud-trace-triage">{crash.triage}</div>}
       <div className="hud-trace-error">{first.slice(0, at)}</div>
       <div className="hud-trace-message">{first.slice(at + 2)}</div>
       <pre>{frames.join('\n')}</pre>

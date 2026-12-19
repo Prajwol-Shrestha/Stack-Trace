@@ -11,7 +11,7 @@ import { newSeed } from '../systems/random'
 import { createTrap } from '../traps'
 import type { Trap } from '../traps/Trap'
 import { BELLY_STAGES, COWORK_LAYER, LAYERS, OFFICE_LAYER, PALETTE, TREK_LAYER, makeArt } from './art'
-import { HINTS, stackTrace, type CrashCause } from './crashes'
+import { HINTS, stackTrace, triage, type CrashCause } from './crashes'
 import { emit } from './events'
 import { Interruptions } from './interruptions'
 import { Ghosts } from './ghosts'
@@ -27,6 +27,7 @@ export interface Run {
   interrupts: number // how many interruptions have happened (index of the next one)
   lastInterruptMs: number
   seen?: string[] // traps reached this run ("x,y"): Works on My Machine turns on the second time
+  streak?: { cause: string; since: number; count: number } // the same thing killing you again: the crash card triages it
 }
 
 export const newRun = (carried = 0, seed = newSeed()): Run => ({ crashes: 0, carried, checkpoint: -1, timeMs: 0, seed, interrupts: 0, lastInterruptMs: -Infinity })
@@ -245,9 +246,12 @@ export class LevelScene extends Phaser.Scene {
     if (settings().shake) this.cameras.main.shake(CRASH.shakeMs, CRASH.shakeIntensity)
 
     const tile: Tile = [Math.floor(this.player.x / TILE), Math.floor(this.player.y / TILE)]
+    const s = this.run.streak
+    this.run.streak = s?.cause === cause ? { ...s, count: s.count + 1 } : { cause, since: this.run.crashes, count: 1 }
     emit(this.game, 'crash', {
       trace: stackTrace(cause, this.run.crashes, this.level.id, tile, this.run.checkpoint),
       crashes: this.run.crashes,
+      triage: triage(this.run.streak.count, this.run.streak.since),
       hint: HINTS[cause] && firstCrash(cause) ? HINTS[cause] : undefined,
     })
     const belly = bellyStage(this.run.carried + this.run.crashes)

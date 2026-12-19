@@ -22,6 +22,7 @@ const MESSAGES: Record<CrashCause, [error: string, message: string][]> = {
     ['WontFixError', 'rebar reported in 2016. Closed: works as intended.'],
     ['ScopeCreepException', 'started as one floor. The rebar is for floors 2 to 6.'],
     ["SkillIssue", "the rebar was visible. It has been visible since 2014."],
+    ["ItsTemporary", "temporary since 2014. Nothing is more permanent."],
   ],
   knees: [
     ['KneeError', 'ten years of sitting, one drop too many'],
@@ -59,6 +60,7 @@ const MESSAGES: Record<CrashCause, [error: string, message: string][]> = {
     ['ConfidentlyWrongError', '"Great question! Yes, the road continues." It did not.'],
     ["ContextWindowExceeded", "the road went on, but the model ran out of tokens"],
     ["ApologyLoop", "\"You're absolutely right! Here is the corrected road:\""],
+    ["SuggestedByAI", "\"the AI suggested it.\" Nobody read it. Including the AI."],
   ],
   deprecated: [
     ['DeprecationWarning', 'this platform is no longer supported. Neither are you.'],
@@ -86,6 +88,7 @@ const MESSAGES: Record<CrashCause, [error: string, message: string][]> = {
     ['UndocumentedBehavior', 'that door was holding up the billing system'],
     ["YouHadOneJob", "the one rule in this codebase: not that one"],
     ["GitBlameError", "git blame says you wrote it. In 2019. You don't remember."],
+    ["DontReinventTheWheel", "used a wheel from 2009 instead. It came off."],
   ],
   typosquat: [
     ["TyposquatError", "installed left-padd. It installed a crypto miner."],
@@ -192,6 +195,8 @@ const MESSAGES: Record<CrashCause, [error: string, message: string][]> = {
     ['TicketReopened', 'PM: "great work! one tiny thing" (it was not tiny)'],
     ['MovedGoalpost', 'the finish line moved in sprint review. Nobody told you.'],
     ["SubtaskExplosion", "the ticket said \"small\". It had 14 subtasks."],
+    ["OneLinerEstimate", "\"it's just a one-liner.\" It was 400 lines and a migration."],
+    ["BugReport", "bug report: \"it doesn't work\". Priority: urgent. Steps: none."],
   ],
   burnout: [
     ["BurnoutException", "47 days without leave. Your body applied for you."],
@@ -321,6 +326,23 @@ export const HINTS: Partial<Record<CrashCause, string>> = {
   quickCall: '"PM is typing…" means a call on your next jump. Know where you\'ll land.',
   npm: 'The last plank fails, then audit fix removes the rest. Jump the gap early.',
   merge: 'One door has no floor, and it changes per build. Hop over its floor.',
+}
+
+/**
+ * The same thing killing you again, triaged like the bug it is. A different cause starts over.
+ * `since` is the crash number of the first one in the streak.
+ */
+const TRIAGE = [
+  (since: number) => `Duplicate of #${since}`,
+  () => 'Reopened. Again.',
+  () => 'Labels: good first issue',
+  () => '"Can\'t reproduce" · QA',
+  () => 'Moved to next sprint',
+  () => 'Closed: won\'t fix · works as intended',
+]
+export function triage(count: number, since: number): string | undefined {
+  if (count < 2) return undefined
+  return TRIAGE[Math.min(count - 2, TRIAGE.length - 1)](since)
 }
 
 /** One joke frame in every trace: the week's real call stack. */

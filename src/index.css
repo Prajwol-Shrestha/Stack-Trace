@@ -1029,6 +1029,7 @@ html { -webkit-text-size-adjust: 100%; }
 .hud.calm .hud-flash, .hud.calm .huddle-flash { display: none; }
 
 /* The tell, on the first crash of each kind. */
+.hud-trace-triage { margin-top: 0.35em; font: bold 0.78em/1.3 monospace; color: #ffcf73; letter-spacing: 0.02em; }
 .hud-trace-hint {
   margin: 0 0.8em 0.8em;
   padding: 0.5em 0.8em;
