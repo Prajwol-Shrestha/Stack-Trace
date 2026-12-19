@@ -20,7 +20,8 @@ export interface Peer {
 type Msg = ({ t: 'state' } & Omit<Peer, 'seen'>) | { t: 'sabotage'; name: string; to?: string } | { t: 'bye'; id: string } // to: one player's id, or everyone
 
 const hot = import.meta.hot
-const relayUrl: string | undefined = import.meta.env.VITE_PARTY_URL
+// https://… works too: a WebSocket to the same host is wss://… (older browsers won't convert it themselves).
+const relayUrl: string | undefined = (import.meta.env.VITE_PARTY_URL as string | undefined)?.replace(/^http/, 'ws').replace(/\/+$/, '')
 /** A relay to talk through: online, or the dev server's. */
 export const partyAvailable = !!(relayUrl || hot)
 /** Online (anyone, anywhere) or only on this Wi-Fi: what the title screen tells you. */
