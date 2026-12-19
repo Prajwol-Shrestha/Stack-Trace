@@ -12,6 +12,7 @@ const MESSAGES: Record<CrashCause, [error: string, message: string][]> = {
     ["SegmentationFault", "fell between two road segments. Core dumped (it was you)."],
     ["TypeError", "Cannot read properties of undefined (reading 'road')"],
     ["RTFM", "the docs mentioned the gap. Nobody reads the docs."],
+    ["ClosedAsDuplicate", "this pit already has an answer (2011, accepted, wrong)"],
   ],
   rebar: [
     ['UnfinishedFloorError', "rebar left out for the 'next floor', since 2014"],
@@ -61,6 +62,7 @@ const MESSAGES: Record<CrashCause, [error: string, message: string][]> = {
     ["ContextWindowExceeded", "the road went on, but the model ran out of tokens"],
     ["ApologyLoop", "\"You're absolutely right! Here is the corrected road:\""],
     ["SuggestedByAI", "\"the AI suggested it.\" Nobody read it. Including the AI."],
+    ["CopiedTheQuestion", "copied the code from the question, not the answer"],
   ],
   deprecated: [
     ['DeprecationWarning', 'this platform is no longer supported. Neither are you.'],
@@ -68,6 +70,7 @@ const MESSAGES: Record<CrashCause, [error: string, message: string][]> = {
     ['BreakingChangeError', 'the new version removed the floor. See migration guide (404).'],
     ['SunsetException', 'retired in 30 days. Today was day 30.'],
     ["MigrationGuideError", "the migration guide is a TODO. So was this floor."],
+    ["OutdatedAnswer", "top answer, 2,400 votes, uses an API removed in 2016"],
   ],
   flaky: [
     ['FlakyTestError', 'passed locally. Passed in CI. Failed under you.'],
@@ -139,6 +142,7 @@ const MESSAGES: Record<CrashCause, [error: string, message: string][]> = {
     ['ItWorkedYesterday', 'same code as last time. Different result. Welcome to prod.'],
     ["ShipYourMachine", "\"then we'll ship your machine.\" They did not."],
     ["CacheInvalidation", "cleared the cache. Hard refresh. Still a pit."],
+    ["WhatHaveYouTried", "\"What have you tried?\" Jumping. −2 votes, closed."],
   ],
   popup: [
     ["ForcedUpdateError", "installing update 1 of 47. Do not turn off your computer."],
@@ -157,6 +161,7 @@ const MESSAGES: Record<CrashCause, [error: string, message: string][]> = {
     ['DNSResolutionError', '"it can\u2019t be DNS" (it was DNS)'],
     ['SERVFAIL', 'hit by a DNS error. Propagation: up to 48 hours.'],
     ["TTLExpired", "the old record had a TTL of a day. You had a TTL of 0."],
+    ["NvmFixedIt", "same error, a thread from 2014. Last reply: \"nvm fixed it\""],
   ],
   sinkhole: [
     ["PipelineError", "dug up for a water pipe in 2019. Refill: next fiscal year."],
@@ -183,6 +188,7 @@ const MESSAGES: Record<CrashCause, [error: string, message: string][]> = {
     ['PeerDependencyError', 'bridge@2 requires road@^1. You were on road@0.'],
     ["NodeModulesBlackHole", "fell into node_modules. Nobody has reached the bottom."],
     ["NpmAudit", "68 vulnerabilities (12 critical). You were the 69th."],
+    ["WorksForMe", "only answer: \"works for me\". Accepted."],
   ],
   merge: [
     ["MergeConflict", "\"Accept Current Change\". It should have been Incoming."],
@@ -333,12 +339,15 @@ export const HINTS: Partial<Record<CrashCause, string>> = {
  * `since` is the crash number of the first one in the streak.
  */
 const TRIAGE = [
-  (since: number) => `Duplicate of #${since}`,
+  (since: number) => `Marked as duplicate of #${since}`,
   () => 'Reopened. Again.',
+  () => '"What have you tried?" · −2 votes',
   () => 'Labels: good first issue',
   () => '"Can\'t reproduce" · QA',
+  () => 'Closed: needs more focus',
   () => 'Moved to next sprint',
   () => 'Closed: won\'t fix · works as intended',
+  () => 'Locked: too many duplicates',
 ]
 export function triage(count: number, since: number): string | undefined {
   if (count < 2) return undefined
