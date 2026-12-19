@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { PARTY } from '../config'
+import { isTouch } from '../systems/settings'
 import { invite, inviteLink, joinParty, leaveParty, me, news, partyName, partyOnline, peers, relayConnected, room, sabotage, sabotageCharges } from '../systems/party'
 import { usePoll } from './usePoll'
 
@@ -50,7 +51,7 @@ export function PartyPanel() {
         </p>
         <p className="party-names">{connected ? names.join(', ') : 'connecting to the party server…'}</p>
         <PartyNews />
-        <p className="party-help">{partyOnline ? 'Send friends the invite link, or have them join with code' : 'Friends on the same Wi-Fi: open this same address and join with code'} <b>{room}</b>. Everyone gets the same traps. Each checkpoint you reach lets you prank another player.</p>
+        <p className="party-help">{partyOnline ? 'Send friends the invite link, or have them join with code' : 'Friends on the same Wi-Fi: open this same address and join with code'} <b>{room}</b>. Everyone gets the same traps. Each checkpoint you save earns a prank: in the level, {isTouch ? 'tap 😈 to prank everyone, or tap a name' : 'press Q to prank everyone, or a name\'s number'} to prank just them.</p>
         {partyOnline && <button onClick={shareInvite}>{invited || '🔗 Invite link'}</button>}
         <button onClick={leaveParty}>Leave room</button>
       </div>
@@ -113,6 +114,9 @@ export function PartyHud() {
       <button className="hud-btn" disabled={!charges || !others.length} onClick={(e) => (fire(), e.currentTarget.blur())} title="Sabotage everyone else (Q), or click a name. Save a checkpoint to earn one.">
         {sent !== null ? '😈 sent!' : `😈 ×${charges}`}
       </button>
+      {others.length > 0 && sent === null && (
+        <p className="party-tip">{!charges ? 'save a checkpoint to earn a prank' : isTouch ? 'tap 😈 for everyone, or a name' : 'Q: prank everyone · 1–9: just them'}</p>
+      )}
     </div>
   )
 }

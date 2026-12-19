@@ -1062,6 +1062,7 @@ html { -webkit-text-size-adjust: 100%; }
 .party-hud { position: absolute; top: 3.2em; right: 0.6em; display: flex; flex-direction: column; align-items: flex-end; gap: 0.3em; font: 12px/1.4 monospace; color: #c9c3e0; pointer-events: auto; }
 .party-hud ul { list-style: none; margin: 0; padding: 0.3em 0.5em; background: #0d0c1acc; border-radius: 6px; text-align: right; }
 .party-hud .muted { color: #8a84a8; }
+.party-tip { margin: 0; padding: 0.1em 0.5em; background: #0d0c1acc; border-radius: 6px; color: #8a84a8; font-size: 0.9em; }
 .party-hud .hud-btn:disabled { opacity: 0.4; }
 .party-hud li button { background: none; border: 0; padding: 0.1em 0; color: inherit; font: inherit; cursor: pointer; }
 .party-hud li button:hover:not(:disabled) { color: #ff8b80; }
