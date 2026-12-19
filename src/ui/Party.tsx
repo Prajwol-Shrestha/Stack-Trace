@@ -1,16 +1,34 @@
 import { useEffect, useState } from 'react'
 import { PARTY } from '../config'
-import { joinParty, leaveParty, me, partyName, partyOnline, peers, room, sabotage, sabotageCharges } from '../systems/party'
+import { invite, inviteLink, joinParty, leaveParty, me, partyName, partyOnline, peers, relayConnected, room, sabotage, sabotageCharges } from '../systems/party'
 import { usePoll } from './usePoll'
 
 const readPeers = () => [...peers.values()]
 const readCharges = () => sabotageCharges()
+const readConnected = () => relayConnected()
 
 /** On the title screen (when there's a relay: online, or under `pnpm party`): host or join a room, or see who's in yours. */
 export function PartyPanel() {
   const [name, setName] = useState(partyName)
-  const [code, setCode] = useState('')
+  const [code, setCode] = useState(invite ?? '')
+  const [invited, setInvited] = useState('') // what the invite button says once it's done
   const others = usePoll(readPeers, 500)
+  const connected = usePoll(readConnected, 500)
+  // The invite link: the share sheet on phones, the clipboard elsewhere (like the results card's Share).
+  const shareInvite = async () => {
+    const url = inviteLink()
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: 'Stack Trace', text: `Join my Stack Trace room ${room}`, url })
+        setInvited('✓ Sent')
+      } else {
+        await navigator.clipboard.writeText(url)
+        setInvited('✓ Link copied')
+      }
+    } catch {
+      // cancelled, or no clipboard: the code is on screen anyway
+    }
+  }
 
   if (room) {
     const names = [me.name, ...others.map((p) => p.name)]
@@ -19,8 +37,9 @@ export function PartyPanel() {
         <p>
           🎉 Room <code className="party-code">{room}</code> · {names.length} playing
         </p>
-        <p className="party-names">{names.join(', ')}</p>
-        <p className="party-help">{partyOnline ? 'Friends anywhere: open this game' : 'Friends on the same Wi-Fi: open this same address'} and join with code <b>{room}</b>. Everyone gets the same traps. Each checkpoint you reach lets you prank another player.</p>
+        <p className="party-names">{connected ? names.join(', ') : 'connecting to the party server…'}</p>
+        <p className="party-help">{partyOnline ? 'Send friends the invite link, or have them join with code' : 'Friends on the same Wi-Fi: open this same address and join with code'} <b>{room}</b>. Everyone gets the same traps. Each checkpoint you reach lets you prank another player.</p>
+        {partyOnline && <button onClick={shareInvite}>{invited || '🔗 Invite link'}</button>}
         <button onClick={leaveParty}>Leave room</button>
       </div>
     )

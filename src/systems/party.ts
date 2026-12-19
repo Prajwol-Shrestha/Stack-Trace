@@ -28,7 +28,12 @@ export const partyOnline = !!relayUrl
 
 /** This tab's room code, from `?party=ABCD` (the room's build comes with it, as `?build=`). */
 const params = new URLSearchParams(location.search)
-export const room: string | null = (partyAvailable && params.get('party')?.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4)) || null
+const code = (v: string | null) => v?.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4) || null
+export const room: string | null = (partyAvailable && code(params.get('party'))) || null
+/** A friend's invite (`?join=ABCD`): the code is filled in, you only add your name. */
+export const invite: string | null = (partyAvailable && code(params.get('join'))) || null
+/** The link that brings a friend here, to this room's join form. */
+export const inviteLink = () => `${location.origin}${location.pathname}?join=${room}`
 
 const NAME_KEY = 'stack-trace:name'
 export function partyName(): string {
@@ -49,6 +54,7 @@ export function joinParty(name: string, code?: string): void {
   const letters = 'ABCDEFGHJKLMNPQRSTUVWXYZ' // no I or O: it's read out loud across the office
   const roomCode = code?.toUpperCase() || Array.from({ length: 4 }, () => letters[Math.floor(Math.random() * letters.length)]).join('')
   const url = new URL(location.href)
+  url.searchParams.delete('join')
   url.searchParams.set('party', roomCode)
   url.searchParams.set('build', buildNumber(hash16(roomCode)))
   url.searchParams.set('name', name.trim().slice(0, PARTY.nameMax)) // per tab: two players on one machine keep their own
@@ -73,6 +79,10 @@ export const setSabotageHandler = (fn: typeof onSabotage) => void (onSabotage = 
 
 let send: (msg: Msg) => void = () => {}
 
+/** Online: whether the relay is connected right now (the LAN relay is always there while the page is). */
+let connected = !relayUrl
+export const relayConnected = () => connected
+
 /** What the others send, checked first: online, anyone can send anything. Bad messages are dropped. */
 function receive(data: unknown): void {
   const m = data as Record<string, unknown> | null
@@ -89,6 +99,7 @@ function receive(data: unknown): void {
 function connect(url: string): void {
   const ws = new WebSocket(`${url}/room/${room}`)
   send = (msg) => ws.readyState === WebSocket.OPEN && ws.send(JSON.stringify(msg))
+  ws.onopen = () => void (connected = true)
   ws.onmessage = (e) => {
     try {
       receive(JSON.parse(String(e.data)))
@@ -96,7 +107,10 @@ function connect(url: string): void {
       // not JSON: ignore it
     }
   }
-  ws.onclose = () => setTimeout(() => connect(url), PARTY.reconnectMs)
+  ws.onclose = () => {
+    connected = false
+    setTimeout(() => connect(url), PARTY.reconnectMs)
+  }
 }
 
 if (room) {

@@ -2,7 +2,7 @@ import { useEffect } from 'react'
 import { WEEK } from '../levels/week'
 import { isTouch } from '../systems/settings'
 import { buildNumber, dailySeed, fixedSeed, playBuild } from '../systems/random'
-import { partyAvailable, partyOnline, room } from '../systems/party'
+import { invite, partyAvailable, partyOnline, room } from '../systems/party'
 import type { WeekProgress } from '../systems/save'
 import { PartyPanel } from './Party'
 
@@ -91,7 +91,7 @@ export function Title({ week, onPlay, onNewWeek, onRetro, onWeekend }: { week: W
             (room ? (
               <PartyPanel />
             ) : (
-              <details className="party-box">
+              <details className="party-box" open={!!invite}>
                 <summary>🎉 Play with friends{partyOnline ? '' : ' on the same Wi-Fi'}</summary>
                 <PartyPanel />
               </details>
