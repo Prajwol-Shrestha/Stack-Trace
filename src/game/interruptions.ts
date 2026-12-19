@@ -19,7 +19,7 @@ const BREACHES = [
   'A vendor of a vendor was breached. You are fine. Probably.',
   'New sign-in from an unknown device. Was this you?',
 ]
-const HUDDLES = ['quick sync on the login button, 5 mins', 'can everyone see my screen?', 'hopping on to align 🙌', 'just a quick one before standup']
+const HUDDLES = ['quick sync on the login button, 5 mins', 'can everyone see my screen?', 'hopping on to align 🙌', 'just a quick one before standup', 'pairing? you drive, I\'ll watch 👀']
 const CALLS = ['Sprint Sync · camera on please 🙂', 'you\'re presenting next', 'can you hear me? I\'m on my phone', 'Login Button Alignment (recurring)']
 // What happens after you answer. {title} is the toast's header, {text} its line.
 const ACCEPTED = {
@@ -57,6 +57,8 @@ const STANDUP = [
   '"Let\'s keep it to 15 mins." (it is minute 31)',
   'PM: "quick round, one line each." Backend lead: 9 paragraphs.',
   'Someone is sharing the board. The board is from last sprint.',
+  'Update: "same as yesterday". Yesterday\'s was "same as Monday".',
+  '"Sorry, I was on mute" (8 minutes of talking to nobody)',
 ]
 const STANDUP_ENDS = ['Action item: another meeting.', '"Let\'s take the rest offline."', 'Ended on time. Nobody believes it.', 'Blocker noted. Blocker unchanged.']
 const CALL_LENGTHS = ['47:12', '1:02:33', '38:05', '58:41', '1:21:09']
@@ -76,8 +78,10 @@ const PROD_ALERTS = [
   'CPU 100% on prod-db-1. It was 100% yesterday too.',
   'Disk full on the log server. The logs are about the disk being full.',
   'Health check failing. The health check is also down.',
+  'Alert: "something is wrong". Runbook: "investigate".',
+  'Cert expires in 0 days. It sent 30 reminders to someone who left.',
 ]
-const LOADSHEDDING = ['Inverter beeping. Laptop at 12%.', 'Power back at 6 PM. Maybe.', 'Router died first. Of course.', 'Neighbour\'s generator just started.']
+const LOADSHEDDING = ['Inverter beeping. Laptop at 12%.', 'Power back at 6 PM. Maybe.', 'Router died first. Of course.', 'Neighbour\'s generator just started.', 'Hotspot on. 2 bars. 300 MB left.']
 
 /** When and what. Pure: the run's seed gives the same day every respawn. */
 function schedule(seed: number, kinds: Kind[]): { at: number; kind: Kind }[] {

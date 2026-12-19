@@ -5,7 +5,7 @@ import { formatTime } from './format'
 import type { NextStep } from './Game'
 
 // The review is always approved. That's the joke, and it's accurate.
-const REVIEWS = ['LGTM 👍', 'LGTM, ship it 🚀', 'lgtm', 'Approved. Looks fine on my machine.', 'LGTM (skimmed)']
+const REVIEWS = ['LGTM 👍', 'LGTM, ship it 🚀', 'lgtm', 'Approved. Looks fine on my machine.', 'LGTM (skimmed)', 'Approved ✅ (reviewed on mobile)', 'LGTM. nit: trailing whitespace', 'Approved while CI was still running 🟡']
 
 export function Results({ result, onRetry, next, onExit }: { result: LevelResult; onRetry: () => void; next: NextStep; onExit: () => void }) {
   const { crashes, timeMs, best, levelId, seed } = result
