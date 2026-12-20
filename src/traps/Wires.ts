@@ -10,6 +10,9 @@ import { Trap, type TrapContext } from './Trap'
  * been all day) and you're in it. Tell: the bundle hangs there, and it crackles as it drops.
  * Twist (params.drop = 1, some days): it's already sagging at head height, sparking. Walk up and the
  * other tie goes: the whole bundle drops onto the road. Walk under it (Monday's answer) and you're in it. Jump it.
+ * Variant (params.coil = -1 / 1, picked per run): it hangs high and stays there, but one tie snaps and
+ * that end's loose cable lands on the road under the first (-1) or last (1) tile. Hop the end (a short
+ * hop: there may be a pit right after); walk under the rest. Tell: "SNAP" and the end falling. Overrides the day's drop twist.
  * JSON: x, y = the first tile it spans (in the row you stand in).
  */
 export class Wires extends Trap {
@@ -20,15 +23,22 @@ export class Wires extends Trap {
   /** Public for the playtest bot: the drop twist, and the bundle down on the road. */
   readonly drop: boolean
   down = false
+  /** Read by the bot: the loose end on the road, hop it from here (px): a short hop, there may be a pit after. */
+  jumpAt?: number
+  readonly hop = true
+  private readonly coil: number
+  private readonly width: number
 
   constructor(ctx: TrapContext, def: TrapDef) {
     super(ctx, def)
     const W = TRAPS.wires
     const width = this.param(W, 'width') * TILE
+    this.width = width
     this.left = def.x * TILE
     this.ground = (def.y + 1) * TILE
     const high = this.param(W, 'highPx')
-    this.drop = this.param(W, 'drop') === 1
+    this.coil = Math.sign(this.param(W, 'coil'))
+    this.drop = this.param(W, 'drop') === 1 && !this.coil
     // Two concrete poles with crossarms, and the red danger sign every pole has (and everyone ignores).
     for (const px of [this.left - 5, this.left + width + 5]) {
       this.scene.add.rectangle(px, this.ground, 6, high + 34, 0x8a8d96).setOrigin(0.5, 1).setStrokeStyle(1, 0x55585f)
@@ -68,6 +78,7 @@ export class Wires extends Trap {
 
   update(): void {
     if (this.sagged) return
+    if (this.coil) return this.coilUpdate()
     const W = TRAPS.wires
     const body = this.player.body
     const dx = this.left - body.right
@@ -95,5 +106,46 @@ export class Wires extends Trap {
     this.scene.tweens.add({ targets: this.bundle, y: this.ground - lowPx - 10, duration: sagMs, ease: 'Bounce.easeOut' })
     // The live part arrives on the scene clock (rule 17): from just over your head up 10 px.
     this.scene.time.delayedCall(sagMs, () => this.liveZone(this.ground - lowPx - 5, 10, 0))
+  }
+
+  /** The loose end's spot on the road: under the first or the last tile of the span (inside its own spot). */
+  private get coilX(): number {
+    return this.coil < 0 ? this.left : this.left + this.width - TILE
+  }
+
+  private coilUpdate(): void {
+    const W = TRAPS.wires
+    const body = this.player.body
+    const dx = this.coilX - body.right
+    if (dx > this.param(W, 'coilRangePx') || !body.blocked.down) return
+    this.sagged = true
+    if (dx < this.param(W, 'coilMinPx')) return // too close to see it land: it holds
+    this.ctx.triggered()
+    play('drop')
+    const poleX = this.coil < 0 ? this.left - 5 : this.left + this.width + 5
+    const topY = this.ground - this.param(W, 'highPx') - 22
+    this.say(poleX, topY - 8, 'bzzt… SNAP', '#ffe66d')
+    // The loose end: a cable from the crossarm, its end swinging down onto the road.
+    const g = this.scene.add.graphics()
+    const end = { x: poleX, y: topY }
+    const to = { x: this.coilX + TILE / 2, y: this.ground - 4 }
+    const draw = () => {
+      g.clear()
+      g.lineStyle(6, 0xffe66d, 0.35).lineBetween(poleX, topY, end.x, end.y)
+      g.lineStyle(3, 0x1a1a22).lineBetween(poleX, topY, end.x, end.y)
+      if (end.y > this.ground - 12) g.lineStyle(3, 0x1a1a22).strokeEllipse(to.x, this.ground - 4, TILE - 4, 6) // coiled on the road
+    }
+    const fall = this.param(W, 'coilFallMs')
+    this.scene.tweens.add({ targets: end, x: to.x, y: to.y, duration: fall, ease: 'Quad.easeIn', onUpdate: draw, onComplete: draw })
+    const spark = this.scene.add.text(to.x, this.ground - 6, '✦', { fontSize: '12px', color: '#ffe66d' }).setOrigin(0.5).setAlpha(0)
+    // Rule 17: the live end lands on the scene clock.
+    this.scene.time.delayedCall(fall, () => {
+      spark.setAlpha(1)
+      this.scene.tweens.add({ targets: spark, alpha: { from: 1, to: 0.2 }, scale: { from: 1.3, to: 0.7 }, duration: 200, yoyo: true, repeat: -1 })
+      const z = this.scene.add.zone(this.coilX + TILE / 2, this.ground - 5, TILE - 8, 10)
+      this.scene.physics.add.existing(z, true)
+      this.scene.physics.add.overlap(this.player, z, () => this.ctx.crash('wiresCoil'))
+      this.jumpAt = this.coilX + 4
+    })
   }
 }

@@ -101,7 +101,7 @@ export class Tank extends Trap {
     const len = this.param(T, 'floodPx')
     const h = this.param(T, 'floodHeightPx')
     this.flooding = true
-    this.say(this.cx + (this.fixed ? -40 : 40), this.ground - 50, '💦 1000 L', '#7fd1ff')
+    this.say(this.cx + (this.fixed ? -40 : 40), this.ground - 50, this.fixed ? '← 💦 1000 L (they fixed the slope too)' : '💦 1000 L →', '#7fd1ff')
     // Fixed: the slope was "fixed" too. The water runs left, back down the road you came on.
     const water = this.scene.add.rectangle(this.cx, this.ground, 1, h, 0x4aa8e8, 0.8).setOrigin(this.fixed ? 1 : 0, 1).setDepth(5)
     this.scene.tweens.add({ targets: water, width: len, duration: 140, ease: 'Quad.easeOut' })

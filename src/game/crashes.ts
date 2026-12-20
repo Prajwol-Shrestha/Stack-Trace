@@ -1,6 +1,6 @@
 // Death messages, written as stack traces. Each cause has a few so repeat crashes stay funny.
 
-export type CrashCause = 'pit' | 'rebar' | 'knees' | 'microbus' | 'cow' | 'puddle' | 'hallucination' | 'deprecated' | 'flaky' | 'bots' | 'legacy' | 'typosquat' | 'lgtm' | 'progress' | 'prodDown' | 'friday' | 'monkey' | 'bridge' | 'womm' | 'popup' | 'freeze' | 'escalated' | 'dns' | 'sinkhole' | 'overlay' | 'tank' | 'wires' | 'brick' | 'wiresDown' | 'tankFixed' | 'brickAimed' | 'offByOne' | 'loop' | 'format' | 'rebase' | 'ticket' | 'burnout' | 'outage' | 'quickCall' | 'npm' | 'merge' | 'restart'
+export type CrashCause = 'pit' | 'rebar' | 'knees' | 'microbus' | 'cow' | 'puddle' | 'hallucination' | 'deprecated' | 'flaky' | 'bots' | 'legacy' | 'typosquat' | 'lgtm' | 'progress' | 'prodDown' | 'friday' | 'monkey' | 'bridge' | 'womm' | 'popup' | 'freeze' | 'escalated' | 'dns' | 'sinkhole' | 'overlay' | 'tank' | 'wires' | 'brick' | 'wiresDown' | 'tankFixed' | 'brickAimed' | 'offByOne' | 'loop' | 'format' | 'rebase' | 'ticket' | 'burnout' | 'outage' | 'quickCall' | 'npm' | 'merge' | 'restart' | 'splash' | 'puddleSpread' | 'cowStand' | 'cowMoves' | 'cowCalf' | 'wiresCoil' | 'liveWire' | 'pole' | 'ransomware' | 'fridaySpread'
 
 const MESSAGES: Record<CrashCause, [error: string, message: string][]> = {
   pit: [
@@ -292,6 +292,57 @@ const MESSAGES: Record<CrashCause, [error: string, message: string][]> = {
     ["TurnYourselfOffAndOn", "tried turning yourself off and on again"],
     ["GitResetHard", "git reset --hard. Since the last checkpoint: nothing."],
   ],
+  splash: [
+    ["SplashException", "a bike hit the puddle at full speed. You were the shore."],
+    ["RaceCondition", "you and a bike reached the puddle at once. Bike won."],
+    ["SideEffect", "the bike was fine. The bike is always fine."],
+  ],
+  puddleSpread: [
+    ["ScopeCreep", "the puddle grew a tile while you planned the jump"],
+    ["RequirementsChanged", "the ticket said 2 tiles. It shipped as 3."],
+    ["EstimateMissed", "you estimated the jump for the old puddle"],
+  ],
+  cowStand: [
+    ["BlockerEscalated", "the blocker stood up. Now it is a taller blocker."],
+    ["WokeTheCow", "you woke the cow. Nobody wakes the cow."],
+    ["UnexpectedUpgrade", "it went from lying blocker to standing blocker"],
+  ],
+  cowMoves: [
+    ["BlockerResolved", "the cow finally moved. Into you. Reopened."],
+    ["UnprecedentedEvent", "first cow in Kathmandu history to move. Witnessed."],
+    ["NonDeterministicCow", "it never moves. It moved. Works on my machine."],
+  ],
+  cowCalf: [
+    ["ProtectedBranch", "you touched the calf. The mother has merge rights."],
+    ["ParentalControls", "the calf was off limits. She enforced it."],
+    ["DoNotDisturb", "the 💕 meant \"do not touch\". She explained."],
+  ],
+  wiresCoil: [
+    ["LooseEnd", "one cable came loose and found the road. And you."],
+    ["DanglingPointer", "the loose end pointed at the road. Then at you."],
+    ["PartialFailure", "one tie snapped. The other one was fine. You weren’t."],
+  ],
+  liveWire: [
+    ["PendulumError", "the live end swung back. It always swings back."],
+    ["TimingAttack", "you ran on the wrong beat of the swing."],
+    ["RetryWithBackoff", "you retried right as it swung back. No backoff."],
+  ],
+  pole: [
+    ["InfrastructureDebt", "leaning since 2015. Today it finished leaning."],
+    ["SinglePointOfFailure", "one pole held every ISP’s cables. And then you."],
+    ["KnownIssue", "the crack was there. Everyone saw the crack."],
+  ],
+  fridaySpread: [
+    ["BlastRadius", "you took the safe road. The incident took it too."],
+    ["CascadingFailure", "prod went down, then the road under prod went down"],
+    ["NotMyIncident", "you didn't deploy it. You still got paged."],
+  ],
+  ransomware: [
+    ["RansomwareError", "road encrypted. Pay 0.5 BTC to see it again."],
+    ["SupplyChainAttack", "auto-updated to latest. latest had a new maintainer."],
+    ["CompromisedPackage", "v4.2.1: published 2 min ago, 1M downloads a week"],
+    ["ZeroDayError", "you stopped for one second. That was the window."],
+  ],
 }
 
 /**
@@ -332,6 +383,16 @@ export const HINTS: Partial<Record<CrashCause, string>> = {
   quickCall: '"PM is typing…" means a call on your next jump. Know where you\'ll land.',
   npm: 'The last plank fails, then audit fix removes the rest. Jump the gap early.',
   merge: 'One door has no floor, and it changes per build. Hop over its floor.',
+  splash: "A horn and a bike coming? Wait for the splash, then jump.",
+  puddleSpread: "Heavy rain, and the puddle grows a tile. Jump from the very edge.",
+  cowStand: "A sleeping cow (zzz) stands up as you come. Full jump: hold Space.",
+  cowMoves: "Tail swishing fast? This one walks at you. Jump it.",
+  cowCalf: "💕 means a calf behind her. Jump right at her, or hop on her back.",
+  wiresCoil: "SNAP, and one loose end lands on the road. Jump the end, walk under the rest.",
+  liveWire: "The live end is low in the middle of its swing. Go as it swings toward you.",
+  pole: "A cracked, leaning pole falls as you come. Wait for it to land, then jump it.",
+  fridaySpread: "The Friday fire drops onto the road below as you come. Wait for the rollback.",
+  ransomware: "After the auto-update, a red wave chases you. Don’t stop till the patch.",
 }
 
 /**

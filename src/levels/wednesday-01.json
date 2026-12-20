@@ -134,8 +134,7 @@
     "cow",
     "repaved",
     "npmInstall",
-    "formatOnSave"
-  ],
+    "formatOnSave", "calfCow", "movingCow", "liveWire"],
   "ambushes": [
     [
       8,
@@ -186,7 +185,6 @@
     "wires",
     "brick",
     "quickCall",
-    "offByOne"
-  ],
+    "offByOne", "wiresCoilFar"],
   "diskFull": true
 }

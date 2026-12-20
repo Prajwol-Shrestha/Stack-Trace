@@ -1,7 +1,8 @@
+import Phaser from 'phaser'
 import { TILE, TRAPS } from '../config'
 import type { TrapDef } from '../levels/level'
 import { play } from '../systems/sound'
-import { Trap, type TrapContext } from './Trap'
+import { brickFill, Trap, type TrapContext } from './Trap'
 
 /**
  * Hallucinated Platform: road that looks solid and comes with a "✓ verified" tag. It isn't there.
@@ -16,12 +17,8 @@ export class Hallucination extends Trap {
     const width = this.param(TRAPS.hallucination, 'width')
     const top = def.y * TILE
     const cx = (def.x + width / 2) * TILE
-    const parts = []
-    for (let i = 0; i < width; i++) {
-      parts.push(this.scene.add.image((def.x + i) * TILE, top, 'tiles').setOrigin(0).setCrop(0, 0, TILE, TILE))
-      // Brick under it like real road (visual only; the tiles crop shows its second tile one tile right).
-      for (let d = 1; d <= 3; d++) parts.push(this.scene.add.image((def.x + i - 1) * TILE, top + d * TILE, 'tiles').setOrigin(0).setCrop(TILE, 0, TILE, TILE))
-    }
+    const parts: Phaser.GameObjects.GameObject[] = brickFill(this.scene, def.x, def.y, width)
+    for (let i = 0; i < width; i++) parts.push(this.scene.add.image((def.x + i) * TILE, top, 'tiles').setOrigin(0).setCrop(0, 0, TILE, TILE))
     if (this.param(TRAPS.hallucination, 'flag')) parts.push(this.scene.add.image(cx, top, 'finish').setOrigin(0.5, 1))
     parts.push(
       this.scene.add

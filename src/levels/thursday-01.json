@@ -114,8 +114,7 @@
     "repaved",
     "npmInstall",
     "mergeConflict",
-    "infiniteLoop"
-  ],
+    "infiniteLoop", "ransomware"],
   "ambushes": [
     [
       8,

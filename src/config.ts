@@ -130,6 +130,15 @@ export const TRAPS = {
   },
   cow: {
     angry: 0, // 1 = headbutts on any touch (tell: 💢 and a red flush)
+    stand: 0, // 1 = asleep (zzz); stands up as you come, twice as tall, and headbutts from the front. Full jump.
+    moves: 0, // 1 = the one cow that moves: walks at you a couple of tiles (tell: tail swishing fast). Jump it.
+    calf: 0, // 1 = a calf lies just past her (tell: 💕). Touch the calf and she charges. Jump from right at her.
+    wakeRangePx: 150, // stand / moves: how close you get before it goes (from its left edge)
+    wakeMinPx: 60, // closer than this when you land (from the last trap): it stays put
+    standMs: 250, // getting up (the picture); the taller body arrives on the scene clock
+    moveSpeed: 70, // px/s
+    moveTiles: 2,
+    moveLeadPx: 30, // jump this far before it: it's walking into your jump
   },
   microbus: {
     warnMs: 800, // horn + "Khali cha!" + shaking before it pulls out
@@ -143,6 +152,14 @@ export const TRAPS = {
   // Tuesday
   puddle: {
     width: 3, // tiles of "shallow" water. It's a pothole.
+    shallow: 0, // 1 = actually shallow: walk through. No chappal, the road shows through. (The slot puts rebar where you'd land.)
+    splash: 0, // 1 = a bike blasts through as you arrive: the spray kills. Horn first; wait it out.
+    spread: 0, // 1 = starts a tile narrower, and the rain widens it as you come. Jump from the edge.
+    rangePx: 200, // splash / spread: how close you get (to the water's edge) before it goes
+    minPx: 110, // closer than this when you land: it doesn't (no time to react)
+    splashWarnMs: 700, // horn -> spray
+    splashMs: 500, // spray up this long
+    spreadMs: 300, // rain picks up -> the edge goes
   },
   coffee: {
     boost: 1.4, // run speed multiplier while it kicks in
@@ -267,9 +284,10 @@ export const TRAPS = {
     swapMs: 2000,
   },
   npmInstall: {
-    count: 8, // planks; the last one fails
-    buildMs: 170, // one package per
-    auditMs: 2600, // after the error, before audit fix --force starts removing planks
+    count: 8, // planks; one fails (random per run, never the first two)
+    buildMs: 170, // one package per, until the failure
+    slowMs: 420, // one package per after it ("resolving peer dependencies…")
+    auditMs: 1500, // after the error, before audit fix --force starts removing planks
     removeMs: 160,
   },
   mergeConflict: {
@@ -312,7 +330,38 @@ export const TRAPS = {
     dropRangePx: 120, // further out than rangePx: you see it land before you get there
     dropMinPx: 70, // landing closer than this (from the last trap), it holds: no time to see it and jump
     downPx: 8, // px: the live part on the road, under any jump
-    downInsetPx: 8, // px off each end (the ends hang off the poles)
+    downInsetPx: 14, // px off each end (the ends hang off the poles; a slowed, burnt-out jump still clears it)
+    coil: 0, // -1 / 1: one tie snaps and that end's loose cable lands on the road before / after the poles. The rest stays up. Jump the end.
+    coilRangePx: 210, // how far from the spot it lands you are when it snaps
+    coilMinPx: 110, // closer than this: it holds (no time to see it land)
+    coilFallMs: 250,
+  },
+  liveWire: {
+    pivotPx: 110, // the snapped cable hangs from this high on its pole...
+    lengthPx: 100, // ...this long: the live end swings 10 px off the road at the bottom
+    amplitudeDeg: 55, // out at the ends it's over your head; low only near the middle
+    periodMs: 2400,
+    tipPx: 14, // the live end's hitbox
+    waitPx: 90, // the safe place to wait, left of the pole (read by the bot)
+  },
+  pole: {
+    lengthTiles: 3, // it falls to the right, along the road, this long
+    rangePx: 230, // how close you get before it goes
+    minPx: 120, // closer than this when you land: it stands
+    fallMs: 1000, // slow at first, then all at once
+    downPx: 10, // the fallen pole and its live cables, on the road
+  },
+  fridayDeploy: {
+    drop: 0, // rows from the ledge down to the road; 0 = the fire stays up there
+    rangePx: 170, // how close (on the road) you get before it drops
+    minPx: 70, // closer than this: it stays up
+    fallMs: 380,
+    burnMs: 1300, // burning on the road this long, then "rolled back"
+  },
+  ransomware: {
+    lengthTiles: 13, // the red wave encrypts this much road, then the patch lands
+    speed: 180, // px/s: slower than you (runSpeed 220), if you don't stop
+    heightPx: 140, // taller than any jump: you can't hop over it
   },
   brick: {
     dropPx: 200, // how high the worker is

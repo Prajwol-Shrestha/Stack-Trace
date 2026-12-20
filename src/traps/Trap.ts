@@ -120,7 +120,7 @@ export interface FakeRoad {
  * The level grid must leave these cells empty ('.'), with a pit below.
  */
 export function fakeRoad(scene: Phaser.Scene, player: Player, tx: number, ty: number, width: number, texture: 'patch' | 'road', onTouch?: () => void): FakeRoad {
-  const parts: Phaser.GameObjects.GameObject[] = []
+  const parts: Phaser.GameObjects.GameObject[] = brickFill(scene, tx, ty, width)
   for (let i = 0; i < width; i++) {
     const img = scene.add.image((tx + i) * TILE, ty * TILE, texture === 'road' ? 'tiles' : 'patch').setOrigin(0)
     if (texture === 'road') img.setCrop(0, 0, TILE, TILE) // first tile of the tileset: real road
@@ -130,6 +130,18 @@ export function fakeRoad(scene: Phaser.Scene, player: Player, tx: number, ty: nu
   scene.physics.add.existing(floor, true)
   scene.physics.add.collider(player, floor, onTouch)
   return { parts, floor }
+}
+
+/**
+ * Brick under fake road, all the way down like the real thing (picture only). A fake floor one tile
+ * thick, with darkness under it, gave every trap away at a glance.
+ */
+export function brickFill(scene: Phaser.Scene, tx: number, ty: number, width: number): Phaser.GameObjects.Image[] {
+  const rows = Math.ceil(scene.physics.world.bounds.bottom / TILE) - ty - 1
+  const bricks: Phaser.GameObjects.Image[] = []
+  // The tileset's second tile is brick: shown one tile right of the image, so place it a tile left.
+  for (let i = 0; i < width; i++) for (let d = 1; d <= rows; d++) bricks.push(scene.add.image((tx + i - 1) * TILE, (ty + d) * TILE, 'tiles').setOrigin(0).setCrop(TILE, 0, TILE, TILE))
+  return bricks
 }
 
 /** The road gives way: the player falls through, the tiles tumble down. */

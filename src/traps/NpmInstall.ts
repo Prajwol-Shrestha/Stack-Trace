@@ -2,6 +2,7 @@ import Phaser from 'phaser'
 import { TILE, TRAPS } from '../config'
 import type { TrapDef } from '../levels/level'
 import { play } from '../systems/sound'
+import { seeded } from '../systems/random'
 import { Trap, type TrapContext } from './Trap'
 
 interface Plank {
@@ -16,9 +17,11 @@ interface Plank {
 
 /**
  * npm install: a pit, and a bridge that installs itself one plank (package) at a time once you walk up.
- * The last one fails (ERESOLVE), so jump the end. A moment later, `npm audit fix --force` removes the
- * bridge from the start. Run in early: no planks yet. Dawdle: no planks left. Tell: the progress text.
- * JSON: x, y = first plank tile, on the road row; `count` planks (the last fails); the pit is in the tiles.
+ * One of them fails (ERESOLVE), and which one is random per run: it could be the next plank, not the
+ * end. The rest then install slowly ("resolving peer dependencies…") while `npm audit fix --force`
+ * removes the bridge from the start, behind you. Run in early: no planks yet. Dawdle: no planks left.
+ * Tell: the progress text, and ✗ over the plank that failed.
+ * JSON: x, y = first plank tile, on the road row; `count` planks; the pit is in the tiles.
  * trigger = where it starts installing.
  */
 export class NpmInstall extends Trap {
@@ -33,8 +36,11 @@ export class NpmInstall extends Trap {
     const count = this.param(N, 'count')
     const top = def.y * TILE
     this.from = def.x - 1
-    this.end = def.x + count - 1 // the failed plank's tile is a plain gap: jump it
-    for (let i = 0; i < count - 1; i++) {
+    this.end = def.x + count
+    // Which package fails: seeded (rule 16), never the first two (you'd have no run-up).
+    const fail = 2 + Math.floor(seeded(this.ctx.run.seed ^ (def.x * 7919))() * (count - 2))
+    for (let i = 0; i < count; i++) {
+      if (i === fail) continue // the failed plank's tile stays a gap: jump it
       const x0 = def.x + i
       const img = this.scene.add.image(x0 * TILE, top, 'tiles').setOrigin(0).setCrop(0, 0, TILE, TILE).setVisible(false)
       const zone = this.solid((x0 + 0.5) * TILE, top + TILE / 2, TILE, TILE)
@@ -49,18 +55,23 @@ export class NpmInstall extends Trap {
 
     this.onTrigger(() => {
       const buildMs = this.param(N, 'buildMs')
-      this.platforms.forEach((p, i) =>
-        this.scene.time.delayedCall((i + 1) * buildMs, () => {
+      const failAt = (fail + 1) * buildMs
+      // Before the failure, a package a beat; after it, slowly: it's resolving peer dependencies.
+      const at = (i: number) => (i < fail ? (i + 1) * buildMs : failAt + (i - fail) * this.param(N, 'slowMs'))
+      this.platforms.forEach((p, i) => {
+        const n = p.x0 - def.x
+        this.scene.time.delayedCall(at(n), () => {
           this.set(p, true)
-          label.setText(`added ${i + 1} package${i ? 's' : ''}, ${(i + 1) * 312} vulnerabilities`)
-        }),
-      )
-      this.scene.time.delayedCall(count * buildMs, () => {
+          label.setText(n < fail ? `added ${i + 1} package${i ? 's' : ''}, ${(i + 1) * 312} vulnerabilities` : `resolving peer dependencies… (${n + 1}/${count})`)
+        })
+      })
+      this.scene.time.delayedCall(failAt, () => {
         play('drop')
         label.setText('npm ERR! ERESOLVE unable to resolve dependency tree').setColor('#ff8b80')
+        this.say((def.x + fail + 0.5) * TILE, top - 8, '✗', '#ff8b80')
       })
-      // Then the "fix": planks go from the start, one by one.
-      const auditAt = count * buildMs + this.param(N, 'auditMs')
+      // Then the "fix": planks go from the start, one by one, while the last ones are still installing.
+      const auditAt = failAt + this.param(N, 'auditMs')
       this.scene.time.delayedCall(auditAt, () => label.setText('$ npm audit fix --force').setColor('#ffcf73'))
       this.platforms.forEach((p, i) => this.scene.time.delayedCall(auditAt + (i + 1) * this.param(N, 'removeMs'), () => this.set(p, false)))
     })

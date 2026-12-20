@@ -42,6 +42,9 @@ import { SmallChange } from './SmallChange'
 import { DoneFlag } from './DoneFlag'
 import { Microbus } from './Microbus'
 import { TechDebt } from './TechDebt'
+import { LiveWire } from './LiveWire'
+import { Pole } from './Pole'
+import { Ransomware } from './Ransomware'
 import type { Trap, TrapContext } from './Trap'
 
 /** Every trap type a level's JSON can name. Add new traps here. */
@@ -95,6 +98,9 @@ const TRAP_TYPES = {
   formatOnSave: FormatOnSave,
   gitRebase: GitRebase,
   brick: Brick,
+  liveWire: LiveWire,
+  pole: Pole,
+  ransomware: Ransomware,
 } satisfies Record<string, new (ctx: TrapContext, def: TrapDef) => Trap>
 
 export function createTrap(ctx: TrapContext, def: TrapDef): Trap {

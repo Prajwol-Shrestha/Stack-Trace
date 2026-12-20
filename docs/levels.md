@@ -90,14 +90,14 @@ A day is hand-built set pieces plus **slots**: stretches of flat road that get o
 | `progress` | A 10-tile pit with a deploy progress bar that fills to 99% and stops 3 tiles short |
 | `popup` | A 7-tile pit with an update dialog over it: the big blue "Restart now" drops you, the small grey "Later" holds |
 | `freeze` | A giant ⏸ CODE FREEZE drops onto the road ahead of you (its shadow is there all along); jump it |
-| `fridayDeploy` | Floating steps up to a ledge over the road, ending in a 🔥 incident; the road underneath is safe |
+| `fridayDeploy` | Floating steps up to a ledge over the road, ending in a 🔥 incident. Take the road underneath, and the fire drops onto it as you come (📟 "it spread to prod"): wait for the rollback |
 
 ## Fake finish, full disk, burnout
 
 - **`outage`** (ambush): a load-shedding schedule on a pole, then a 2-tile gap. Pass the pole and the screen goes black for `darkMs` 1300: jump from memory.
 - **`quickCall`** (ambush): "PM is typing…" over a 2-tile gap. Take off near it and a call screen covers the middle (`showMs` 1400). The game runs on underneath.
 - **`autocorrect`** (ambush): "Input: नेपाली (Romanized)", then left and right swap for `swapMs` 2000. Tell: the popup. Beat it: let go.
-- **`npmInstall`** (slot, Wed/Thu/Fri): an 8-tile pit; a bridge installs plank by plank, the last plank fails (ERESOLVE), then `npm audit fix --force` removes them from the start. Jump the last gap before the planks go.
+- **`npmInstall`** (slot, Wed/Thu/Fri): an 8-tile pit; a bridge installs plank by plank and one plank fails (ERESOLVE): which one is seeded per run, never the first two. The planks after it install slowly (`slowMs`, "resolving peer dependencies…") while `npm audit fix --force` removes them from the start. Hop the failed plank's gap, wait for the next one, keep ahead of the fix.
 - **`mergeConflict`** (slot, Thu/Fri): a low passage with two doors, `<<<<<<< HEAD` and `>>>>>>> main`. One door's floor drops (seeded per run). The ceiling stops you jumping both.
 - **`formatOnSave`** (slot, Wed/Fri): a 10-tile pit with two 2-tile platforms and "⚙ format on save". Every jump near it is a save: the platforms shift `shiftTiles` (1) mid-air, and the next save shifts them back. Steer to where they went.
 - **`infiniteLoop`** (slot, Thu/Fri): `while (true) {` ... `}` over 10 tiles of road. Reach the `}` and you're back at the top; the third lap crashes ("PageUnresponsive"). Jump into the `break;` block over the middle to get out.
@@ -196,10 +196,10 @@ Traps are listed in the level's `traps` array. Each one is built from its defini
 | Type | `x`, `y` | Trigger | Params (defaults in `TRAPS`) | Tell |
 |---|---|---|---|---|
 | `techDebt` | First tile of the patch, **on the road row**. Leave those cells `.` with a pit below. | No: standing on it sets it off | `width` 3, `delayMs` 120 | Off-colour, cracked asphalt stencilled `// TODO` |
-| `cow` | Left tile it lies in (takes 2), resting on the tile below | No | `angry` 0 (1 = headbutts on any touch) | It's a cow wearing a BLOCKER tag. It never moves. Angry: 💢, red flush, stomping. |
+| `cow` | Left tile it lies in (takes 2), resting on the tile below | No; `stand`/`moves`: walking up within `wakeRangePx` | one of `angry` (headbutts on any touch), `stand` (stands up twice as tall; the head headbutts: full jump), `moves` (walks `moveTiles` at you: jump early), `calf` (a calf right behind her: jump both) | BLOCKER tag. Angry: 💢, red flush. Stand: zzz. Moves: tail swishing fast. Calf: 💕 |
 | `microbus` | Front tile it stands in, resting on the tile below | Yes | `warnMs` 800, `speed` 360, `direction` -1 (drives left) | Shakes, "Pom pom!", "Khali cha! (there's space!)" |
 | `doneFlag` | First tile of the road that drops, **on the road row**. Leave those cells `.` with a pit below. | Yes: put it just before the pit | `pitWidth` 3, `slideTiles` 6 | Says DONE, not DEPLOYED; a bug sits on the cloth |
-| `puddle` | First water tile, **on the road row**. Leave those cells `.` with a pit below. | No: falling in is the crash | `width` 3 | Rain rings on the water, a chappal floating in it |
+| `puddle` | First water tile, **on the road row**. Leave those cells `.` with a pit below (`shallow`: real road). | No; `splash`/`spread`: walking up within `rangePx` | `width` 3; one of `shallow` (walk through; the stamp puts rebar where a jump lands), `splash` (a bike's spray: wait), `spread` (the far tile goes: jump from the edge) | Rain rings on the water, a chappal floating in it |
 | `coffee` | Tile the cup stands in | No: touching it | `boost` 1.4, `boostMs` 2500, `slow` 0.85, `slowMs` 2000 | It's free coffee. Nothing is free. |
 | `meeting` | Left tile of the room, the row it stands in (2 tall) | Yes: the invite | `width` 4, `lockMs` 2500 | 📅 calendar invite bubble |
 | `estimate` | First tile of the bar, **on the road row**, over a gap of `span` | Yes: a few tiles before | `start` 3, `span` 10, `growTilesPerSec` 6 | The bar's label: 2 days → Q3 (probably) |
@@ -213,14 +213,17 @@ Traps are listed in the level's `traps` array. Each one is built from its defini
 | `typosquat` | First tile of the fake bridge, **on the road row** (cells empty, pit below); the real bridge is tiles `realUp` rows higher | No | `width` 8, `realUp` 2 | The spelling: `left-padd` vs `left-pad` |
 | `progress` | First tile of the bar, **on the road row**, over a pit `span` wide | Yes: a few tiles before | `span` 10, `missingTiles` 2, `start` 1, `fillTilesPerSec` 10, `etaMs` 900 | The track shows where 100% would be; "99% · about 2 min left" |
 | `prodDown` | First tile, **on the road row** (cells empty, pit below) | Yes: siren and red flash; the collapse starts when you step on it | `width` 24, `collapseTilesPerSec` 5.5, `headStartTiles` 1.5, `flashMs` 400 | "🚨 PROD IS DOWN · don't stop" |
-| `fridayDeploy` | Tile the fire stands in, at the end of the ledge; the steps and ledge are tiles | No: touching the fire | none | "🚀 shortcut: just deploy it, it's Friday →", INCIDENT #1 |
+| `fridayDeploy` | Tile the fire stands in, at the end of the ledge; the steps and ledge are tiles | No: touching the fire; on the road below, within `rangePx` | `drop` rows down to the road (0 = it stays up), `rangePx`, `minPx`, `fallMs`, `burnMs` | "🚀 shortcut: just deploy it, it's Friday →", INCIDENT #1 |
 | `monkey` | Tile it sits in, standing on the row below | Yes: "🐒 wants your phone", then it charges | `warnMs` 700, `speed` 200, `goneBehindPx` 400 | The tell, then it runs left at you |
 | `bridge` | First plank, **on the road row** (cells empty, gorge below) | No: each plank drops `dropMs` after you touch it; the pager goes off on the first | `width` 18, `dropMs` 380, `sagPx` 10 | Ropes, "📶 1 bar here", "📟 PAGER" |
 | `sinkhole` | First tile, **on the road row** (cells empty, pit below) | No: stepping on it | `width` 2, `delayMs` 60, `markAlpha` 0.25, `markAt` 0 (-1: mark one tile early, on solid road) | Faint "PIPE" mark |
 | `popRebar` | The tile it stands in (on the road row below) | No: walking up within `rangePx` | `rangePx` 50, `riseMs` 110, `tipsPx` 5 | Tips in the road |
 | `overlay` | First tile of the gap, **on the road row** (the block starts a tile before) | No | `width` 2, `upTiles` 2, `outlineAlpha` 0.05 | Faint outline; shows itself once hit |
 | `tank` | The tile it lands in (on the road row below; the ambush puts it at the spot's far end, so there's road to land and stop on) | No: your speed (lets go `fallMs` before a runner is under it) | `upPx` 96, `fallMs` 340, `minLeadPx` 40, `floodPx` 320, `floodHeightPx` 14, `floodMs` 1000 | Wobble, "kreeek" |
-| `wires` | First tile it spans (row you stand in) | No: walking up within `rangePx`, on the ground | `width` 3, `highPx` 150, `lowPx` 40, `rangePx` 70, `sagMs` 160 | The bundle; "bzzt" |
+| `wires` | First tile it spans (row you stand in) | No: walking up within `rangePx`, on the ground | `width` 3, `highPx` 150, `lowPx` 40, `rangePx` 70, `sagMs` 160; `coil` -1/1: a loose end lands under the first/last tile instead (hop it) | The bundle; "bzzt"; coil: "SNAP" |
+| `liveWire` | Tile the pole stands in (slot only: needs flat road both sides) | No: always swinging | `pivotPx`, `lengthPx`, `amplitudeDeg`, `periodMs`, `waitPx` | The sparking end, swinging. Go when it's out at your side |
+| `pole` | Tile its foot stands in; it falls right, `lengthTiles` long | No: walking up within `rangePx` | `fallMs`, `minPx` | The crack, the lean, "krrrk…". Wait, then jump it |
+| `ransomware` | Where the wave starts (row you stand in) | Yes | `lengthTiles`, `speed` (slower than you), `heightPx` | "🔄 auto-update: ON", the red wave. Don't stop till the patch |
 | `brick` | The tile you trigger it from (row you stand in) | No: passing it | `dropPx` 200, `fallMs` 420 | Scaffolding; "OI! 🧱" |
 | `dns` | Bottom tile of the gate (3 tall); DNS sits 3 tiles past it | Yes: it starts resolving and firing | `gateMs` 4500, `shotMs` 1100, `shotSpeed` 180, `shotRangePx` 600 | The boss and its "resolving…" label; shots roll along the road. Then "it was DNS" |
 | `womm` | First tile, **on the road row**, over a 3-tile pit | Yes: where it counts as reached (kept in `run.seen`) | `width` 3, `delayMs` 120 | First time: "✓ works on my machine", solid. After a respawn behind it: "🚀 deployed to prod", drops |
@@ -231,7 +234,7 @@ Traps are listed in the level's `traps` array. Each one is built from its defini
 | `outage` | Tile where it goes dark, on the road row (the gap is 2 tiles on) | No: walking up to it | `darkMs` 1300 | The load-shedding schedule board ("today: 4–6 PM") |
 | `quickCall` | First tile of the 2-tile gap, on the road row | No: jumping near it | `showMs` 1400 | "PM is typing…" |
 | `autocorrect` | Where it triggers (the row you stand in) | No: passing it | `tellMs`, `swapMs` 2000 | The keyboard-layout popup |
-| `npmInstall` | First plank tile, on the road row; the pit is in the tiles | Yes: where it starts installing | `count` planks (the last fails) | The install progress text |
+| `npmInstall` | First plank tile, on the road row; the pit is in the tiles | Yes: where it starts installing | `count` planks (one fails, seeded), `buildMs`, `slowMs`, `auditMs` | The install progress text; ✗ over the failed plank |
 | `mergeConflict` | First door's first tile, on the road row (2-tile doors, a tile of road between, pit under both) | No | `delayMs` 80 | `<<<<<<< HEAD` / `>>>>>>> main`; which door drops is this run's |
 | `ticket` | First tile of the 3-tile pit, on the road row | No: touching the fake finish | `delayMs` 250 | The asterisk, and the road going on past it |
 | `offByOne` | First tile of the gap, on the road row (that gap plus one more tile empty, pit below) | No: landing on the extra tile | `width` 1, `delayMs` 60, `tellAlpha` 0.35 | `for (i = 0; i <= 1; i++)` and a faint index on the tile that caves |

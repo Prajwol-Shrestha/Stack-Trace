@@ -104,8 +104,7 @@
     "monkey",
     "cow",
     "angryCow",
-    "repaved"
-  ],
+    "repaved", "standCow", "calfCow", "movingCow"],
   "ambushes": [
     [
       8,
@@ -156,7 +155,6 @@
     "wires",
     "brick",
     "outage",
-    "quickCall"
-  ],
+    "quickCall", "pole", "wiresCoil", "wiresCoilFar"],
   "diskFull": true
 }

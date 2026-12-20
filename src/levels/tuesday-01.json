@@ -171,8 +171,7 @@
     "techDebt",
     "rebar",
     "cow",
-    "repaved"
-  ],
+    "repaved", "shallowPuddle", "splashPuddle", "spreadPuddle", "movingCow"],
   "ambushes": [
     [
       8,
@@ -229,7 +228,6 @@
     "overlay",
     "sinkhole",
     "tank",
-    "wires"
-  ],
+    "wires", "wiresCoil"],
   "diskFull": true
 }

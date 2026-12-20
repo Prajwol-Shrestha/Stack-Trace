@@ -58,6 +58,7 @@ export function makeArt(scene: Phaser.Scene): void {
   paint(scene, 'finish', 72, 72, finish)
   paint(scene, 'patch', TILE, TILE, patch)
   paint(scene, 'cow', 64, 40, cow)
+  paint(scene, 'cow-stand', 64, 60, cowStanding)
   paint(scene, 'bus', 112, 60, microbus)
   paint(scene, 'done-flag', 44, 56, doneFlag)
   paint(scene, 'cookie-banner', 224, 22, cookieBanner)
@@ -401,6 +402,35 @@ function cow(c: CanvasRenderingContext2D, _w: number, h: number) {
   c.fillStyle = '#ffffff'
   c.font = 'bold 7px monospace'
   c.fillText('BLOCKER', 25, h - 18)
+}
+
+/** The same cow, up on its feet for once, head down at you. Faces left. */
+function cowStanding(c: CanvasRenderingContext2D, _w: number, h: number) {
+  const cream = '#e9e1cf', shade = '#c9bfa8', dark = '#3a3330'
+  c.fillStyle = shade
+  for (const x of [16, 24, 44, 52]) c.fillRect(x, h - 26, 5, 26) // legs
+  c.fillStyle = dark
+  for (const x of [16, 24, 44, 52]) c.fillRect(x, h - 3, 5, 3) // hooves
+  c.fillStyle = cream
+  c.beginPath(); c.ellipse(36, h - 34, 24, 13, 0, 0, Math.PI * 2); c.fill() // body
+  c.fillStyle = '#b9ae98'
+  c.beginPath(); c.ellipse(46, h - 38, 7, 5, 0, 0, Math.PI * 2); c.fill() // spot
+  c.fillStyle = cream
+  c.fillRect(2, h - 44, 15, 16) // head, low and forward
+  c.fillStyle = shade
+  c.fillRect(0, h - 34, 8, 7) // muzzle
+  c.fillStyle = dark
+  c.fillRect(6, h - 40, 3, 3) // eye, wide open now
+  c.fillStyle = '#d8cfa8'
+  c.fillRect(1, h - 50, 3, 7) // horns, forward
+  c.fillRect(12, h - 50, 3, 7)
+  c.fillStyle = shade
+  c.fillRect(59, h - 40, 3, 16) // tail
+  c.fillStyle = '#d9453d'
+  c.fillRect(24, h - 44, 30, 9)
+  c.fillStyle = '#ffffff'
+  c.font = 'bold 7px monospace'
+  c.fillText('BLOCKER', 25, h - 37)
 }
 
 /** Kathmandu microbus, white with a blue stripe, route board up front. Faces left. */

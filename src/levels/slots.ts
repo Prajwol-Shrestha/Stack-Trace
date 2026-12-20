@@ -27,10 +27,18 @@ const STAMPS: Record<string, Stamp> = {
   techDebt: { tiles: hole(6, 3), traps: (x, y) => [{ type: 'techDebt', x: x + 6, y }] },
   cow: { traps: (x, y) => [{ type: 'cow', x: x + 7, y: y - 1 }] },
   angryCow: { traps: (x, y) => [{ type: 'cow', x: x + 7, y: y - 1, params: { angry: 1 } }] },
+  standCow: { traps: (x, y) => [{ type: 'cow', x: x + 7, y: y - 1, params: { stand: 1 } }] },
+  calfCow: { traps: (x, y) => [{ type: 'cow', x: x + 7, y: y - 1, params: { calf: 1 } }] },
+  // Lies further in: it walks two tiles at you.
+  movingCow: { traps: (x, y) => [{ type: 'cow', x: x + 10, y: y - 1, params: { moves: 1 } }] },
   // Parks at the slot's far end (and 2.5 tiles past it); the trigger is near the start.
   microbus: { traps: (x, y) => [{ type: 'microbus', x: x + SLOT.width - 1, y: y - 1, trigger: [x + 2, 0, 1, 99] }] },
   // Tuesday
   puddle: { tiles: hole(6, 3), traps: (x, y) => [{ type: 'puddle', x: x + 6, y }] },
+  // Real road under shallow water, and rebar right where a pothole jump from its edge comes down.
+  shallowPuddle: { tiles: [[10, -1, '^'], [11, -1, '^']], traps: (x, y) => [{ type: 'puddle', x: x + 6, y, params: { shallow: 1 } }] },
+  splashPuddle: { tiles: hole(6, 3), traps: (x, y) => [{ type: 'puddle', x: x + 6, y, params: { splash: 1 } }] },
+  spreadPuddle: { tiles: hole(6, 3), traps: (x, y) => [{ type: 'puddle', x: x + 6, y, params: { spread: 1 } }] },
   coffee: { traps: (x, y) => [{ type: 'coffee', x: x + 5, y: y - 1 }] },
   meeting: { traps: (x, y) => [{ type: 'meeting', x: x + 7, y: y - 1, trigger: [x + 2, 0, 1, 99] }] },
   // Wednesday
@@ -42,15 +50,19 @@ const STAMPS: Record<string, Stamp> = {
   envLeak: { traps: (x, y) => [{ type: 'envLeak', x: x + SLOT.width - 1, y: y - 1, trigger: [x + 3, 0, 1, 99] }] },
   legacy: { traps: (x, y) => [{ type: 'legacy', x: x + 8, y: y - 1 }] },
   // The fake at road level over the pit; the real bridge 2 rows up, a tile in from each edge.
+  // A slot of its own, flat: you need road to wait on before the swing, and to land on (not an ambush after a pit).
+  liveWire: { traps: (x, y) => [{ type: 'liveWire', x: x + 8, y: y - 1 }] },
+  // The wave from x+3 to the slot's end; a pothole on the way, so you have to jump while it chases.
+  ransomware: { tiles: hole(10, 2), traps: (x, y) => [{ type: 'ransomware', x: x + 3, y: y - 1, trigger: [x + 5, 0, 1, 99] }] },
   // Friday
   progress: { tiles: hole(4, 10), traps: (x, y) => [{ type: 'progress', x: x + 4, y, trigger: [x + 1, 0, 1, 99] }] },
   popup: { tiles: hole(4, 7), traps: (x, y) => [{ type: 'popup', x: x + 4, y }] },
   // Close enough that, running flat out, it lands on you. The shadow marks the spot.
   freeze: { traps: (x, y) => [{ type: 'freeze', x: x + 10, y: y - 1, trigger: [x + 8, 0, 1, 99] }] },
-  // Floating steps up to a ledge over the road; the road underneath stays clear. The incident waits at the ledge's end.
+  // Floating steps up to a ledge over the road. The incident waits at the ledge's end, and drops onto the road below as you come under it.
   fridayDeploy: {
     tiles: [...[3, 4].map((dx): [number, number, string] => [dx, -3, '#']), ...[6, 7, 8, 9, 10, 11, 12].map((dx): [number, number, string] => [dx, -6, '#'])],
-    traps: (x, y) => [{ type: 'fridayDeploy', x: x + 12, y: y - 7 }],
+    traps: (x, y) => [{ type: 'fridayDeploy', x: x + 12, y: y - 7, params: { drop: 6 } }],
   },
   // A bridge that installs itself, plank by plank; the last fails. Pit x+4..x+11.
   npmInstall: { tiles: hole(4, 8), traps: (x, y) => [{ type: 'npmInstall', x: x + 4, y, trigger: [x + 1, 0, 1, 99] }] },
@@ -85,6 +97,10 @@ const AMBUSHES: Record<string, Stamp> = {
   tank: { traps: (x, y) => [{ type: 'tank', x: x + 3, y: y - 1 }] },
   // Against the hoppers: cables that sag to just over your head (walk under), a brick aimed at where you're going (stop).
   wires: { traps: (x, y) => [{ type: 'wires', x: x + 1, y: y - 1 }] },
+  wiresCoil: { traps: (x, y) => [{ type: 'wires', x: x + 1, y: y - 1, params: { coil: -1 } }] },
+  wiresCoilFar: { traps: (x, y) => [{ type: 'wires', x: x + 1, y: y - 1, params: { coil: 1 } }] },
+  // Its foot at the spot's start; it falls along the spot.
+  pole: { traps: (x, y) => [{ type: 'pole', x, y: y - 1 }] },
   brick: { traps: (x, y) => [{ type: 'brick', x, y: y - 1 }] },
   outage: { tiles: hole(2, 2), traps: (x, y) => [{ type: 'outage', x, y }] },
   quickCall: { tiles: hole(2, 2), traps: (x, y) => [{ type: 'quickCall', x: x + 2, y }] },
@@ -99,7 +115,7 @@ const AMBUSHES: Record<string, Stamp> = {
  * Slot contents that leave the slot's first AMBUSH_WIDTH tiles (and 2 more) alone: their run-up gets an
  * ambush too, so the calm road before a trap is a trap.
  */
-const ROOMY = new Set(['pothole', 'repaved', 'rebar', 'techDebt', 'cow', 'angryCow', 'puddle', 'coffee', 'hallucination', 'legacy'])
+const ROOMY = new Set(['pothole', 'repaved', 'rebar', 'techDebt', 'cow', 'angryCow', 'standCow', 'calfCow', 'puddle', 'shallowPuddle', 'coffee', 'hallucination', 'legacy'])
 
 /**
  * Which content goes in which slot. Every pool item appears at least once (if there are enough slots),
