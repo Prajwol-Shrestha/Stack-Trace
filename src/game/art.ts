@@ -1,4 +1,4 @@
-import Phaser from 'phaser'
+import type Phaser from 'phaser' // type only: the title screen draws its backdrop with these functions without loading Phaser
 import { PLAYER, TILE, VIEW } from '../config'
 import { seeded } from '../systems/random'
 
@@ -90,7 +90,7 @@ function paint(scene: Phaser.Scene, key: string, w: number, h: number, draw: (c:
 }
 
 
-function sky(c: CanvasRenderingContext2D, w: number, h: number) {
+export function sky(c: CanvasRenderingContext2D, w: number, h: number) {
   const g = c.createLinearGradient(0, 0, 0, h)
   g.addColorStop(0, PALETTE.skyTop)
   g.addColorStop(0.45, PALETTE.skyMid)
@@ -114,7 +114,7 @@ function sky(c: CanvasRenderingContext2D, w: number, h: number) {
   c.globalAlpha = 1
 }
 
-function peaks(c: CanvasRenderingContext2D, w: number, h: number) {
+export function peaks(c: CanvasRenderingContext2D, w: number, h: number) {
   const r = seeded(11)
   const pts: [number, number][] = []
   for (let x = 0; x <= w; x += 40) pts.push([x, 40 + r() * (h - 80)])
@@ -137,7 +137,7 @@ function peaks(c: CanvasRenderingContext2D, w: number, h: number) {
   c.restore()
 }
 
-function hills(c: CanvasRenderingContext2D, w: number, h: number) {
+export function hills(c: CanvasRenderingContext2D, w: number, h: number) {
   c.fillStyle = PALETTE.hills
   c.beginPath()
   c.moveTo(0, h)
@@ -169,7 +169,7 @@ function hills(c: CanvasRenderingContext2D, w: number, h: number) {
   }
 }
 
-function city(c: CanvasRenderingContext2D, w: number, h: number) {
+export function city(c: CanvasRenderingContext2D, w: number, h: number) {
   const r = seeded(23)
   const base = h
   let x = 0
@@ -235,7 +235,7 @@ function city(c: CanvasRenderingContext2D, w: number, h: number) {
   c.globalCompositeOperation = 'source-over'
 }
 
-function haze(c: CanvasRenderingContext2D, w: number, h: number) {
+export function haze(c: CanvasRenderingContext2D, w: number, h: number) {
   // Kathmandu dust: warm haze thickest near the ground.
   const g = c.createLinearGradient(0, h * 0.35, 0, h)
   g.addColorStop(0, 'rgba(231,161,94,0)')
@@ -245,7 +245,7 @@ function haze(c: CanvasRenderingContext2D, w: number, h: number) {
 }
 
 /** Tile 0: road surface (top). Tile 1: brick fill. */
-function tiles(c: CanvasRenderingContext2D) {
+export function tiles(c: CanvasRenderingContext2D) {
   const T = TILE
   const brick = (ox: number, oy: number, h: number) => {
     c.fillStyle = PALETTE.mortar
@@ -276,7 +276,7 @@ export const DEV_TEXTURE_WIDTH = PLAYER.width + 6
 export const BELLY_STAGES = 4 // 0 = fresh graduate, 3 = a decade of chairs
 
 /** The developer: hoodie, laptop backpack, faces right. `belly` 0-3 grows with years (crashes) at the desk. */
-function developer(belly: number) {
+export function developer(belly: number) {
   return (c: CanvasRenderingContext2D, _w: number, h: number) => {
     const P = PALETTE
     const w = PLAYER.width
@@ -376,7 +376,7 @@ function patch(c: CanvasRenderingContext2D) {
 }
 
 /** A cow lying in the road, as they do. Wears a "BLOCKER" ticket tag. Faces left. */
-function cow(c: CanvasRenderingContext2D, _w: number, h: number) {
+export function cow(c: CanvasRenderingContext2D, _w: number, h: number) {
   const cream = '#e9e1cf', shade = '#c9bfa8', dark = '#3a3330'
   c.fillStyle = shade
   c.fillRect(10, h - 6, 14, 6) // folded legs

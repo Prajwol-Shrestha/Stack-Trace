@@ -107,7 +107,8 @@ kbd {
   min-height: 100%;
   display: grid;
   place-items: center;
-  align-content: center;
+  align-content: safe center; /* taller than the screen: scroll from the top, don't cut it off */
+  grid-auto-rows: max-content; /* .term hides overflow, so it would otherwise shrink its row to fit */
   gap: 1.2rem;
   padding: 1.5rem;
   box-sizing: border-box;
@@ -117,7 +118,19 @@ kbd {
     linear-gradient(#151330 0%, #3a2a5c 55%, #b8593f 88%, #e7a15e 100%);
 }
 
+.title-scene {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center bottom; /* keep the road on tall screens */
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+
 .term {
+  position: relative; /* above the backdrop */
   width: min(640px, 100%);
   border: 1px solid var(--panel-edge);
   border-radius: 10px;
@@ -249,6 +262,7 @@ kbd {
 .controls kbd { margin-right: 0.3em; }
 
 .title-foot {
+  position: relative;
   font-size: 0.75rem;
   color: rgb(255 255 255 / 0.55);
 }

@@ -1,10 +1,43 @@
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
+import { PLAYER, TILE, VIEW } from '../config'
+import { city, cow, DEV_TEXTURE_WIDTH, developer, haze, hills, LAYERS, peaks, sky, tiles } from '../game/art'
 import { WEEK } from '../levels/week'
 import { isTouch } from '../systems/settings'
 import { buildNumber, dailySeed, fixedSeed, playBuild } from '../systems/random'
 import { invite, partyAvailable, partyOnline, room } from '../systems/party'
 import type { WeekProgress } from '../systems/save'
 import { PartyPanel } from './Party'
+
+/** Monday's road at dusk behind the terminal, drawn with the game's own art (no Phaser needed). */
+function Backdrop() {
+  const ref = useRef<HTMLCanvasElement>(null)
+  useEffect(() => {
+    const c = ref.current?.getContext('2d')
+    if (!c) return
+    const { width: W, height: H } = VIEW
+    const layer = (w: number, h: number, draw: (c: CanvasRenderingContext2D, w: number, h: number) => void) => {
+      const o = document.createElement('canvas') // own canvas: some layers composite over themselves
+      o.width = w
+      o.height = h
+      const oc = o.getContext('2d')
+      if (oc) draw(oc, w, h)
+      return o
+    }
+    sky(c, W, H)
+    const far = [peaks, hills, city]
+    LAYERS.forEach((l, i) => c.drawImage(layer(W, l.h, far[i]), 0, l.y))
+    const road = H - TILE * 2
+    const t = layer(TILE * 2, TILE, tiles)
+    for (let x = 0; x < W; x += TILE) {
+      c.drawImage(t, 0, 0, TILE, TILE, x, road, TILE, TILE)
+      c.drawImage(t, TILE, 0, TILE, TILE, x, road + TILE, TILE, TILE)
+    }
+    c.drawImage(layer(64, 40, cow), 190, road - 40)
+    c.drawImage(layer(DEV_TEXTURE_WIDTH, PLAYER.height, developer(0)), 740, road - PLAYER.height)
+    haze(c, W, H)
+  }, [])
+  return <canvas ref={ref} className="title-scene" width={VIEW.width} height={VIEW.height} aria-hidden="true" />
+}
 
 export function Title({ week, onPlay, onNewWeek, onRetro, onWeekend }: { week: WeekProgress; onPlay: (day: number) => void; onNewWeek: () => void; onRetro: () => void; onWeekend: () => void }) {
   const started = week.reached > 0 || week.done
@@ -19,6 +52,7 @@ export function Title({ week, onPlay, onNewWeek, onRetro, onWeekend }: { week: W
 
   return (
     <main className="title">
+      <Backdrop />
       <section className="term" aria-label="Stack Trace title screen">
         <header className="term-bar">
           <span className="dot red" />
