@@ -147,9 +147,15 @@ export class Interruptions {
     this.sabotageNext = { from, kind: SABOTAGES[sabotages++ % SABOTAGES.length], at: this.run.timeMs }
   }
 
+  /** On the ground and not taking off: on the frame you jump, the body still reads as grounded, and a pause then would cut the jump. */
+  private standing(): boolean {
+    const body = this.player.body!
+    return body.blocked.down && body.velocity.y >= 0
+  }
+
   update(): void {
     const s = this.sabotageNext
-    if (s && this.player.body!.blocked.down && this.run.timeMs >= this.quietUntil) {
+    if (s && this.standing() && this.run.timeMs >= this.quietUntil) {
       // Busy days rarely have clear road: after a wait, a huddle (it pauses the game, so it's always fair).
       const kind = this.sabotageFair(s.kind) ? s.kind : this.run.timeMs - s.at > I.sabotageWaitMs ? 'huddle' : null
       if (kind) {
@@ -163,7 +169,7 @@ export class Interruptions {
     if (t - this.startedAt < I.respawnQuietMs || t < this.quietUntil || t - this.run.lastInterruptMs < I.minGapMs) return
     if (next.kind === 'cookie' && !this.calmRoadAhead()) return // waits for a stretch where a bonk can't drop you on anything
     if (next.kind === 'rateLimit' && !this.calmRoadAhead(I.rateLimitCalmTiles)) return // room to stop before any gap
-    if ((next.kind === 'huddle' || next.kind === 'standup') && !this.player.body!.blocked.down) return // the pause drops held keys: mid-jump, that cuts your jump short
+    if ((next.kind === 'huddle' || next.kind === 'standup') && !this.standing()) return // the pause drops held keys: mid-jump, that cuts your jump short
     this.run.interrupts++
     this.run.lastInterruptMs = t
     switch (next.kind) {
