@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { PLAYER, TILE, VIEW } from '../config'
 import { city, cow, DEV_TEXTURE_WIDTH, developer, haze, hills, LAYERS, peaks, sky, tiles } from '../game/art'
 import { WEEK } from '../levels/week'
@@ -41,14 +41,28 @@ function Backdrop() {
 
 export function Title({ week, onPlay, onNewWeek, onRetro, onWeekend }: { week: WeekProgress; onPlay: (day: number) => void; onNewWeek: () => void; onRetro: () => void; onWeekend: () => void }) {
   const started = week.reached > 0 || week.done
-  const resume = () => onPlay(week.reached)
+  const [party, setParty] = useState(!!invite)
+
+  // The big button. Once the week is done, the daily challenge is the reason to come back, not replaying Friday.
+  const daily = fixedSeed === dailySeed()
+  const primary =
+    week.done && fixedSeed === null && !room
+      ? { label: '📅 Play today’s challenge', run: () => playBuild(dailySeed()) }
+      : week.done && fixedSeed !== null
+        ? { label: `▶ ${daily ? 'Today’s challenge' : 'Shared level'} · Monday`, run: () => onPlay(0) }
+        : { label: week.done ? '▶ Play Friday again' : started ? `▶ Continue · ${WEEK[week.reached].name}` : '▶ Start Monday', run: () => onPlay(week.reached) }
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Enter' && !['BUTTON', 'INPUT'].includes(document.activeElement?.tagName ?? '')) resume() // a focused button or field handles its own Enter
+      if (e.key === 'Enter' && !e.repeat && !e.isComposing && !['BUTTON', 'INPUT', 'SUMMARY'].includes(document.activeElement?.tagName ?? '')) primary.run() // a focused control handles its own Enter
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   })
+
+  const startOver = () => {
+    if (confirm('Clear your week and start again from Monday? Your crash count resets.')) onNewWeek()
+  }
 
   return (
     <main className="title">
@@ -83,8 +97,8 @@ export function Title({ week, onPlay, onNewWeek, onRetro, onWeekend }: { week: W
             Get to the office and ship your work, Monday to Friday. The road lies: anything can be a trap. Every crash teaches you one.
           </p>
 
-          <button className="start" onClick={resume} autoFocus>
-            <span>{week.done ? '▶ Play Friday again' : started ? `▶ Continue · ${WEEK[week.reached].name}` : `▶ Start Monday`}</span>
+          <button className="start" onClick={primary.run} autoFocus>
+            <span>{primary.label}</span>
             {!isTouch && <kbd>Enter</kbd>}
           </button>
 
@@ -97,39 +111,37 @@ export function Title({ week, onPlay, onNewWeek, onRetro, onWeekend }: { week: W
                 </button>
               ))}
               {week.done && <button onClick={onWeekend} title="Bonus day: on call on a mountain trail">{week.days.weekend ? '✓ ' : '★ '}Weekend</button>}
-              {week.done && <button onClick={onRetro}>Week review</button>}
             </nav>
           )}
 
-          {!room && (
+          {!room && (fixedSeed !== null || !week.done || partyAvailable) && (
             <p className="title-build">
               {fixedSeed === null ? (
-                <button onClick={() => playBuild(dailySeed())} title="Everyone gets the same traps today. Compare crashes with friends.">
-                  📅 Daily challenge
-                </button>
+                !week.done && (
+                  <button onClick={() => playBuild(dailySeed())} title="Everyone gets the same traps today. Compare crashes with friends.">
+                    📅 Daily challenge
+                  </button>
+                )
               ) : (
                 <>
-                  <span>{fixedSeed === dailySeed() ? '📅 Playing today’s challenge' : `Playing a shared level (#${buildNumber(fixedSeed)})`}</span>
+                  <span>{daily ? '📅 Playing today’s challenge' : `Playing a shared level (#${buildNumber(fixedSeed)})`}</span>
+                  {!daily && <button onClick={() => playBuild(dailySeed())}>📅 Today’s challenge</button>}
                   <button onClick={() => playBuild(null)}>🎲 Back to random traps</button>
                 </>
               )}
-              {started && (
-                <button className="days-new" onClick={onNewWeek} title="Back to Monday; your crash count is cleared">
-                  ↺ Start over
+              {partyAvailable && (
+                <button onClick={() => setParty(!party)} aria-expanded={party} aria-controls="party-panel">
+                  🎉 Play with friends{partyOnline ? '' : ' (same Wi-Fi)'}
                 </button>
               )}
             </p>
           )}
 
-          {partyAvailable &&
-            (room ? (
+          {partyAvailable && (room || party) && (
+            <div className="party-box" id="party-panel">
               <PartyPanel />
-            ) : (
-              <details className="party-box" open={!!invite}>
-                <summary>🎉 Play with friends{partyOnline ? '' : ' on the same Wi-Fi'}</summary>
-                <PartyPanel />
-              </details>
-            ))}
+            </div>
+          )}
 
           {isTouch ? (
             <p className="controls controls-touch">◀ ▶ bottom left to move · ⤒ bottom right to jump (hold for higher) · ↺ restart · turn your phone sideways</p>
@@ -138,6 +150,13 @@ export function Title({ week, onPlay, onNewWeek, onRetro, onWeekend }: { week: W
               <span><kbd>←</kbd><kbd>→</kbd> move</span>
               <span><kbd>Space</kbd> jump (hold to go higher)</span>
               <span><kbd>R</kbd> restart</span>
+            </p>
+          )}
+
+          {started && (
+            <p className="title-links">
+              {week.done && <button onClick={onRetro}>Week review</button>}
+              <button onClick={startOver} title="Back to Monday; your crash count is cleared">Start over</button>
             </p>
           )}
         </div>

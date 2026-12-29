@@ -261,6 +261,11 @@ kbd {
 
 .controls kbd { margin-right: 0.3em; }
 
+.title-links { display: flex; gap: 1.2em; justify-content: center; margin: 0.9rem 0 0; font-size: 0.75rem; }
+.title-links button { background: none; border: none; padding: 0; color: var(--muted); font: inherit; text-decoration: underline; text-underline-offset: 0.2em; cursor: pointer; }
+.title-links button:hover, .title-links button:focus-visible { color: var(--text); }
+.title-links button:focus-visible { outline: 1px dashed var(--teal); outline-offset: 2px; }
+
 .title-foot {
   position: relative;
   font-size: 0.75rem;
@@ -853,7 +858,6 @@ html { -webkit-text-size-adjust: 100%; }
   cursor: pointer;
 }
 .days button:hover, .days button:focus-visible { border-color: var(--teal); outline: none; }
-.title-build .days-new { color: var(--muted); }
 
 /* Between days */
 .story {
