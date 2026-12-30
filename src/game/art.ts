@@ -73,6 +73,7 @@ export function makeArt(scene: Phaser.Scene): void {
   paint(scene, 'glow', 256, 256, glow)
   paint(scene, 'bg-sky-trek', W, H, trekSky)
   paint(scene, 'bg-trek', W, TREK_LAYER.h, trek)
+  paint(scene, 'bg-wedding', W, WEDDING_LAYER.h, wedding)
 }
 
 /** Thursday's near layer: the office, after hours. */
@@ -81,6 +82,8 @@ export const OFFICE_LAYER = { key: 'bg-office', y: 230, h: 250, factor: 0.6 } as
 /** Wednesday's near layer: in front of the city, behind the road. */
 export const TREK_LAYER = { key: 'bg-trek', y: 300, h: 180, factor: 0.6 } as const
 export const COWORK_LAYER = { key: 'bg-cowork', y: 280, h: 200, factor: 0.6 } as const
+/** Saturday's near layer: the party palace, lit up for the wedding. */
+export const WEDDING_LAYER = { key: 'bg-wedding', y: 290, h: 190, factor: 0.6 } as const
 
 function paint(scene: Phaser.Scene, key: string, w: number, h: number, draw: (c: CanvasRenderingContext2D, w: number, h: number) => void) {
   const tex = scene.textures.createCanvas(key, w, h)
@@ -779,4 +782,75 @@ function trek(c: CanvasRenderingContext2D, _w: number, h: number) {
   c.fillText('TEA · DAL BHAT · WIFI', tx + 75, ty + 26)
   c.fillStyle = '#d94a3b'
   c.fillText('(wifi not working)', tx + 75, ty + 46)
+}
+
+/**
+ * A party palace on a Saturday evening: the शुभ विवाह (auspicious wedding) gate, marigold garlands,
+ * fairy lights strung across everything, a striped tent for the bhoj, and a generator humming beside it
+ * (load-shedding doesn't stop for weddings). Tiles horizontally: nothing crosses the edges.
+ */
+function wedding(c: CanvasRenderingContext2D, _w: number, h: number) {
+  // The hall: three floors, every window lit.
+  const hx = 40, hw = 360, hy = h - 150
+  c.fillStyle = '#e8d3c0'
+  c.fillRect(hx, hy, hw, 150)
+  c.fillStyle = '#c9a98f'
+  c.fillRect(hx, hy, hw, 8)
+  for (let f = 0; f < 3; f++) for (let i = 0; i < 8; i++) {
+    c.fillStyle = '#ffd98a'
+    c.fillRect(hx + 18 + i * 43, hy + 20 + f * 42, 22, 24)
+  }
+  c.fillStyle = '#7a2e3a'
+  c.font = 'bold 14px monospace'
+  c.textAlign = 'center'
+  c.fillText('PARTY PALACE & BANQUET', hx + hw / 2, hy - 6)
+  // Marigold garlands hanging down the front.
+  for (let i = 0; i < 12; i++) {
+    const x = hx + 12 + i * 31
+    for (let k = 0; k < 9; k++) {
+      c.fillStyle = k % 2 ? '#f2a516' : '#f26b16'
+      c.beginPath(); c.arc(x, hy + 10 + k * 7, 3.5, 0, Math.PI * 2); c.fill()
+    }
+  }
+  // The gate: an arch of marigolds with the sign.
+  const gx = 520, gw = 170, gy = h - 120
+  c.fillStyle = '#b3263a'
+  c.fillRect(gx, gy, 12, 120)
+  c.fillRect(gx + gw - 12, gy, 12, 120)
+  c.fillRect(gx, gy, gw, 34)
+  for (let i = 0; i < 24; i++) {
+    const t = i / 23
+    c.fillStyle = i % 2 ? '#f2a516' : '#f26b16'
+    c.beginPath(); c.arc(gx + t * gw, gy + 36 + Math.sin(t * Math.PI) * 14, 5, 0, Math.PI * 2); c.fill()
+  }
+  c.fillStyle = '#ffe9a8'
+  c.font = 'bold 16px sans-serif'
+  c.fillText('शुभ विवाह', gx + gw / 2, gy + 17)
+  c.font = 'bold 9px monospace'
+  c.fillText('SHUBHA BIBAHA', gx + gw / 2, gy + 29)
+  // The bhoj tent: red and yellow stripes.
+  const tx = 730, tw = 200, ty = h - 80
+  for (let i = 0; i < 10; i++) {
+    c.fillStyle = i % 2 ? '#e0b12e' : '#c8323c'
+    c.beginPath(); c.moveTo(tx + i * 20, ty); c.lineTo(tx + tw / 2, ty - 40); c.lineTo(tx + (i + 1) * 20, ty); c.fill()
+    c.fillRect(tx + i * 20, ty, 20, 14)
+  }
+  c.fillStyle = '#3a2a2a'
+  c.fillRect(tx + 6, ty + 14, 3, 66)
+  c.fillRect(tx + tw - 9, ty + 14, 3, 66)
+  // The generator.
+  c.fillStyle = '#3d4a3a'
+  c.fillRect(440, h - 30, 44, 30)
+  c.fillStyle = '#ffcf73'
+  c.font = 'bold 8px monospace'
+  c.fillText('GEN', 462, h - 12)
+  // Fairy lights over all of it.
+  const r = seeded(61)
+  for (const [a, b, y, sag] of [[30, 420, hy - 24, 20], [500, 710, gy - 18, 14], [720, 940, ty - 50, 16]] as const) {
+    for (let x = a; x <= b; x += 9) {
+      const t = (x - a) / (b - a)
+      c.fillStyle = ['#ffd24d', '#ff6b6b', '#7fd1ff', '#8aff8a'][Math.floor(r() * 4)]
+      c.fillRect(x, y + Math.sin(t * Math.PI) * sag, 3, 3)
+    }
+  }
 }
