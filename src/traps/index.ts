@@ -9,6 +9,7 @@ import { Dns } from './Dns'
 import { Freeze } from './Freeze'
 import { FridayDeploy } from './FridayDeploy'
 import { Monkey } from './Monkey'
+import { Baja } from './Baja'
 import { NoSignal } from './NoSignal'
 import { Overlay } from './Overlay'
 import { PopRebar } from './PopRebar'
@@ -81,6 +82,8 @@ const TRAP_TYPES = {
   monkey: Monkey,
   bridge: Bridge,
   noSignal: NoSignal,
+  // Saturday
+  baja: Baja,
   // Ambushes
   sinkhole: Sinkhole,
   popRebar: PopRebar,

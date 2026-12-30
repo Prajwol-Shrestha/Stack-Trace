@@ -402,6 +402,14 @@ export const TRAPS = {
     spacing: 400, // px between them: you land, and the second one is right there
     goneBehindPx: 400, // it leaves once this far behind you
   },
+  // Saturday
+  baja: {
+    warnMs: 700, // "dhum dhum" before the band turns the corner
+    speed: 140, // px/s toward you: a procession, not a charge
+    count: 3, // drum, trumpet, sax, shoulder to shoulder
+    spacing: 26, // px between players: one long thing to jump
+    goneBehindPx: 400, // it marches off once this far behind you
+  },
   bridge: {
     width: 18, // planks
     dropMs: 220, // a touched plank drops this long after; you cross one in ~145 ms

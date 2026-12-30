@@ -77,6 +77,9 @@ const STAMPS: Record<string, Stamp> = {
   gitRebase: { tiles: hole(3, 10), traps: (x, y) => [{ type: 'gitRebase', x: x + 3, y, trigger: [x + 1, 0, 1, 99] }] },
   // Weekend
   monkey: { traps: (x, y) => [{ type: 'monkey', x: x + 12, y: y - 1, trigger: [x + 3, 0, 1, 99] }] },
+  // Saturday
+  // The band turns in at the slot's far end and marches at you.
+  baja: { traps: (x, y) => [{ type: 'baja', x: x + 13, y: y - 1, trigger: [x + 3, 0, 1, 99] }] },
   typosquat: {
     tiles: [...hole(4, 8), ...[5, 6, 7, 8, 9, 10].map((dx): [number, number, string] => [dx, -2, '#'])],
     traps: (x, y) => [{ type: 'typosquat', x: x + 4, y }],
