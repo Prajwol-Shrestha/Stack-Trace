@@ -274,6 +274,27 @@ kbd {
 .title-links button:hover, .title-links button:focus-visible { color: var(--text); }
 .title-links button:focus-visible { outline: 1px dashed var(--teal); outline-offset: 2px; }
 
+/* How to play */
+.help {
+  width: min(560px, calc(100% - 2rem));
+  max-height: calc(100% - 2rem);
+  padding: 0;
+  border: 1px solid var(--panel-edge);
+  border-radius: 10px;
+  background: var(--panel);
+  color: var(--text);
+  box-shadow: 0 30px 80px rgb(0 0 0 / 0.5);
+}
+.help::backdrop { background: rgb(13 12 26 / 0.7); }
+.help-body { padding: 1.3rem 1.5rem 1.5rem; font-size: 0.85rem; line-height: 1.55; }
+.help h2 { margin: 0 0 0.4rem; color: var(--teal); font-size: 1.2rem; }
+.help h3 { margin: 1rem 0 0.2rem; color: var(--amber); font-size: 0.85rem; }
+.help p { margin: 0; font-family: system-ui, sans-serif; }
+.help-keys { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.35rem; }
+.help-keys li { display: flex; gap: 0.6rem; align-items: baseline; color: var(--muted); }
+.help-keys li span { min-width: 13em; color: var(--text); }
+.help-close { margin-top: 1.3rem; }
+
 .title-foot {
   position: relative;
   font-size: 0.75rem;

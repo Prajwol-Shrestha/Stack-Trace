@@ -6,6 +6,7 @@ import { isTouch } from '../systems/settings'
 import { buildNumber, dailySeed, fixedSeed, playBuild } from '../systems/random'
 import { invite, partyAvailable, partyOnline, room } from '../systems/party'
 import type { WeekProgress } from '../systems/save'
+import { Help } from './Help'
 import { PartyPanel } from './Party'
 import { usePoll } from './usePoll'
 
@@ -54,6 +55,7 @@ export function Title({ week, onPlay, onNewWeek, onRetro, onWeekend }: { week: W
   const started = week.reached > 0 || week.done
   const due = usePoll(deadline, 30_000)
   const [party, setParty] = useState(!!invite)
+  const [help, setHelp] = useState(false)
 
   // The big button. Once the week is done, the daily challenge is the reason to come back, not replaying Friday.
   const daily = fixedSeed === dailySeed()
@@ -66,7 +68,7 @@ export function Title({ week, onPlay, onNewWeek, onRetro, onWeekend }: { week: W
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Enter' && !e.repeat && !e.isComposing && !['BUTTON', 'INPUT', 'SUMMARY'].includes(document.activeElement?.tagName ?? '')) primary.run() // a focused control handles its own Enter
+      if (e.key === 'Enter' && !help && !e.repeat && !e.isComposing && !['BUTTON', 'INPUT', 'SUMMARY'].includes(document.activeElement?.tagName ?? '')) primary.run() // a focused control handles its own Enter
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
@@ -167,14 +169,14 @@ export function Title({ week, onPlay, onNewWeek, onRetro, onWeekend }: { week: W
             </p>
           )}
 
-          {started && (
-            <p className="title-links">
-              {week.done && <button onClick={onRetro}>Week review</button>}
-              <button onClick={startOver} title="Back to Monday; your crash count is cleared">Start over</button>
-            </p>
-          )}
+          <p className="title-links">
+            <button onClick={() => setHelp(true)}>How to play</button>
+            {week.done && <button onClick={onRetro}>Week review</button>}
+            {started && <button onClick={startOver} title="Back to Monday; your crash count is cleared">Start over</button>}
+          </p>
         </div>
       </section>
+      <Help open={help} onClose={() => setHelp(false)} />
       <footer className="title-foot">v0.1.0 · works on my machine</footer>
     </main>
   )
