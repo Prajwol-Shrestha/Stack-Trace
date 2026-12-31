@@ -10,6 +10,7 @@ import { Freeze } from './Freeze'
 import { FridayDeploy } from './FridayDeploy'
 import { Monkey } from './Monkey'
 import { Baja } from './Baja'
+import { Relative } from './Relative'
 import { NoSignal } from './NoSignal'
 import { Overlay } from './Overlay'
 import { PopRebar } from './PopRebar'
@@ -84,6 +85,7 @@ const TRAP_TYPES = {
   noSignal: NoSignal,
   // Saturday
   baja: Baja,
+  relative: Relative,
   // Ambushes
   sinkhole: Sinkhole,
   popRebar: PopRebar,

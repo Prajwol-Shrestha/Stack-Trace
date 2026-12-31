@@ -87,6 +87,7 @@ A day is hand-built set pieces plus **slots**: stretches of flat road that get o
 | `typosquat` | An 8-tile pit: `left-padd` at road level (fake), the real `left-pad` bridge 2 rows up |
 | `monkey` | A troop of two temple monkeys that charge you for your phone after a tell; you land from the first into the second |
 | `baja` | A wedding band turns in at the far end and marches at you |
+| `relative` | An aunty beside the road, right before a 2-tile pothole: stop at its edge and she has you |
 | `repaved` | A 1-tile pothole whose far side is a fresh 2-tile patch that drops: the small hop lands on it. Clear all three |
 | `progress` | A 10-tile pit with a deploy progress bar that fills to 99% and stops 3 tiles short |
 | `popup` | A 7-tile pit with an update dialog over it: the big blue "Restart now" drops you, the small grey "Later" holds |
@@ -217,6 +218,7 @@ Traps are listed in the level's `traps` array. Each one is built from its defini
 | `fridayDeploy` | Tile the fire stands in, at the end of the ledge; the steps and ledge are tiles | No: touching the fire; on the road below, within `rangePx` | `drop` rows down to the road (0 = it stays up), `rangePx`, `minPx`, `fallMs`, `burnMs` | "🚀 shortcut: just deploy it, it's Friday →", INCIDENT #1 |
 | `monkey` | Tile it sits in, standing on the row below | Yes: "🐒 wants your phone", then it charges | `warnMs` 700, `speed` 200, `goneBehindPx` 400 | The tell, then it runs left at you |
 | `baja` | Tile the first player stands in, standing on the row below; they march left | Yes: "dhum dhum", then they march | `warnMs` 700, `speed` 140, `count` 3, `spacing` 26 | The drum, then the band, shoulder to shoulder. Jump it |
+| `relative` | Tile she stands in, beside the road (not solid) | No: being near her | `waveRangePx` 260, `rangePx` 110, `stillMs` 350 | "👋 babu! ke cha?", then 👀. Stop within `rangePx` and it's salary and marriage questions. Keep moving |
 | `bridge` | First plank, **on the road row** (cells empty, gorge below) | No: each plank drops `dropMs` after you touch it; the pager goes off on the first | `width` 18, `dropMs` 380, `sagPx` 10 | Ropes, "📶 1 bar here", "📟 PAGER" |
 | `sinkhole` | First tile, **on the road row** (cells empty, pit below) | No: stepping on it | `width` 2, `delayMs` 60, `markAlpha` 0.25, `markAt` 0 (-1: mark one tile early, on solid road) | Faint "PIPE" mark |
 | `popRebar` | The tile it stands in (on the road row below) | No: walking up within `rangePx` | `rangePx` 50, `riseMs` 110, `tipsPx` 5 | Tips in the road |

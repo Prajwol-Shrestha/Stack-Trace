@@ -410,6 +410,11 @@ export const TRAPS = {
     spacing: 26, // px between players: one long thing to jump
     goneBehindPx: 400, // it marches off once this far behind you
   },
+  relative: {
+    waveRangePx: 260, // "babu!" from this far: the tell
+    rangePx: 110, // stand still within this, either side, and she has you
+    stillMs: 350, // standing still this long (a burnout break, a pause at a gap) is a conversation
+  },
   bridge: {
     width: 18, // planks
     dropMs: 220, // a touched plank drops this long after; you cross one in ~145 ms

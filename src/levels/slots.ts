@@ -80,6 +80,8 @@ const STAMPS: Record<string, Stamp> = {
   // Saturday
   // The band turns in at the slot's far end and marches at you.
   baja: { traps: (x, y) => [{ type: 'baja', x: x + 13, y: y - 1, trigger: [x + 3, 0, 1, 99] }] },
+  // An aunty right before a 2-tile pothole: the pause at its edge is where she gets you. Jump it at a run.
+  relative: { tiles: hole(9, 2), traps: (x, y) => [{ type: 'relative', x: x + 7, y: y - 1 }] },
   typosquat: {
     tiles: [...hole(4, 8), ...[5, 6, 7, 8, 9, 10].map((dx): [number, number, string] => [dx, -2, '#'])],
     traps: (x, y) => [{ type: 'typosquat', x: x + 4, y }],

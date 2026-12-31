@@ -1,6 +1,6 @@
 // Death messages, written as stack traces. Each cause has a few so repeat crashes stay funny.
 
-export type CrashCause = 'pit' | 'rebar' | 'knees' | 'microbus' | 'cow' | 'puddle' | 'hallucination' | 'deprecated' | 'flaky' | 'bots' | 'legacy' | 'typosquat' | 'lgtm' | 'progress' | 'prodDown' | 'friday' | 'monkey' | 'bridge' | 'womm' | 'popup' | 'freeze' | 'escalated' | 'dns' | 'sinkhole' | 'overlay' | 'tank' | 'wires' | 'brick' | 'wiresDown' | 'tankFixed' | 'brickAimed' | 'offByOne' | 'loop' | 'format' | 'rebase' | 'ticket' | 'burnout' | 'outage' | 'quickCall' | 'npm' | 'merge' | 'restart' | 'splash' | 'puddleSpread' | 'cowStand' | 'cowMoves' | 'cowCalf' | 'wiresCoil' | 'liveWire' | 'pole' | 'ransomware' | 'fridaySpread' | 'baja'
+export type CrashCause = 'pit' | 'rebar' | 'knees' | 'microbus' | 'cow' | 'puddle' | 'hallucination' | 'deprecated' | 'flaky' | 'bots' | 'legacy' | 'typosquat' | 'lgtm' | 'progress' | 'prodDown' | 'friday' | 'monkey' | 'bridge' | 'womm' | 'popup' | 'freeze' | 'escalated' | 'dns' | 'sinkhole' | 'overlay' | 'tank' | 'wires' | 'brick' | 'wiresDown' | 'tankFixed' | 'brickAimed' | 'offByOne' | 'loop' | 'format' | 'rebase' | 'ticket' | 'burnout' | 'outage' | 'quickCall' | 'npm' | 'merge' | 'restart' | 'splash' | 'puddleSpread' | 'cowStand' | 'cowMoves' | 'cowCalf' | 'wiresCoil' | 'liveWire' | 'pole' | 'ransomware' | 'fridaySpread' | 'baja' | 'relative'
 
 const MESSAGES: Record<CrashCause, [error: string, message: string][]> = {
   pit: [
@@ -342,6 +342,12 @@ const MESSAGES: Record<CrashCause, [error: string, message: string][]> = {
     ["ProcessionBlocking", "traffic stopped for the baja. You were traffic."],
     ["UnhandledDanceError", "the band doesn't stop. It has never stopped."],
   ],
+  relative: [
+    ["PersonalInfoLeak", "'salary kati ho?' You told her. Now the whole wedding knows."],
+    ["BihaKahileException", "'biha kahile?' 45 minutes. No answer was accepted."],
+    ["UnpaidConsultation", "her nephew's laptop is slow. You are fixing it now."],
+    ["ComparisonError", "'the neighbour's son is in Australia now.' You are in Koteshwor."],
+  ],
   ransomware: [
     ["RansomwareError", "road encrypted. Pay 0.5 BTC to see it again."],
     ["SupplyChainAttack", "auto-updated to latest. latest had a new maintainer."],
@@ -370,6 +376,7 @@ export const HINTS: Partial<Record<CrashCause, string>> = {
   freeze: 'Its shadow is on the road the whole time. Jump it as it lands.',
   monkey: 'They chatter, then charge. Jump the first and land clear of the second.',
   baja: '"dhum dhum" and the band marches at you. It won\'t stop: jump it.',
+  relative: 'She waved. Stop anywhere near her and she asks about your salary. Keep moving past.',
   dns: 'It\'s always DNS. Watch the fire rate, not the first shot.',
   sinkhole: 'The faint "PIPE" mark means a pipe was dug there. Jump it.',
   overlay: 'There\'s a 5% outline 2 tiles up. Walk to the edge and tap jump.',
