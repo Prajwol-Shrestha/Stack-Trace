@@ -7,6 +7,17 @@ import { buildNumber, dailySeed, fixedSeed, playBuild } from '../systems/random'
 import { invite, partyAvailable, partyOnline, room } from '../systems/party'
 import type { WeekProgress } from '../systems/save'
 import { PartyPanel } from './Party'
+import { usePoll } from './usePoll'
+
+/** Kathmandu runs on UTC+5:45. The deadline is always 17:00, and Saturday is the day off. */
+const NPT_OFFSET_MIN = 345
+function deadline(): { text: string; tone: string } {
+  const npt = new Date(Date.now() + NPT_OFFSET_MIN * 60_000) // read with getUTC*
+  if (npt.getUTCDay() === 6) return { text: 'none, it’s Saturday', tone: 'muted' }
+  const left = 17 * 60 - (npt.getUTCHours() * 60 + npt.getUTCMinutes())
+  if (left <= 0) return { text: 'missed (17:00 NPT)', tone: 'err' }
+  return { text: `17:00 NPT, in ${Math.floor(left / 60)}h ${left % 60}m`, tone: 'warn' }
+}
 
 /** Monday's road at dusk behind the terminal, drawn with the game's own art (no Phaser needed). */
 function Backdrop() {
@@ -41,6 +52,7 @@ function Backdrop() {
 
 export function Title({ week, onPlay, onNewWeek, onRetro, onWeekend }: { week: WeekProgress; onPlay: (day: number) => void; onNewWeek: () => void; onRetro: () => void; onWeekend: () => void }) {
   const started = week.reached > 0 || week.done
+  const due = usePoll(deadline, 30_000)
   const [party, setParty] = useState(!!invite)
 
   // The big button. Once the week is done, the daily challenge is the reason to come back, not replaying Friday.
@@ -81,7 +93,7 @@ export function Title({ week, onPlay, onNewWeek, onRetro, onWeekend }: { week: W
           </p>
           <ul className="checks">
             <li>
-              checking deadline <span className="leader" /> <span className="warn">today, 17:00 NPT</span>
+              checking deadline <span className="leader" /> <span className={due.tone}>{due.text}</span>
             </li>
             <li>
               checking tests <span className="leader" /> <span className="muted">skipped</span>
@@ -147,9 +159,11 @@ export function Title({ week, onPlay, onNewWeek, onRetro, onWeekend }: { week: W
             <p className="controls controls-touch">◀ ▶ bottom left to move · ⤒ bottom right to jump (hold for higher) · ↺ restart · turn your phone sideways</p>
           ) : (
             <p className="controls">
-              <span><kbd>←</kbd><kbd>→</kbd> move</span>
-              <span><kbd>Space</kbd> jump (hold to go higher)</span>
+              <span><kbd>←</kbd><kbd>→</kbd> or <kbd>A</kbd><kbd>D</kbd> move</span>
+              <span><kbd>Space</kbd> or <kbd>W</kbd> jump (hold to go higher)</span>
               <span><kbd>R</kbd> restart</span>
+              <span><kbd>M</kbd> mute</span>
+              <span><kbd>Esc</kbd> back here</span>
             </p>
           )}
 
