@@ -125,6 +125,7 @@ export function Title({ week, onPlay, onNewWeek, onRetro, onWeekend }: { week: W
                 </button>
               ))}
               {week.done && <button onClick={onWeekend} title="Bonus day: on call on a mountain trail">{week.days.weekend ? '✓ ' : '★ '}Weekend</button>}
+              {week.days.weekend && <button onClick={() => onPlay(WEEK.length + 1)} title="Bonus day: a hotfix at a wedding">{week.days.saturday ? '✓ ' : '★ '}Saturday</button>}
             </nav>
           )}
 

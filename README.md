@@ -8,7 +8,7 @@
 
 ## How it plays
 
-Five days, Monday to Friday, one level each, plus a bonus weekend. Each day's road to the office is full of things that look harmless: a cow that never moves, a "DONE" flag that isn't deployed, a progress bar stuck at 99%, a bridge that `npm install`s itself and fails on the last plank, a road stuck in `while (true)`. Every crash tells you what got you, and your first crash to each trap shows a hint. Crashes carry over through the week, and the developer gets rounder with each one.
+Five days, Monday to Friday, one level each, plus two bonus days: a trek while on call, and a hotfix at a wedding. Each day's road to the office is full of things that look harmless: a cow that never moves, a "DONE" flag that isn't deployed, a progress bar stuck at 99%, a bridge that `npm install`s itself and fails on the last plank, a road stuck in `while (true)`. Every crash tells you what got you, and your first crash to each trap shows a hint. Crashes carry over through the week, and the developer gets rounder with each one.
 
 **Controls:** arrows or A/D to move · Space, W or Up to jump (hold for higher) · R to restart from your checkpoint · M to mute · Esc for the menu. On a phone, turn it sideways: touch buttons appear.
 

@@ -21,7 +21,7 @@ export function Help({ open, onClose }: { open: boolean; onClose: () => void }) 
         <h2 id="help-title">How to play</h2>
 
         <h3>The goal</h3>
-        <p>Get to the office at the end of each day. Five days, Monday to Friday, then a bonus weekend once the week is done.</p>
+        <p>Get to the office at the end of each day. Five days, Monday to Friday, then bonus days once the week is done.</p>
 
         <h3>The road lies</h3>
         <p>Anything can be a trap: the cow, the flag, the sign, the road itself. Every trap has a tell, something small that's slightly off. Sometimes the obvious dodge is the trap.</p>

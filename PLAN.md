@@ -224,6 +224,11 @@ Temple Trek, reframed: you're on call while hiking.
 - A collapsing suspension bridge, while the pager goes off.
 - Signal bars as the timer: lose signal and the incident escalates.
 
+### Saturday: The Hotfix (bonus, built)
+
+That same evening: the trek's rollback broke login, and you're at your cousin's wedding with the laptop. Unlocks after the Weekend (its results card leads straight on). A party palace lit up for the night: the शुभ विवाह gate, marigolds, fairy lights, the bhoj tent, a generator. Set pieces: **the band baja** (a procession marching down the road at you; it doesn't stop for anyone: jump it), **the relatives** (three aunties beside the road, each just before a pothole; stop anywhere near one and it's "salary kati ho? biha kahile?": keep moving), **the hotfix deploy** (the 99% bar), and the fake finish. Pool: baja, relative, cow, microbus, repaved, moving cow. Day interruption: prod alerts.
+Next bonus ideas: Dashain (the bus home), Sprint 2 (next Monday, with the unbuilt traps).
+
 ## Tech
 
 - **React + Vite + TypeScript (strict) + Phaser** (latest stable; check the installed version's docs before using its API).
