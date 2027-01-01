@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { PLAYER, TILE, VIEW } from '../config'
 import { city, cow, DEV_TEXTURE_WIDTH, developer, haze, hills, LAYERS, peaks, sky, tiles } from '../game/art'
-import { WEEK } from '../levels/week'
+import { BONUS, WEEK } from '../levels/week'
 import { isTouch } from '../systems/settings'
 import { buildNumber, dailySeed, fixedSeed, playBuild } from '../systems/random'
 import { invite, partyAvailable, partyOnline, room } from '../systems/party'
@@ -51,7 +51,7 @@ function Backdrop() {
   return <canvas ref={ref} className="title-scene" width={VIEW.width} height={VIEW.height} aria-hidden="true" />
 }
 
-export function Title({ week, onPlay, onNewWeek, onRetro, onWeekend }: { week: WeekProgress; onPlay: (day: number) => void; onNewWeek: () => void; onRetro: () => void; onWeekend: () => void }) {
+export function Title({ week, onPlay, onNewWeek, onRetro }: { week: WeekProgress; onPlay: (day: number) => void; onNewWeek: () => void; onRetro: () => void }) {
   const started = week.reached > 0 || week.done
   const due = usePoll(deadline, 30_000)
   const [party, setParty] = useState(!!invite)
@@ -124,8 +124,16 @@ export function Title({ week, onPlay, onNewWeek, onRetro, onWeekend }: { week: W
                   {d.name.slice(0, 3)}
                 </button>
               ))}
-              {week.done && <button onClick={onWeekend} title="Bonus day: on call on a mountain trail">{week.days.weekend ? '✓ ' : '★ '}Weekend</button>}
-              {week.days.weekend && <button onClick={() => onPlay(WEEK.length + 1)} title="Bonus day: a hotfix at a wedding">{week.days.saturday ? '✓ ' : '★ '}Saturday</button>}
+              {week.done &&
+                BONUS.map(
+                  (d, i) =>
+                    (i === 0 || week.days[BONUS[i - 1].id]) && (
+                      <button key={d.id} onClick={() => onPlay(WEEK.length + i)} title={d.blurb}>
+                        {week.days[d.id] ? '✓ ' : '★ '}
+                        {d.name}
+                      </button>
+                    ),
+                )}
             </nav>
           )}
 

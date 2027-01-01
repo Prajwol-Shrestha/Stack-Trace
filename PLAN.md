@@ -227,7 +227,11 @@ Temple Trek, reframed: you're on call while hiking.
 ### Saturday: The Hotfix (bonus, built)
 
 That same evening: the trek's rollback broke login, and you're at your cousin's wedding with the laptop. Unlocks after the Weekend (its results card leads straight on). A party palace lit up for the night: the शुभ विवाह gate, marigolds, fairy lights, the bhoj tent, a generator. Set pieces: **the band baja** (a procession marching down the road at you; it doesn't stop for anyone: jump it), **the relatives** (three aunties beside the road, each just before a pothole; stop anywhere near one and it's "salary kati ho? biha kahile?": keep moving), **the hotfix deploy** (the 99% bar), and the fake finish. Pool: baja, relative, cow, microbus, repaved, moving cow. Day interruption: prod alerts.
-Next bonus ideas: Dashain (the bus home), Sprint 2 (next Monday, with the unbuilt traps).
+
+### Dashain: The Bus Home (bonus, built)
+
+Dashain leave, 5 AM, the bus out of the valley. "Fully offline ok", then "one small thing before your bus". Unlocks after Saturday. The highway: terraced hills, the river far below, kites up (it's kite season), a bamboo ping, a roadside hotel selling fish fry. Set pieces: **the microbus** at the bus park, **the khasi** (two Dashain goats tied up beside the road, not very well: they bleat, then hop in front of you; jump them), **the landslide** (past the पहिरो sign rocks roll down at you on an uneven beat until you're past where they fall), **the suspension bridge** over the river, and the fake finish. Pool: khasi, landslide, cow, microbus, repaved, pothole. Day interruption: prod alerts.
+Next bonus idea: Sprint 2 (next Monday, with the unbuilt traps).
 
 ## Tech
 
