@@ -19,6 +19,8 @@ import { VibeBridge } from './VibeBridge'
 import { NewModel } from './NewModel'
 import { DependencyHell } from './DependencyHell'
 import { Npc } from './Npc'
+import { MfaGate } from './MfaGate'
+import { GiftCards } from './GiftCards'
 import { TokenLimit } from './TokenLimit'
 import { NoSignal } from './NoSignal'
 import { Overlay } from './Overlay'
@@ -104,6 +106,9 @@ const TRAP_TYPES = {
   newModel: NewModel,
   dependencyHell: DependencyHell,
   npc: Npc,
+  // Thursday, later
+  mfaGate: MfaGate,
+  giftCards: GiftCards,
   // Sprint 2
   phishing: Phishing,
   tokenLimit: TokenLimit,

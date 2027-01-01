@@ -89,6 +89,9 @@ const STAMPS: Record<string, Stamp> = {
   // The pickup, then a pothole with wires high over it: a normal jump passes under, v8's doesn't.
   newModel: { tiles: hole(8, 3), traps: (x, y) => [{ type: 'newModel', x: x + 1, y: y - 1 }] },
   dependencyHell: { traps: (x, y) => [{ type: 'dependencyHell', x: x + 8, y: y - 1 }] },
+  // Thursday, later
+  mfaGate: { traps: (x, y) => [{ type: 'mfaGate', x: x + 9, y: y - 1 }] },
+  giftCards: { traps: (x, y) => [{ type: 'giftCards', x: x + 5, y: y - 1 }] },
   // Sprint 2
   phishing: { tiles: hole(6, 3), traps: (x, y) => [{ type: 'phishing', x: x + 6, y }] },
   // Dashain

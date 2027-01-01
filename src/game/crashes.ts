@@ -1,6 +1,6 @@
 // Death messages, written as stack traces. Each cause has a few so repeat crashes stay funny.
 
-export type CrashCause = 'pit' | 'rebar' | 'knees' | 'microbus' | 'cow' | 'puddle' | 'hallucination' | 'deprecated' | 'flaky' | 'bots' | 'legacy' | 'typosquat' | 'lgtm' | 'progress' | 'prodDown' | 'friday' | 'monkey' | 'bridge' | 'womm' | 'popup' | 'freeze' | 'escalated' | 'dns' | 'sinkhole' | 'overlay' | 'tank' | 'wires' | 'brick' | 'wiresDown' | 'tankFixed' | 'brickAimed' | 'offByOne' | 'loop' | 'format' | 'rebase' | 'ticket' | 'burnout' | 'outage' | 'quickCall' | 'npm' | 'merge' | 'restart' | 'splash' | 'puddleSpread' | 'cowStand' | 'cowMoves' | 'cowCalf' | 'wiresCoil' | 'liveWire' | 'pole' | 'ransomware' | 'fridaySpread' | 'baja' | 'relative' | 'landslide' | 'khasi' | 'phishing' | 'tokenLimit' | 'autocomplete' | 'vibeBridge' | 'newModel' | 'dependencyHell'
+export type CrashCause = 'pit' | 'rebar' | 'knees' | 'microbus' | 'cow' | 'puddle' | 'hallucination' | 'deprecated' | 'flaky' | 'bots' | 'legacy' | 'typosquat' | 'lgtm' | 'progress' | 'prodDown' | 'friday' | 'monkey' | 'bridge' | 'womm' | 'popup' | 'freeze' | 'escalated' | 'dns' | 'sinkhole' | 'overlay' | 'tank' | 'wires' | 'brick' | 'wiresDown' | 'tankFixed' | 'brickAimed' | 'offByOne' | 'loop' | 'format' | 'rebase' | 'ticket' | 'burnout' | 'outage' | 'quickCall' | 'npm' | 'merge' | 'restart' | 'splash' | 'puddleSpread' | 'cowStand' | 'cowMoves' | 'cowCalf' | 'wiresCoil' | 'liveWire' | 'pole' | 'ransomware' | 'fridaySpread' | 'baja' | 'relative' | 'landslide' | 'khasi' | 'phishing' | 'tokenLimit' | 'autocomplete' | 'vibeBridge' | 'newModel' | 'dependencyHell' | 'mfa' | 'giftCards'
 
 const MESSAGES: Record<CrashCause, [error: string, message: string][]> = {
   pit: [
@@ -378,6 +378,16 @@ const MESSAGES: Record<CrashCause, [error: string, message: string][]> = {
     ["LeftPadIncident", "one package at the bottom. The whole tree came down."],
     ["NodeModulesCollapse", "node_modules: 41 GB. It was heavier than it looked."],
   ],
+  mfa: [
+    ["CodeExpiredError", "482 913 was valid for 1.4 s. You were reading it."],
+    ["MFAFatigue", "you approved it, then stood in the doorway to think about it."],
+    ["SessionTimeout", "the door re-authenticated. You were in the door."],
+  ],
+  giftCards: [
+    ["GiftCardScam", "the CEO was (external). The CEO is always (external)."],
+    ["UrgentRequestError", "5 gift cards, urgent, in a meeting. Classic."],
+    ["SocialEngineeringException", "you grabbed the gift card. The gift card grabbed your checkpoint."],
+  ],
   phishing: [
     ["CredentialHarvestError", "verify-l0gin.co. That was a zero."],
     ["SessionHijacked", "the link was urgent. So was the fall."],
@@ -423,6 +433,8 @@ export const HINTS: Partial<Record<CrashCause, string>> = {
   vibeBridge: 'The planks fall behind you once you step on, and the last one is missing (the 🐛). Keep running, jump the end.',
   newModel: 'The 🆕 v8 pickup jumps you into the wires over the pothole. Jump over it, or tap the jump short.',
   dependencyHell: 'Walking into the package tower brings it down. Jump on top of it or over it.',
+  mfa: 'Wait at the 2FA gate for the code, then go at once: it shuts again when the code expires.',
+  giftCards: 'The "CEO" is (external). Don’t grab the gift cards: walk under them, don’t jump.',
   phishing: 'The link on the road says l0gin, with a zero. Don’t click it: jump it.',
   tokenLimit: 'The counter is the answer running out. Cross without stopping; at max_tokens it drops.',
   dns: 'It\'s always DNS. Watch the fire rate, not the first shot.',

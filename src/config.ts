@@ -438,6 +438,20 @@ export const TRAPS = {
     who: 0, // which NPC (NPCS in Npc.ts)
     rangePx: 120, // they speak when you're this close
   },
+  // Thursday, later
+  mfaGate: {
+    height: 4, // tiles: too tall to jump
+    rangePx: 200, // you this close and the code is sent
+    sendMs: 1200, // "sending code…"
+    openMs: 1400, // the code is good this long (from 1.5 tiles out you're through in about 0.4 s)
+    resendMs: 600, // expired: it sends a new one after this long
+  },
+  giftCards: {
+    count: 3,
+    spacingPx: 40,
+    lowPx: 48, // the cards' bottom over the road: 18 px over your head standing, in the way of any jump
+    sayRangePx: 260,
+  },
   // Sprint 2
   phishing: {
     width: 3, // tiles of link

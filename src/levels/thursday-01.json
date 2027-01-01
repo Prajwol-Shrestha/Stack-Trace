@@ -115,7 +115,9 @@
     "npmInstall",
     "mergeConflict",
     "infiniteLoop",
-    "ransomware"
+    "ransomware",
+    "mfaGate",
+    "giftCards"
   ],
   "ambushes": [
     [
