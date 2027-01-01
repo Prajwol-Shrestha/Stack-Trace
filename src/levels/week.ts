@@ -7,6 +7,7 @@ import friday01 from './friday-01.json'
 import weekend01 from './weekend-01.json'
 import saturday01 from './saturday-01.json'
 import dashain01 from './dashain-01.json'
+import sprint201 from './sprint2-01.json'
 
 /** One level per day, in order. The Sprint Retro comes after the last one. */
 export interface Day {
@@ -36,5 +37,8 @@ export const SATURDAY: Day = { id: 'saturday', name: 'Saturday', blurb: 'Bonus d
 /** The third: Dashain leave, the bus home, still on call. Unlocks after Saturday. */
 export const DASHAIN: Day = { id: 'dashain', name: 'Dashain', blurb: 'Bonus day: the bus home for the festival', level: asLevel(dashain01) }
 
+/** The fourth: back at work the Monday after the release, with the traps the week didn't get to. */
+export const SPRINT2: Day = { id: 'sprint2', name: 'Sprint 2', blurb: 'Bonus day: next Monday, the login button is live', level: asLevel(sprint201) }
+
 /** The bonus days, in order: each unlocks when the one before it is done (the first, after the week). */
-export const BONUS: Day[] = [WEEKEND, SATURDAY, DASHAIN]
+export const BONUS: Day[] = [WEEKEND, SATURDAY, DASHAIN, SPRINT2]

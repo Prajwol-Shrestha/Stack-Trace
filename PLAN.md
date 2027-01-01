@@ -231,7 +231,10 @@ That same evening: the trek's rollback broke login, and you're at your cousin's 
 ### Dashain: The Bus Home (bonus, built)
 
 Dashain leave, 5 AM, the bus out of the valley. "Fully offline ok", then "one small thing before your bus". Unlocks after Saturday. The highway: terraced hills, the river far below, kites up (it's kite season), a bamboo ping, a roadside hotel selling fish fry. Set pieces: **the microbus** at the bus park, **the khasi** (two Dashain goats tied up beside the road, not very well: they bleat, then hop in front of you; jump them), **the landslide** (past the पहिरो sign rocks roll down at you on an uneven beat until you're past where they fall), **the suspension bridge** over the river, and the fake finish. Pool: khasi, landslide, cow, microbus, repaved, pothole. Day interruption: prod alerts.
-Next bonus idea: Sprint 2 (next Monday, with the unbuilt traps).
+
+### Sprint 2: Next Monday (bonus, built)
+
+The Monday after the release: the login button is live, the retro had no action items, and users are getting an email asking them to "verify" their login first. The AI's incident summary cut off halfway. Unlocks after Dashain. A rainy commute (the monsoon look). Set pieces: **the phishing link** (an "URGENT: verify your account" link painted on the road; the domain is `l0gin`, with a zero; step on it and the road drops: jump it), **Token Limit** (the road over a 12-tile pit is the AI's answer, streaming; a counter ticks to max_tokens from your first step, then "…" and it drops: don't stop on it), and the fake finish. Pool: phishing, hallucination, cow, microbus, repaved, Tech Debt. Day interruption: 429 Too Many Requests.
 
 ## Tech
 
