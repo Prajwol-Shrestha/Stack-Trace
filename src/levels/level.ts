@@ -41,7 +41,7 @@ export interface LevelData {
   /** Set by rollLevel: what this run put in each ambush spot. */
   ambushPicks?: string[]
   /** The day's weather and backdrop. Default: dusk. */
-  look?: 'dusk' | 'monsoon' | 'cowork' | 'night' | 'blackout' | 'trek' | 'wedding'
+  look?: 'dusk' | 'monsoon' | 'cowork' | 'night' | 'blackout' | 'trek' | 'wedding' | 'highway'
   /** Interruptions only this day has, on top of everyone's (e.g. ["rateLimit"]). */
   interruptions?: string[]
   /** Everyone's interruptions this day goes without (e.g. ["powerCut"] when the power is already off). */

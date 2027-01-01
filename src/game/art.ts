@@ -74,6 +74,7 @@ export function makeArt(scene: Phaser.Scene): void {
   paint(scene, 'bg-sky-trek', W, H, trekSky)
   paint(scene, 'bg-trek', W, TREK_LAYER.h, trek)
   paint(scene, 'bg-wedding', W, WEDDING_LAYER.h, wedding)
+  paint(scene, 'bg-highway', W, HIGHWAY_LAYER.h, highway)
 }
 
 /** Thursday's near layer: the office, after hours. */
@@ -84,6 +85,8 @@ export const TREK_LAYER = { key: 'bg-trek', y: 300, h: 180, factor: 0.6 } as con
 export const COWORK_LAYER = { key: 'bg-cowork', y: 280, h: 200, factor: 0.6 } as const
 /** Saturday's near layer: the party palace, lit up for the wedding. */
 export const WEDDING_LAYER = { key: 'bg-wedding', y: 290, h: 190, factor: 0.6 } as const
+/** Dashain's near layer: the highway out of the valley. */
+export const HIGHWAY_LAYER = { key: 'bg-highway', y: 280, h: 200, factor: 0.6 } as const
 
 function paint(scene: Phaser.Scene, key: string, w: number, h: number, draw: (c: CanvasRenderingContext2D, w: number, h: number) => void) {
   const tex = scene.textures.createCanvas(key, w, h)
@@ -852,5 +855,60 @@ function wedding(c: CanvasRenderingContext2D, _w: number, h: number) {
       c.fillStyle = ['#ffd24d', '#ff6b6b', '#7fd1ff', '#8aff8a'][Math.floor(r() * 4)]
       c.fillRect(x, y + Math.sin(t * Math.PI) * sag, 3, 3)
     }
+  }
+}
+
+/**
+ * The highway out of the valley at Dashain: terraced hills, the river far below, kites up (it's kite
+ * season), a bamboo ping (swing) in a field, and a roadside hotel selling fish fry and dal bhat to every
+ * bus heading home. Tiles horizontally: nothing crosses the edges.
+ */
+function highway(c: CanvasRenderingContext2D, w: number, h: number) {
+  // Terraced hillside: stacked green bands, each a little narrower.
+  for (let i = 0; i < 7; i++) {
+    c.fillStyle = i % 2 ? '#5e8f3e' : '#6fa34a'
+    c.beginPath()
+    c.moveTo(20 + i * 18, h - 40 - i * 18)
+    c.lineTo(520 - i * 22, h - 40 - i * 18)
+    c.lineTo(540 - i * 22, h - 22 - i * 18)
+    c.lineTo(10 + i * 18, h - 22 - i * 18)
+    c.fill()
+  }
+  // The river, far below the road.
+  c.fillStyle = '#4f8fb8'
+  c.fillRect(0, h - 22, w, 14)
+  c.fillStyle = '#9cc9e6'
+  for (let x = 6; x < w - 20; x += 46) c.fillRect(x, h - 17, 18, 2)
+  // Ping: a bamboo swing, four poles tied at the top.
+  const px = 300, py = h - 150
+  c.strokeStyle = '#8a6a3a'
+  c.lineWidth = 4
+  c.beginPath(); c.moveTo(px - 40, h - 40); c.lineTo(px, py); c.lineTo(px + 40, h - 40); c.stroke()
+  c.lineWidth = 1.5
+  c.beginPath(); c.moveTo(px - 2, py + 4); c.lineTo(px - 14, h - 70); c.moveTo(px + 2, py + 4); c.lineTo(px + 10, h - 70); c.stroke()
+  c.fillStyle = '#8a6a3a'
+  c.fillRect(px - 18, h - 72, 32, 4)
+  // Roadside hotel.
+  const hx = 620, hy = h - 96
+  c.fillStyle = '#d9c7a3'
+  c.fillRect(hx, hy, 220, 74)
+  c.fillStyle = '#4a7a9a'
+  c.fillRect(hx - 8, hy - 10, 236, 12)
+  c.fillStyle = '#b3263a'
+  c.fillRect(hx + 20, hy + 10, 180, 22)
+  c.fillStyle = '#fff4d6'
+  c.font = 'bold 11px monospace'
+  c.textAlign = 'center'
+  c.fillText('HOTEL & LODGE · FISH FRY', hx + 110, hy + 25)
+  c.fillStyle = '#3a2a2a'
+  c.font = 'bold 9px monospace'
+  c.fillText('dal bhat ready · clean toilet', hx + 110, hy + 50)
+  // Kites.
+  for (const [kx, ky, col] of [[120, 40, '#d9453d'], [420, 20, '#3d7bd9'], [560, 60, '#f2c53d'], [880, 30, '#3fa45b']] as const) {
+    c.fillStyle = col
+    c.beginPath(); c.moveTo(kx, ky - 12); c.lineTo(kx + 10, ky); c.lineTo(kx, ky + 12); c.lineTo(kx - 10, ky); c.fill()
+    c.strokeStyle = '#ffffff88'
+    c.lineWidth = 1
+    c.beginPath(); c.moveTo(kx, ky + 12); c.quadraticCurveTo(kx + 30, ky + 80, kx - 20, h - 60); c.stroke()
   }
 }
