@@ -96,7 +96,7 @@ async function play(hz) {
       const tap = () => { key('keydown', 32); jumpHeld = 2 }
       if (ov) { gap = false; if (b.right >= ov.x * 32 + 10) tap() } // walk to the edge, tap under the overlay
       else if (merge) { if (b.right >= merge.badX * 32 - 4 && b.right < merge.badX * 32 + 6) tap() }
-      else if ((!stop || bus) && !bar && !s.player.jumpLocked && (gap || wall || stairs || bus || bots || room || tank || down || loop || late || trap(['cow', 'coffee', 'legacy', 'freeze', 'popRebar', 'khasi', 'newModel', 'dependencyHell'], -1))) {
+      else if ((!stop || bus) && !bar && !s.player.jumpLocked && (gap || wall || stairs || bus || bots || room || tank || down || loop || late || trap(['cow', 'coffee', 'legacy', 'freeze', 'popRebar', 'khasi', 'newModel', 'dependencyHell', 'chair'], -1))) {
         key('keydown', 32)
         // A loose cable end, or the npm bridge's one failed plank (the planks after it are still installing): a short hop.
         const npmHop = gap && s.traps.some((t) => t.def?.type === 'npmInstall' && cx >= t.from && cx < t.end && t.platforms.some((p) => p.live && p.x0 === cx + 1))

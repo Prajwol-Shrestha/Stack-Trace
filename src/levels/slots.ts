@@ -92,6 +92,10 @@ const STAMPS: Record<string, Stamp> = {
   // Thursday, later
   mfaGate: { traps: (x, y) => [{ type: 'mfaGate', x: x + 9, y: y - 1 }] },
   giftCards: { traps: (x, y) => [{ type: 'giftCards', x: x + 5, y: y - 1 }] },
+  // The developer's body, later
+  eyeStrain: { tiles: hole(11, 3), traps: (x, y) => [{ type: 'eyeStrain', x: x + 1, y: y - 1, trigger: [x + 2, 0, 1, 99] }] },
+  stretch: { tiles: hole(11, 3), traps: (x, y) => [{ type: 'stretch', x: x + 2, y: y - 1 }] },
+  chair: { traps: (x, y) => [{ type: 'chair', x: x + 8, y: y - 1 }] },
   // Sprint 2
   phishing: { tiles: hole(6, 3), traps: (x, y) => [{ type: 'phishing', x: x + 6, y }] },
   // Dashain

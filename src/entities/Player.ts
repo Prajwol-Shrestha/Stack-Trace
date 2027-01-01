@@ -15,6 +15,8 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
   /** Run speed multiplier (coffee). Reset by the respawn, like everything else. */
   speedScale = 1
   jumpScale = 1 // New Model: a stronger jump for a while
+  sitFor = 0 // the chair: set ms here; the player stays put that long (kept apart from speedScale, which coffee owns)
+  private sitUntil = -Infinity
   /** 429: jump presses are ignored (Wednesday's rate limit). Reset by the respawn. */
   jumpLocked = false
   /** Take-offs so far (format on save reformats on each one). */
@@ -49,7 +51,11 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     const grounded = body.blocked.down
 
     // Run: no acceleration, instant start and stop.
-    const dir = (input.right ? 1 : 0) - (input.left ? 1 : 0)
+    if (this.sitFor > 0) {
+      this.sitUntil = now + this.sitFor
+      this.sitFor = 0
+    }
+    const dir = now < this.sitUntil ? 0 : (input.right ? 1 : 0) - (input.left ? 1 : 0)
     body.setVelocityX(dir * PLAYER.runSpeed * this.speedScale)
     if (dir !== 0) this.visual.setFlipX(dir < 0)
 

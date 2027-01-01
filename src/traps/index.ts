@@ -21,6 +21,9 @@ import { DependencyHell } from './DependencyHell'
 import { Npc } from './Npc'
 import { MfaGate } from './MfaGate'
 import { GiftCards } from './GiftCards'
+import { EyeStrain } from './EyeStrain'
+import { Stretch } from './Stretch'
+import { Chair } from './Chair'
 import { TokenLimit } from './TokenLimit'
 import { NoSignal } from './NoSignal'
 import { Overlay } from './Overlay'
@@ -109,6 +112,10 @@ const TRAP_TYPES = {
   // Thursday, later
   mfaGate: MfaGate,
   giftCards: GiftCards,
+  // The developer's body, later
+  eyeStrain: EyeStrain,
+  stretch: Stretch,
+  chair: Chair,
   // Sprint 2
   phishing: Phishing,
   tokenLimit: TokenLimit,

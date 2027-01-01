@@ -452,6 +452,21 @@ export const TRAPS = {
     lowPx: 48, // the cards' bottom over the road: 18 px over your head standing, in the way of any jump
     sayRangePx: 260,
   },
+  // The developer's body, later
+  eyeStrain: {
+    growMs: 2500, // to full blur, while you keep going
+    maxBlur: 3, // the blur filter's strength at full
+    stillMs: 500, // stand still this long and it clears (20-20-20)
+  },
+  stretch: {
+    pitX: 9, pitW: 3, // the pothole, tiles from the reminder
+    stillMs: 450, // stand still this long before the pothole and you've stretched
+    lockPx: 48, // not stretched by this close to the pothole: the back locks
+    hunch: 0.45, // jump velocity while locked: not enough for 3 tiles, even from the very edge
+  },
+  chair: {
+    sitMs: 900, // how long it keeps you
+  },
   // Sprint 2
   phishing: {
     width: 3, // tiles of link
