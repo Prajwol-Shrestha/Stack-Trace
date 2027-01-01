@@ -59,6 +59,13 @@ export function DayChange({ day, index, walkHome, onDone }: { day: Day; index: n
               <p className="story-sub">
                 {index < WEEK.length ? `Day ${index + 1}` : 'Bonus'} · {day.level.name}
               </p>
+              {day.patch && (
+                <ul className="story-patch" aria-label="Patch notes">
+                  {day.patch.map((line) => (
+                    <li key={line}>{line}</li>
+                  ))}
+                </ul>
+              )}
             </>
           )}
         </div>

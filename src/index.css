@@ -977,6 +977,8 @@ html { -webkit-text-size-adjust: 100%; }
   animation: toast-in 0.4s ease-out;
 }
 .story-sub { margin: 0.4em 0 0; color: var(--muted); }
+.story-patch { margin: 1.2em auto 0; padding: 0; list-style: none; font-size: 0.8rem; color: var(--muted); text-align: left; max-width: 34ch; }
+.story-patch li::before { content: '• '; color: var(--amber); }
 .story-skip { position: absolute; bottom: 1rem; right: 1.2rem; margin: 0; font-size: 0.75rem; color: rgb(255 255 255 / 0.4); }
 
 /* Sprint Retro */

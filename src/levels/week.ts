@@ -14,6 +14,7 @@ export interface Day {
   id: string // also the git branch on the results card: dev/<id>
   name: string // the title card: MONDAY
   blurb?: string // bonus days: the title button's tooltip
+  patch?: string[] // the day card's fake patch notes
   level: LevelData
 }
 
@@ -21,24 +22,24 @@ export interface Day {
 const asLevel = (json: unknown) => json as LevelData
 
 export const WEEK: Day[] = [
-  { id: 'monday', name: 'Monday', level: asLevel(monday01) },
-  { id: 'tuesday', name: 'Tuesday', level: asLevel(tuesday01) },
-  { id: 'wednesday', name: 'Wednesday', level: asLevel(wednesday01) },
-  { id: 'thursday', name: 'Thursday', level: asLevel(thursday01) },
-  { id: 'friday', name: 'Friday', level: asLevel(friday01) },
+  { id: 'monday', name: 'Monday', level: asLevel(monday01), patch: ['Added: road to the office.', 'Known issue: cow. Cow will not be fixed.'] },
+  { id: 'tuesday', name: 'Tuesday', level: asLevel(tuesday01), patch: ['Added: estimates. All estimates are now 2 days.', 'Fixed: yesterday\'s pothole. Moved it 3 m.'] },
+  { id: 'wednesday', name: 'Wednesday', level: asLevel(wednesday01), patch: ['Updated: model to v7.3-turbo-preview. Benchmarks: up.', 'Deprecated: yesterday\'s model. Also today\'s, by lunch.'] },
+  { id: 'thursday', name: 'Thursday', level: asLevel(thursday01), patch: ['Security: rotated all keys. Keys are in the README.', 'Added: 2FA. Codes expire before you read them.'] },
+  { id: 'friday', name: 'Friday', level: asLevel(friday01), patch: ['Deploy freeze lifted for \'one small change\'.', 'Rollback plan: hope.'] },
 ]
 
 /** The bonus day: not part of the week (the retro doesn't wait for it). Unlocks after the retro. */
-export const WEEKEND: Day = { id: 'weekend', name: 'Weekend', blurb: 'Bonus day: on call on a mountain trail', level: asLevel(weekend01) }
+export const WEEKEND: Day = { id: 'weekend', name: 'Weekend', blurb: 'Bonus day: on call on a mountain trail', level: asLevel(weekend01), patch: ['Added: on-call rotation. You are the rotation.', 'Signal: 1 bar, on the ridge, if you hold the phone up.'] }
 
 /** The second bonus day, that same evening: a hotfix at a wedding. Unlocks after the Weekend. */
-export const SATURDAY: Day = { id: 'saturday', name: 'Saturday', blurb: 'Bonus day: a hotfix at a wedding', level: asLevel(saturday01) }
+export const SATURDAY: Day = { id: 'saturday', name: 'Saturday', blurb: 'Bonus day: a hotfix at a wedding', level: asLevel(saturday01), patch: ['Hotfix: login. Tested on: the wedding wifi.', 'Added: relatives. Cannot be muted.'] }
 
 /** The third: Dashain leave, the bus home, still on call. Unlocks after Saturday. */
-export const DASHAIN: Day = { id: 'dashain', name: 'Dashain', blurb: 'Bonus day: the bus home for the festival', level: asLevel(dashain01) }
+export const DASHAIN: Day = { id: 'dashain', name: 'Dashain', blurb: 'Bonus day: the bus home for the festival', level: asLevel(dashain01), patch: ['Leave approved. Laptop also approved.', 'Highway: repaved last year. Landslide: this year.'] }
 
 /** The fourth: back at work the Monday after the release, with the traps the week didn't get to. */
-export const SPRINT2: Day = { id: 'sprint2', name: 'Sprint 2', blurb: 'Bonus day: next Monday, the login button is live', level: asLevel(sprint201) }
+export const SPRINT2: Day = { id: 'sprint2', name: 'Sprint 2', blurb: 'Bonus day: next Monday, the login button is live', level: asLevel(sprint201), patch: ['Released: the login button, 2px left.', 'New: users verifying their login on verify-l0gin.co.'] }
 
 /** The bonus days, in order: each unlocks when the one before it is done (the first, after the week). */
 export const BONUS: Day[] = [WEEKEND, SATURDAY, DASHAIN, SPRINT2]
