@@ -83,6 +83,8 @@ const STAMPS: Record<string, Stamp> = {
   // An aunty right before a 2-tile pothole: the pause at its edge is where she gets you. Jump it at a run.
   relative: { tiles: hole(9, 2), traps: (x, y) => [{ type: 'relative', x: x + 7, y: y - 1 }] },
   // Dashain
+  // The goat waits beside the road near the far end and hops in as you come.
+  khasi: { traps: (x, y) => [{ type: 'khasi', x: x + 10, y: y - 1 }] },
   // A short landslide stretch: sign at the start, rocks come down at the far end.
   landslide: { traps: (x, y) => [{ type: 'landslide', x: x + 2, y: y - 1, trigger: [x + 3, 0, 1, 99], params: { width: 12 } }] },
   typosquat: {
@@ -123,7 +125,7 @@ const AMBUSHES: Record<string, Stamp> = {
  * Slot contents that leave the slot's first AMBUSH_WIDTH tiles (and 2 more) alone: their run-up gets an
  * ambush too, so the calm road before a trap is a trap.
  */
-const ROOMY = new Set(['pothole', 'repaved', 'rebar', 'techDebt', 'cow', 'angryCow', 'standCow', 'calfCow', 'puddle', 'shallowPuddle', 'coffee', 'hallucination', 'legacy'])
+const ROOMY = new Set(['pothole', 'repaved', 'rebar', 'techDebt', 'cow', 'angryCow', 'standCow', 'calfCow', 'puddle', 'shallowPuddle', 'coffee', 'hallucination', 'legacy', 'khasi'])
 
 /**
  * Which content goes in which slot. Every pool item appears at least once (if there are enough slots),

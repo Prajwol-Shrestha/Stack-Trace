@@ -424,6 +424,12 @@ export const TRAPS = {
     speed: 170, // px/s, rolling at you
     rangePx: 700, // a rock is gone this far past where it fell
   },
+  khasi: {
+    rangePx: 200, // you this close (on the ground, from the left) and the goat hops into the road
+    hopMs: 260, // the hop; its hitbox lands when the hop does
+    minPx: 140, // closer than this when you land near it: no room to hop in front of you, it stays put
+    bleatRangePx: 360, // "myaa" from this far: the tell
+  },
   bridge: {
     width: 18, // planks
     dropMs: 220, // a touched plank drops this long after; you cross one in ~145 ms

@@ -12,6 +12,7 @@ import { Monkey } from './Monkey'
 import { Baja } from './Baja'
 import { Relative } from './Relative'
 import { Landslide } from './Landslide'
+import { Khasi } from './Khasi'
 import { NoSignal } from './NoSignal'
 import { Overlay } from './Overlay'
 import { PopRebar } from './PopRebar'
@@ -89,6 +90,7 @@ const TRAP_TYPES = {
   relative: Relative,
   // Dashain
   landslide: Landslide,
+  khasi: Khasi,
   // Ambushes
   sinkhole: Sinkhole,
   popRebar: PopRebar,
