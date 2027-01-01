@@ -14,6 +14,7 @@ import { Relative } from './Relative'
 import { Landslide } from './Landslide'
 import { Khasi } from './Khasi'
 import { Phishing } from './Phishing'
+import { TokenLimit } from './TokenLimit'
 import { NoSignal } from './NoSignal'
 import { Overlay } from './Overlay'
 import { PopRebar } from './PopRebar'
@@ -94,6 +95,7 @@ const TRAP_TYPES = {
   khasi: Khasi,
   // Sprint 2
   phishing: Phishing,
+  tokenLimit: TokenLimit,
   // Ambushes
   sinkhole: Sinkhole,
   popRebar: PopRebar,

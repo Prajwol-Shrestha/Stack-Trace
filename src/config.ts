@@ -420,6 +420,11 @@ export const TRAPS = {
     width: 3, // tiles of link
     delayMs: 120, // step on it -> the road drops after this long (can't walk across)
   },
+  tokenLimit: {
+    width: 12, // tiles of answer over the pit (a run takes about 1.75 s). Keep the crossing under INTERRUPTIONS.trapQuietMs (about 17 tiles)
+    limitMs: 3000, // the answer stops here, from your first step on it
+    maxTokens: 4096, // what the counter counts to
+  },
   // Dashain
   landslide: {
     width: 12, // tiles from the sign to where the rocks come down

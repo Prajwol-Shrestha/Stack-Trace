@@ -1,6 +1,6 @@
 // Death messages, written as stack traces. Each cause has a few so repeat crashes stay funny.
 
-export type CrashCause = 'pit' | 'rebar' | 'knees' | 'microbus' | 'cow' | 'puddle' | 'hallucination' | 'deprecated' | 'flaky' | 'bots' | 'legacy' | 'typosquat' | 'lgtm' | 'progress' | 'prodDown' | 'friday' | 'monkey' | 'bridge' | 'womm' | 'popup' | 'freeze' | 'escalated' | 'dns' | 'sinkhole' | 'overlay' | 'tank' | 'wires' | 'brick' | 'wiresDown' | 'tankFixed' | 'brickAimed' | 'offByOne' | 'loop' | 'format' | 'rebase' | 'ticket' | 'burnout' | 'outage' | 'quickCall' | 'npm' | 'merge' | 'restart' | 'splash' | 'puddleSpread' | 'cowStand' | 'cowMoves' | 'cowCalf' | 'wiresCoil' | 'liveWire' | 'pole' | 'ransomware' | 'fridaySpread' | 'baja' | 'relative' | 'landslide' | 'khasi' | 'phishing'
+export type CrashCause = 'pit' | 'rebar' | 'knees' | 'microbus' | 'cow' | 'puddle' | 'hallucination' | 'deprecated' | 'flaky' | 'bots' | 'legacy' | 'typosquat' | 'lgtm' | 'progress' | 'prodDown' | 'friday' | 'monkey' | 'bridge' | 'womm' | 'popup' | 'freeze' | 'escalated' | 'dns' | 'sinkhole' | 'overlay' | 'tank' | 'wires' | 'brick' | 'wiresDown' | 'tankFixed' | 'brickAimed' | 'offByOne' | 'loop' | 'format' | 'rebase' | 'ticket' | 'burnout' | 'outage' | 'quickCall' | 'npm' | 'merge' | 'restart' | 'splash' | 'puddleSpread' | 'cowStand' | 'cowMoves' | 'cowCalf' | 'wiresCoil' | 'liveWire' | 'pole' | 'ransomware' | 'fridaySpread' | 'baja' | 'relative' | 'landslide' | 'khasi' | 'phishing' | 'tokenLimit'
 
 const MESSAGES: Record<CrashCause, [error: string, message: string][]> = {
   pit: [
@@ -363,6 +363,11 @@ const MESSAGES: Record<CrashCause, [error: string, message: string][]> = {
     ["SessionHijacked", "the link was urgent. So was the fall."],
     ["SecurityTrainingOverdue", "you did the phishing training. You clicked \"Next\" 14 times."],
   ],
+  tokenLimit: [
+    ["MaxTokensExceeded", "the answer stopped mid-sentence. So did the road."],
+    ["TruncatedResponse", "first, we… (the rest of the bridge was never generated)"],
+    ["ContextWindowError", "you stopped to read it. It stopped being there."],
+  ],
   ransomware: [
     ["RansomwareError", "road encrypted. Pay 0.5 BTC to see it again."],
     ["SupplyChainAttack", "auto-updated to latest. latest had a new maintainer."],
@@ -395,6 +400,7 @@ export const HINTS: Partial<Record<CrashCause, string>> = {
   landslide: 'Past the पहिरो sign the rocks roll at you on an uneven beat. Jump each one, not the rhythm.',
   khasi: 'The goat beside the road bleats, then hops in front of you. Jump it once it lands.',
   phishing: 'The link on the road says l0gin, with a zero. Don’t click it: jump it.',
+  tokenLimit: 'The counter is the answer running out. Cross without stopping; at max_tokens it drops.',
   dns: 'It\'s always DNS. Watch the fire rate, not the first shot.',
   sinkhole: 'The faint "PIPE" mark means a pipe was dug there. Jump it.',
   overlay: 'There\'s a 5% outline 2 tiles up. Walk to the edge and tap jump.',
