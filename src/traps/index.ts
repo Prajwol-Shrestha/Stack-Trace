@@ -11,6 +11,7 @@ import { FridayDeploy } from './FridayDeploy'
 import { Monkey } from './Monkey'
 import { Baja } from './Baja'
 import { Relative } from './Relative'
+import { Landslide } from './Landslide'
 import { NoSignal } from './NoSignal'
 import { Overlay } from './Overlay'
 import { PopRebar } from './PopRebar'
@@ -86,6 +87,8 @@ const TRAP_TYPES = {
   // Saturday
   baja: Baja,
   relative: Relative,
+  // Dashain
+  landslide: Landslide,
   // Ambushes
   sinkhole: Sinkhole,
   popRebar: PopRebar,

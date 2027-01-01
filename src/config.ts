@@ -415,6 +415,15 @@ export const TRAPS = {
     rangePx: 110, // stand still within this, either side, and she has you
     stillMs: 350, // standing still this long (a burnout break, a pause at a gap) is a conversation
   },
+  // Dashain
+  landslide: {
+    width: 12, // tiles from the sign to where the rocks come down
+    warnMs: 600, // pebbles and "krrr…" before the first rock
+    rockMs: 1400, // one rock about this often, on an uneven beat (RHYTHM in Landslide.ts): room to land between two
+    minPx: 160, // no new rock while you're closer than this to where they fall
+    speed: 170, // px/s, rolling at you
+    rangePx: 700, // a rock is gone this far past where it fell
+  },
   bridge: {
     width: 18, // planks
     dropMs: 220, // a touched plank drops this long after; you cross one in ~145 ms

@@ -82,6 +82,9 @@ const STAMPS: Record<string, Stamp> = {
   baja: { traps: (x, y) => [{ type: 'baja', x: x + 13, y: y - 1, trigger: [x + 3, 0, 1, 99] }] },
   // An aunty right before a 2-tile pothole: the pause at its edge is where she gets you. Jump it at a run.
   relative: { tiles: hole(9, 2), traps: (x, y) => [{ type: 'relative', x: x + 7, y: y - 1 }] },
+  // Dashain
+  // A short landslide stretch: sign at the start, rocks come down at the far end.
+  landslide: { traps: (x, y) => [{ type: 'landslide', x: x + 2, y: y - 1, trigger: [x + 3, 0, 1, 99], params: { width: 12 } }] },
   typosquat: {
     tiles: [...hole(4, 8), ...[5, 6, 7, 8, 9, 10].map((dx): [number, number, string] => [dx, -2, '#'])],
     traps: (x, y) => [{ type: 'typosquat', x: x + 4, y }],
