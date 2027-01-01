@@ -114,7 +114,9 @@
     "repaved",
     "npmInstall",
     "mergeConflict",
-    "infiniteLoop", "ransomware"],
+    "infiniteLoop",
+    "ransomware"
+  ],
   "ambushes": [
     [
       8,
@@ -157,7 +159,11 @@
       15
     ]
   ],
-  "twists": { "tank": { "fixed": 1 } },
+  "twists": {
+    "tank": {
+      "fixed": 1
+    }
+  },
   "ambushPool": [
     "outage",
     "quickCall",

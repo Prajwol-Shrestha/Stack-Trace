@@ -75,7 +75,7 @@ async function play(hz) {
     const merge = s.traps.find((t) => t.badX !== undefined && cx >= t.def.x - 3 && cx < t.def.x + 6) // hop the bad door
 
     if ((b.blocked.down || b.touching.down) && !jumpHeld && !wired) {
-      let gap = trap(['techDebt', 'doneFlag', 'approve', 'phishing', 'sinkhole', 'ticket', 'offByOne'], 0) || [0, 1, 2, 3].every((d) => !solid(feet + d, cx))
+      let gap = trap(['techDebt', 'doneFlag', 'approve', 'phishing', 'autocomplete', 'sinkhole', 'ticket', 'offByOne'], 0) || [0, 1, 2, 3].every((d) => !solid(feet + d, cx))
       const wall = '#^'.includes(at(feet - 1, cx)) || at(feet - 2, cx) === '#'
       const stairs = at(feet, cx) !== '#' && [1, 2, 3].some((u) => [0, 1, 2].some((d) => at(feet - u, cx + d) === '#'))
       const bus = s.traps.some((t) => t.bus?.active && t.driving && t.bus.x - 56 - b.right > 0 && t.bus.x - 56 - b.right < 110)
@@ -96,7 +96,7 @@ async function play(hz) {
       const tap = () => { key('keydown', 32); jumpHeld = 2 }
       if (ov) { gap = false; if (b.right >= ov.x * 32 + 10) tap() } // walk to the edge, tap under the overlay
       else if (merge) { if (b.right >= merge.badX * 32 - 4 && b.right < merge.badX * 32 + 6) tap() }
-      else if ((!stop || bus) && !bar && !s.player.jumpLocked && (gap || wall || stairs || bus || bots || room || tank || down || loop || late || trap(['cow', 'coffee', 'legacy', 'freeze', 'popRebar', 'khasi'], -1))) {
+      else if ((!stop || bus) && !bar && !s.player.jumpLocked && (gap || wall || stairs || bus || bots || room || tank || down || loop || late || trap(['cow', 'coffee', 'legacy', 'freeze', 'popRebar', 'khasi', 'newModel', 'dependencyHell'], -1))) {
         key('keydown', 32)
         // A loose cable end, or the npm bridge's one failed plank (the planks after it are still installing): a short hop.
         const npmHop = gap && s.traps.some((t) => t.def?.type === 'npmInstall' && cx >= t.from && cx < t.end && t.platforms.some((p) => p.live && p.x0 === cx + 1))

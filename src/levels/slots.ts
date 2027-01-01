@@ -82,6 +82,13 @@ const STAMPS: Record<string, Stamp> = {
   baja: { traps: (x, y) => [{ type: 'baja', x: x + 13, y: y - 1, trigger: [x + 3, 0, 1, 99] }] },
   // An aunty right before a 2-tile pothole: the pause at its edge is where she gets you. Jump it at a run.
   relative: { tiles: hole(9, 2), traps: (x, y) => [{ type: 'relative', x: x + 7, y: y - 1 }] },
+  // Wednesday, later
+  autocomplete: { tiles: hole(6, 3), traps: (x, y) => [{ type: 'autocomplete', x: x + 6, y }] },
+  autocompleteReal: { tiles: hole(6, 3), traps: (x, y) => [{ type: 'autocomplete', x: x + 6, y, params: { real: 1 } }] },
+  vibeBridge: { tiles: hole(5, 6), traps: (x, y) => [{ type: 'vibeBridge', x: x + 5, y }] },
+  // The pickup, then a pothole with wires high over it: a normal jump passes under, v8's doesn't.
+  newModel: { tiles: hole(8, 3), traps: (x, y) => [{ type: 'newModel', x: x + 1, y: y - 1 }] },
+  dependencyHell: { traps: (x, y) => [{ type: 'dependencyHell', x: x + 8, y: y - 1 }] },
   // Sprint 2
   phishing: { tiles: hole(6, 3), traps: (x, y) => [{ type: 'phishing', x: x + 6, y }] },
   // Dashain

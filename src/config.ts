@@ -415,6 +415,29 @@ export const TRAPS = {
     rangePx: 110, // stand still within this, either side, and she has you
     stillMs: 350, // standing still this long (a burnout break, a pause at a gap) is a conversation
   },
+  // Wednesday, later
+  autocomplete: {
+    width: 3, // tiles of suggested road
+    real: 0, // 1: the suggestion is right (solid)
+  },
+  vibeBridge: {
+    width: 6, // tiles over the pit; the last one is the missing plank
+    graceMs: 250, // first step -> the first plank goes
+    collapseMs: 260, // then one plank per this long (you run one in about 145 ms)
+  },
+  newModel: {
+    boost: 1.35, // jump velocity multiplier: the landing overshoots by about 1.5 tiles
+    boostMs: 2500, // then v8.0.1 reverts it (sooner once you're past the wires)
+    wireX: 7, wireW: 3, // the wires over the pothole, tiles from the pickup
+    wirePx: 160, // their lowest point over the road: a normal jump's head tops out at about 136, v8's at about 222
+  },
+  dependencyHell: {
+    height: 2, // crates tall
+  },
+  npc: {
+    who: 0, // which NPC (NPCS in Npc.ts)
+    rangePx: 120, // they speak when you're this close
+  },
   // Sprint 2
   phishing: {
     width: 3, // tiles of link

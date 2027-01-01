@@ -88,6 +88,22 @@
       "type": "ticket",
       "x": 188,
       "y": 15
+    },
+    {
+      "type": "npc",
+      "x": 11,
+      "y": 14,
+      "params": {
+        "who": 3
+      }
+    },
+    {
+      "type": "npc",
+      "x": 131,
+      "y": 14,
+      "params": {
+        "who": 1
+      }
     }
   ],
   "slots": [
@@ -118,7 +134,10 @@
     "cow",
     "microbus",
     "repaved",
-    "techDebt"
+    "techDebt",
+    "autocomplete",
+    "vibeBridge",
+    "dependencyHell"
   ],
   "ambushes": [
     [

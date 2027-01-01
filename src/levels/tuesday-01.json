@@ -171,7 +171,12 @@
     "techDebt",
     "rebar",
     "cow",
-    "repaved", "shallowPuddle", "splashPuddle", "spreadPuddle", "movingCow"],
+    "repaved",
+    "shallowPuddle",
+    "splashPuddle",
+    "spreadPuddle",
+    "movingCow"
+  ],
   "ambushes": [
     [
       8,
@@ -222,12 +227,18 @@
       15
     ]
   ],
-  "twists": { "wires": { "drop": 1 } },
+  "twists": {
+    "wires": {
+      "drop": 1
+    }
+  },
   "ambushPool": [
     "none",
     "overlay",
     "sinkhole",
     "tank",
-    "wires", "wiresCoil"],
+    "wires",
+    "wiresCoil"
+  ],
   "diskFull": true
 }

@@ -99,6 +99,30 @@
       "type": "ticket",
       "x": 232,
       "y": 15
+    },
+    {
+      "type": "npc",
+      "x": 9,
+      "y": 14,
+      "params": {
+        "who": 2
+      }
+    },
+    {
+      "type": "npc",
+      "x": 60,
+      "y": 14,
+      "params": {
+        "who": 0
+      }
+    },
+    {
+      "type": "npc",
+      "x": 140,
+      "y": 14,
+      "params": {
+        "who": 1
+      }
     }
   ],
   "slots": [
@@ -134,7 +158,16 @@
     "cow",
     "repaved",
     "npmInstall",
-    "formatOnSave", "calfCow", "movingCow", "liveWire"],
+    "formatOnSave",
+    "calfCow",
+    "movingCow",
+    "liveWire",
+    "autocomplete",
+    "autocompleteReal",
+    "vibeBridge",
+    "newModel",
+    "dependencyHell"
+  ],
   "ambushes": [
     [
       8,
@@ -185,6 +218,8 @@
     "wires",
     "brick",
     "quickCall",
-    "offByOne", "wiresCoilFar"],
+    "offByOne",
+    "wiresCoilFar"
+  ],
   "diskFull": true
 }

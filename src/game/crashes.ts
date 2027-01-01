@@ -1,6 +1,6 @@
 // Death messages, written as stack traces. Each cause has a few so repeat crashes stay funny.
 
-export type CrashCause = 'pit' | 'rebar' | 'knees' | 'microbus' | 'cow' | 'puddle' | 'hallucination' | 'deprecated' | 'flaky' | 'bots' | 'legacy' | 'typosquat' | 'lgtm' | 'progress' | 'prodDown' | 'friday' | 'monkey' | 'bridge' | 'womm' | 'popup' | 'freeze' | 'escalated' | 'dns' | 'sinkhole' | 'overlay' | 'tank' | 'wires' | 'brick' | 'wiresDown' | 'tankFixed' | 'brickAimed' | 'offByOne' | 'loop' | 'format' | 'rebase' | 'ticket' | 'burnout' | 'outage' | 'quickCall' | 'npm' | 'merge' | 'restart' | 'splash' | 'puddleSpread' | 'cowStand' | 'cowMoves' | 'cowCalf' | 'wiresCoil' | 'liveWire' | 'pole' | 'ransomware' | 'fridaySpread' | 'baja' | 'relative' | 'landslide' | 'khasi' | 'phishing' | 'tokenLimit'
+export type CrashCause = 'pit' | 'rebar' | 'knees' | 'microbus' | 'cow' | 'puddle' | 'hallucination' | 'deprecated' | 'flaky' | 'bots' | 'legacy' | 'typosquat' | 'lgtm' | 'progress' | 'prodDown' | 'friday' | 'monkey' | 'bridge' | 'womm' | 'popup' | 'freeze' | 'escalated' | 'dns' | 'sinkhole' | 'overlay' | 'tank' | 'wires' | 'brick' | 'wiresDown' | 'tankFixed' | 'brickAimed' | 'offByOne' | 'loop' | 'format' | 'rebase' | 'ticket' | 'burnout' | 'outage' | 'quickCall' | 'npm' | 'merge' | 'restart' | 'splash' | 'puddleSpread' | 'cowStand' | 'cowMoves' | 'cowCalf' | 'wiresCoil' | 'liveWire' | 'pole' | 'ransomware' | 'fridaySpread' | 'baja' | 'relative' | 'landslide' | 'khasi' | 'phishing' | 'tokenLimit' | 'autocomplete' | 'vibeBridge' | 'newModel' | 'dependencyHell'
 
 const MESSAGES: Record<CrashCause, [error: string, message: string][]> = {
   pit: [
@@ -358,6 +358,26 @@ const MESSAGES: Record<CrashCause, [error: string, message: string][]> = {
     ["UnboundedGoat", "tied up \"properly\". It was not tied up properly."],
     ["HeadbuttException", "the khasi also has plans for Dashain. You were not in them."],
   ],
+  autocomplete: [
+    ["SuggestionAccepted", "// TODO: handle null. You were the null."],
+    ["TabCompletionError", "accepted without reading. The suggestion was a comment."],
+    ["GhostTextException", "it was grey for a reason."],
+  ],
+  vibeBridge: [
+    ["VibeCheckFailed", "worked first try. Didn't work second try."],
+    ["UntestedPathError", "0 tests. 1 bug. It was the last plank."],
+    ["ItCompilesException", "it compiled. That was the whole test plan."],
+  ],
+  newModel: [
+    ["OvershootError", "v8 jumps 35% higher. The wires were 30% higher."],
+    ["BenchmarkRegression", "benchmarks: up. You: down."],
+    ["KnownIssue", "known issues: ceilings. It was in the changelog."],
+  ],
+  dependencyHell: [
+    ["PeerDependencyError", "is-odd depended on is-even. You depended on neither. It fell anyway."],
+    ["LeftPadIncident", "one package at the bottom. The whole tree came down."],
+    ["NodeModulesCollapse", "node_modules: 41 GB. It was heavier than it looked."],
+  ],
   phishing: [
     ["CredentialHarvestError", "verify-l0gin.co. That was a zero."],
     ["SessionHijacked", "the link was urgent. So was the fall."],
@@ -399,6 +419,10 @@ export const HINTS: Partial<Record<CrashCause, string>> = {
   relative: 'She waved. Stop anywhere near her and she asks about your salary. Keep moving past.',
   landslide: 'Past the पहिरो sign the rocks roll at you on an uneven beat. Jump each one, not the rhythm.',
   khasi: 'The goat beside the road bleats, then hops in front of you. Jump it once it lands.',
+  autocomplete: 'Grey suggested road: read the suggestion. A // TODO means nothing is there. return shortcut() holds.',
+  vibeBridge: 'The planks fall behind you once you step on, and the last one is missing (the 🐛). Keep running, jump the end.',
+  newModel: 'The 🆕 v8 pickup jumps you into the wires over the pothole. Jump over it, or tap the jump short.',
+  dependencyHell: 'Walking into the package tower brings it down. Jump on top of it or over it.',
   phishing: 'The link on the road says l0gin, with a zero. Don’t click it: jump it.',
   tokenLimit: 'The counter is the answer running out. Cross without stopping; at max_tokens it drops.',
   dns: 'It\'s always DNS. Watch the fire rate, not the first shot.',

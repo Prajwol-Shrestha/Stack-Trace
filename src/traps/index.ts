@@ -14,6 +14,11 @@ import { Relative } from './Relative'
 import { Landslide } from './Landslide'
 import { Khasi } from './Khasi'
 import { Phishing } from './Phishing'
+import { Autocomplete } from './Autocomplete'
+import { VibeBridge } from './VibeBridge'
+import { NewModel } from './NewModel'
+import { DependencyHell } from './DependencyHell'
+import { Npc } from './Npc'
 import { TokenLimit } from './TokenLimit'
 import { NoSignal } from './NoSignal'
 import { Overlay } from './Overlay'
@@ -93,6 +98,12 @@ const TRAP_TYPES = {
   // Dashain
   landslide: Landslide,
   khasi: Khasi,
+  // Wednesday, later
+  autocomplete: Autocomplete,
+  vibeBridge: VibeBridge,
+  newModel: NewModel,
+  dependencyHell: DependencyHell,
+  npc: Npc,
   // Sprint 2
   phishing: Phishing,
   tokenLimit: TokenLimit,
