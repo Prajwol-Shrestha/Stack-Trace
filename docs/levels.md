@@ -91,6 +91,16 @@ A day is hand-built set pieces plus **slots**: stretches of flat road that get o
 | `khasi` | A Dashain goat beside the road near the far end hops in front of you |
 | `landslide` | A पहिरो sign at the start; rocks come down at the far end and roll at you |
 | `phishing` | A 3-tile pothole covered by an "urgent" link: step on it and it drops |
+| `autocomplete` | A 3-tile pothole under grey suggested road reading `// TODO: handle null`: a ghost |
+| `autocompleteReal` | The same suggestion reading `return shortcut()`: it holds |
+| `vibeBridge` | A 6-tile pit bridged by vibe-coded planks that fall behind you; the last plank is missing |
+| `newModel` | A 🆕 v8 pickup, then a pothole with wires strung high over it: v8's jump reaches them |
+| `dependencyHell` | A 2-high package tower: walk into it and it falls on you; stand on it or jump it |
+| `mfaGate` | A 4-tall 2FA gate: wait for the code, go while it's valid |
+| `giftCards` | The "CEO (external)" and gift cards at jump height: walk under |
+| `eyeStrain` | The screen blurs past the sign, over a pothole; stand still to clear it |
+| `stretch` | A stretch reminder before a pothole: stop a moment, or your jump is short |
+| `chair` | An office chair on the road: walk into it and you sit while it sinks (time only) |
 | `repaved` | A 1-tile pothole whose far side is a fresh 2-tile patch that drops: the small hop lands on it. Clear all three |
 | `progress` | A 10-tile pit with a deploy progress bar that fills to 99% and stops 3 tiles short |
 | `popup` | A 7-tile pit with an update dialog over it: the big blue "Restart now" drops you, the small grey "Later" holds |
@@ -226,6 +236,16 @@ Traps are listed in the level's `traps` array. Each one is built from its defini
 | `landslide` | The sign's tile; rocks come down `width` tiles further on | Yes: pebbles, then rocks | `width` 12, `warnMs` 600, `rockMs` 1400, `speed` 170, `minPx` 160, `rangePx` 700 | The sign, the scar on the hill, "krrr…". Uneven beat; stops once you're past |
 | `phishing` | First tile of the link, on the road row (cells empty, pit below) | No: stepping on it | `width` 3, `delayMs` 120 | "📧 URGENT: verify your account"; the link reads `verify-l0gin.co`, with a zero |
 | `tokenLimit` | First tile of the bridge, on the road row (cells empty, pit below) | No: your first step on it | `width` 12, `limitMs` 3000, `maxTokens` 4096 | The counter: "generating… n / 4,096 tokens". At the limit, "…" and it drops |
+| `autocomplete` | First tile, on the road row (cells empty, pit below) | No | `width` 3, `real` 0 | The suggestion text: `// TODO` = ghost, `return shortcut()` = solid. Both look grey |
+| `vibeBridge` | First tile, on the road row; `width` tiles empty, pit below | No: your first step on it | `width` 6, `graceMs` 250, `collapseMs` 260 | "✨ vibe-coded · 0 tests", the 🐛 where the last plank should be |
+| `newModel` | The pickup's tile, on the tile below | No: grabbing it | `boost` 1.35, `boostMs` 2500, `wireX` 7, `wireW` 3, `wirePx` 160 | The changelog popup ("known issues: ceilings"), the wires |
+| `dependencyHell` | The bottom crate's tile, on the tile below | No: touching its side | `height` 2 | It wobbles; "npm WARN peer dep" |
+| `npc` | The tile they stand in, on the tile below | No: they speak when you're near | `who` 0–3, `rangePx` 120 | Flavour only |
+| `mfaGate` | The gate's bottom tile, on the tile below | No: you within `rangePx` | `height` 4, `rangePx` 200, `sendMs` 1200, `openMs` 1400, `resendMs` 600 | "📱 sending code…", then the countdown |
+| `giftCards` | The "CEO"'s tile, on the tile below; cards over the next tiles | No | `count` 3, `spacingPx` 40, `lowPx` 48 | "CEO (external)" and the ask |
+| `eyeStrain` | The sign's tile | Yes: the blur starts | `growMs` 2500, `maxBlur` 3, `stillMs` 500 | The screen-time sign; the blur itself (WebGL only) |
+| `stretch` | The reminder's tile; the pothole `pitX`.. tiles on | No | `pitX` 9, `pitW` 3, `stillMs` 450, `lockPx` 48, `hunch` 0.45 | "🧘 time to stretch? (ignored ×2)"; the hunch when it locks |
+| `chair` | The tile it stands in, on the tile below | No: walking into it | `sitMs` 900 | It already sits low |
 | `bridge` | First plank, **on the road row** (cells empty, gorge below) | No: each plank drops `dropMs` after you touch it; the pager goes off on the first | `width` 18, `dropMs` 380, `sagPx` 10 | Ropes, "📶 1 bar here", "📟 PAGER" |
 | `sinkhole` | First tile, **on the road row** (cells empty, pit below) | No: stepping on it | `width` 2, `delayMs` 60, `markAlpha` 0.25, `markAt` 0 (-1: mark one tile early, on solid road) | Faint "PIPE" mark |
 | `popRebar` | The tile it stands in (on the road row below) | No: walking up within `rangePx` | `rangePx` 50, `riseMs` 110, `tipsPx` 5 | Tips in the road |

@@ -58,10 +58,10 @@ Years at a desk catch up with you. Built in Milestone 2:
 - **Belly:** every 5 crashes count as "5 years of sitting" and the developer's belly grows, up to 3 stages. Purely visual: the hitbox never changes, so it never cheats you.
 - **Back pain:** at belly stage 3 the developer hunches forward. HUD: "Back pain unlocked · standing desk ordered, never used".
 
-Later ideas (same rule: fair, with a tell):
-- **Chair:** a level-end office chair that "sinks" you a tile lower every time you sit.
-- **Stretch break:** a reminder popup every 60 s; ignoring it three times locks your back for one jump (shorter jump, shown by the hunch).
-- **Eye strain:** a section where the screen slowly blurs until you look away (pause).
+Built later, as slot traps (Tuesday and Sprint 2 pools):
+- **Chair:** an office chair with a broken gas lift left on the road. Walk into it and you sit while it sinks (costs time, harmless). Jump it.
+- **Stretch break:** "🧘 time to stretch? (ignored ×2)" before a pothole. Stop a moment and you stretch; ignore it and your back locks at the edge: a short, hunched jump.
+- **Eye strain:** past the screen-time sign the view blurs while you keep going, with a pothole in the blur. Stand still a moment (20-20-20) and it clears.
 
 ## The week (one level per day)
 
@@ -156,7 +156,7 @@ Monsoon. Set pieces: a first puddle to learn on, **Estimate It** (a "2 days" bar
 ### Wednesday: The Feed (AI age) (built)
 
 Clear day, co-working space, framework graveyard, the "AI will replace all developers by Friday" billboard. Set pieces: a first **Framework of the Week** to learn on, **Model of the Week** over a long pit (a new model drops in every 0.8 s; each is deprecated 2.4 s later and comes back as the next version, so waiting is safe), and the AI's "✅ Done! I've deployed your changes." over hallucinated road, with the real finish in sight. Pool: hallucination, deprecated, Tech Debt, cow, rebar, pothole. Day interruption: **429 Too Many Requests** (a 1 s "80% used" tell over your head, then no jumping for 2.5 s; only with 12 tiles of flat road ahead).
-Not built yet (still in the pool for later): New Model pickup, Migration Bridge, Rewrite It in X, Dependency Hell, Autocomplete Door, Vibe-Coded Bridge, Token Limit, the NPCs.
+Built later, in the pool: **Autocomplete** (grey suggested road over a pothole; `// TODO` means it's a ghost, `return shortcut()` holds), **Vibe-Coded Bridge** (planks fall behind you, the last one is a 🐛), **New Model** (🆕 v8: jumps +35%, into the wires over the next pothole), **Dependency Hell** (a wobbling package tower: walk into it and it falls on you), and the NPCs (the PM, the confident wrong answer, the headline) as flavour. Token Limit is on Sprint 2. Not built: Migration Bridge, Rewrite It in X.
 
 
 The level is the developer's feed. It opens in a **framework graveyard**: fossilised "Framework of the Week (2016)" platforms in the background, then the ground shifts to the AI era. Same hype, new names.
@@ -183,7 +183,7 @@ AI traps:
 ### Thursday: Review and Breach (security) (built)
 
 Night at the office (one floor lit, a Security Awareness poster with the wifi password on it). Set piece: **the 4,000-line PR**, a two-tier wall painted with diff, with a big green "✓ Approve" trapdoor at its foot ("LGTM (didn't read it)"). Pool: Flaky Test, Leaked .env, Legacy Code, Typosquat Bridge (`left-padd` vs `left-pad`), Tech Debt, rebar. Day interruption: 2FA code toasts (harmless).
-Not built yet: Merge Conflict, the phishing pit, CEO gift cards, the 2FA door, Rotate the Keys.
+Built later, in the pool: **the 2FA gate** (wait for the code, then go before it expires and shuts on you) and **the CEO's gift cards** ("CEO (external)"; the cards float at jump height: walk under). The phishing pit is on Sprint 2. Not built: Rotate the Keys (the same move as Framework of the Week).
 
 
 Code review:
@@ -359,8 +359,8 @@ Done when: you can play Monday, go through the transition into Tuesday, quit, an
 Each: its new traps (as classes with slot stamps, from the pool above), its interruptions, its look, its PM message, its level of set pieces and slots. A checkpoint before each slot; the bot finishes 50 seeds at 60 and 144 Hz.
 
 ### Later (do not build yet)
-- Patch Notes screen: every new day or trap gets a fake changelog entry in the same joking style ("Fixed: cow. Cow is not fixed.")
-- Crash reports (death markers), shareable result, level editor, daily level, leaderboard
+- Built: patch notes on each day's card, crash markers (✗ where you crashed this run), shareable result and the daily level.
+- Not built: level editor (a product of its own), leaderboard (needs a backend, which this game doesn't have).
 
 ## Checks for every milestone
 
