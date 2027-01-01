@@ -28,6 +28,7 @@ export interface Run {
   lastInterruptMs: number
   seen?: string[] // traps reached this run ("x,y"): Works on My Machine turns on the second time
   streak?: { cause: string; since: number; count: number } // the same thing killing you again: the crash card triages it
+  marks?: [number, number][] // where you crashed this run (px): drawn as ✗ so you can see where the day got you
 }
 
 export const newRun = (carried = 0, seed = newSeed()): Run => ({ crashes: 0, carried, checkpoint: -1, timeMs: 0, seed, interrupts: 0, lastInterruptMs: -Infinity })
@@ -99,6 +100,7 @@ export class LevelScene extends Phaser.Scene {
     this.physics.world.setBoundsCollision(true, true, false, false)
 
     // Flags first so the player draws in front of them.
+    for (const [x, y] of this.run.marks ?? []) this.add.text(x, y, '✗', { fontFamily: 'monospace', fontSize: '14px', fontStyle: 'bold', color: '#ff6b5e' }).setOrigin(0.5).setAlpha(0.55)
     const flags = this.level.checkpoints.map((t, i) =>
       this.add.image(t[0] * TILE + TILE / 2, (t[1] + 1) * TILE, i <= this.run.checkpoint ? 'flag-on' : 'flag-off').setOrigin(0.5, 1),
     )
@@ -246,6 +248,7 @@ export class LevelScene extends Phaser.Scene {
     if (settings().shake) this.cameras.main.shake(CRASH.shakeMs, CRASH.shakeIntensity)
 
     const tile: Tile = [Math.floor(this.player.x / TILE), Math.floor(this.player.y / TILE)]
+    ;(this.run.marks ??= []).push([Math.round(this.player.x), Math.round(Math.min(this.player.y, this.physics.world.bounds.bottom - TILE))])
     const s = this.run.streak
     this.run.streak = s?.cause === cause ? { ...s, count: s.count + 1 } : { cause, since: this.run.crashes, count: 1 }
     emit(this.game, 'crash', {
