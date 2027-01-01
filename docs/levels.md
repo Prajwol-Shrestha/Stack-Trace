@@ -90,6 +90,7 @@ A day is hand-built set pieces plus **slots**: stretches of flat road that get o
 | `relative` | An aunty beside the road, right before a 2-tile pothole: stop at its edge and she has you |
 | `khasi` | A Dashain goat beside the road near the far end hops in front of you |
 | `landslide` | A पहिरो sign at the start; rocks come down at the far end and roll at you |
+| `phishing` | A 3-tile pothole covered by an "urgent" link: step on it and it drops |
 | `repaved` | A 1-tile pothole whose far side is a fresh 2-tile patch that drops: the small hop lands on it. Clear all three |
 | `progress` | A 10-tile pit with a deploy progress bar that fills to 99% and stops 3 tiles short |
 | `popup` | A 7-tile pit with an update dialog over it: the big blue "Restart now" drops you, the small grey "Later" holds |
@@ -223,6 +224,7 @@ Traps are listed in the level's `traps` array. Each one is built from its defini
 | `relative` | Tile she stands in, beside the road (not solid) | No: being near her | `waveRangePx` 260, `rangePx` 110, `stillMs` 350 | "👋 babu! ke cha?", then 👀. Stop within `rangePx` and it's salary and marriage questions. Keep moving |
 | `khasi` | Tile it lands in, standing on the row below (it waits a tile right, beside the road) | No: you within `rangePx`, on the ground, coming from the left | `rangePx` 200, `minPx` 140, `hopMs` 260, `bleatRangePx` 360 | "myaaa", then the hop. Solid once it lands; touch it and it butts |
 | `landslide` | The sign's tile; rocks come down `width` tiles further on | Yes: pebbles, then rocks | `width` 12, `warnMs` 600, `rockMs` 1400, `speed` 170, `minPx` 160, `rangePx` 700 | The sign, the scar on the hill, "krrr…". Uneven beat; stops once you're past |
+| `phishing` | First tile of the link, on the road row (cells empty, pit below) | No: stepping on it | `width` 3, `delayMs` 120 | "📧 URGENT: verify your account"; the link reads `verify-l0gin.co`, with a zero |
 | `bridge` | First plank, **on the road row** (cells empty, gorge below) | No: each plank drops `dropMs` after you touch it; the pager goes off on the first | `width` 18, `dropMs` 380, `sagPx` 10 | Ropes, "📶 1 bar here", "📟 PAGER" |
 | `sinkhole` | First tile, **on the road row** (cells empty, pit below) | No: stepping on it | `width` 2, `delayMs` 60, `markAlpha` 0.25, `markAt` 0 (-1: mark one tile early, on solid road) | Faint "PIPE" mark |
 | `popRebar` | The tile it stands in (on the road row below) | No: walking up within `rangePx` | `rangePx` 50, `riseMs` 110, `tipsPx` 5 | Tips in the road |

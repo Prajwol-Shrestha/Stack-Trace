@@ -75,7 +75,7 @@ async function play(hz) {
     const merge = s.traps.find((t) => t.badX !== undefined && cx >= t.def.x - 3 && cx < t.def.x + 6) // hop the bad door
 
     if ((b.blocked.down || b.touching.down) && !jumpHeld && !wired) {
-      let gap = trap(['techDebt', 'doneFlag', 'approve', 'sinkhole', 'ticket', 'offByOne'], 0) || [0, 1, 2, 3].every((d) => !solid(feet + d, cx))
+      let gap = trap(['techDebt', 'doneFlag', 'approve', 'phishing', 'sinkhole', 'ticket', 'offByOne'], 0) || [0, 1, 2, 3].every((d) => !solid(feet + d, cx))
       const wall = '#^'.includes(at(feet - 1, cx)) || at(feet - 2, cx) === '#'
       const stairs = at(feet, cx) !== '#' && [1, 2, 3].some((u) => [0, 1, 2].some((d) => at(feet - u, cx + d) === '#'))
       const bus = s.traps.some((t) => t.bus?.active && t.driving && t.bus.x - 56 - b.right > 0 && t.bus.x - 56 - b.right < 110)

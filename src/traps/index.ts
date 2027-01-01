@@ -13,6 +13,7 @@ import { Baja } from './Baja'
 import { Relative } from './Relative'
 import { Landslide } from './Landslide'
 import { Khasi } from './Khasi'
+import { Phishing } from './Phishing'
 import { NoSignal } from './NoSignal'
 import { Overlay } from './Overlay'
 import { PopRebar } from './PopRebar'
@@ -91,6 +92,8 @@ const TRAP_TYPES = {
   // Dashain
   landslide: Landslide,
   khasi: Khasi,
+  // Sprint 2
+  phishing: Phishing,
   // Ambushes
   sinkhole: Sinkhole,
   popRebar: PopRebar,

@@ -415,6 +415,11 @@ export const TRAPS = {
     rangePx: 110, // stand still within this, either side, and she has you
     stillMs: 350, // standing still this long (a burnout break, a pause at a gap) is a conversation
   },
+  // Sprint 2
+  phishing: {
+    width: 3, // tiles of link
+    delayMs: 120, // step on it -> the road drops after this long (can't walk across)
+  },
   // Dashain
   landslide: {
     width: 12, // tiles from the sign to where the rocks come down

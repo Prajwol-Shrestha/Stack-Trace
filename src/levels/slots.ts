@@ -82,6 +82,8 @@ const STAMPS: Record<string, Stamp> = {
   baja: { traps: (x, y) => [{ type: 'baja', x: x + 13, y: y - 1, trigger: [x + 3, 0, 1, 99] }] },
   // An aunty right before a 2-tile pothole: the pause at its edge is where she gets you. Jump it at a run.
   relative: { tiles: hole(9, 2), traps: (x, y) => [{ type: 'relative', x: x + 7, y: y - 1 }] },
+  // Sprint 2
+  phishing: { tiles: hole(6, 3), traps: (x, y) => [{ type: 'phishing', x: x + 6, y }] },
   // Dashain
   // The goat waits beside the road near the far end and hops in as you come.
   khasi: { traps: (x, y) => [{ type: 'khasi', x: x + 10, y: y - 1 }] },
