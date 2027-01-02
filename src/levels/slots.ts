@@ -88,6 +88,8 @@ const STAMPS: Record<string, Stamp> = {
   vibeBridge: { tiles: hole(5, 6), traps: (x, y) => [{ type: 'vibeBridge', x: x + 5, y }] },
   // The pickup, then a pothole with wires high over it: a normal jump passes under, v8's doesn't.
   newModel: { tiles: hole(8, 3), traps: (x, y) => [{ type: 'newModel', x: x + 1, y: y - 1 }] },
+  // Nine tiles of pit, bridged a stretch at a time.
+  migration: { tiles: hole(3, 9), traps: (x, y) => [{ type: 'migration', x: x + 3, y }] },
   dependencyHell: { traps: (x, y) => [{ type: 'dependencyHell', x: x + 8, y: y - 1 }] },
   // Thursday, later
   mfaGate: { traps: (x, y) => [{ type: 'mfaGate', x: x + 9, y: y - 1 }] },

@@ -434,6 +434,11 @@ export const TRAPS = {
   dependencyHell: {
     height: 2, // crates tall
   },
+  migration: {
+    segments: 3, // stretches of bridge, each with its upgrade
+    segW: 3, // tiles each: 9 tiles of pit, too far to jump
+    dropMs: 900, // you take the upgrade -> the stretch you're on breaks after this long (running across one takes about 435 ms)
+  },
   npc: {
     who: 0, // which NPC (NPCS in Npc.ts)
     rangePx: 120, // they speak when you're this close

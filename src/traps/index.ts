@@ -19,6 +19,7 @@ import { VibeBridge } from './VibeBridge'
 import { NewModel } from './NewModel'
 import { DependencyHell } from './DependencyHell'
 import { Npc } from './Npc'
+import { MigrationBridge } from './MigrationBridge'
 import { MfaGate } from './MfaGate'
 import { GiftCards } from './GiftCards'
 import { EyeStrain } from './EyeStrain'
@@ -109,6 +110,7 @@ const TRAP_TYPES = {
   newModel: NewModel,
   dependencyHell: DependencyHell,
   npc: Npc,
+  migration: MigrationBridge,
   // Thursday, later
   mfaGate: MfaGate,
   giftCards: GiftCards,

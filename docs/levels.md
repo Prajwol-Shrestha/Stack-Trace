@@ -95,6 +95,7 @@ A day is hand-built set pieces plus **slots**: stretches of flat road that get o
 | `autocompleteReal` | The same suggestion reading `return shortcut()`: it holds |
 | `vibeBridge` | A 6-tile pit bridged by vibe-coded planks that fall behind you; the last plank is missing |
 | `newModel` | A 🆕 v8 pickup, then a pothole with wires strung high over it: v8's jump reaches them |
+| `migration` | Nine tiles of pit bridged a stretch at a time: each 📦 upgrade builds the next and breaks the one you're on |
 | `dependencyHell` | A 2-high package tower: walk into it and it falls on you; stand on it or jump it |
 | `mfaGate` | A 4-tall 2FA gate: wait for the code, go while it's valid |
 | `giftCards` | The "CEO (external)" and gift cards at jump height: walk under |
@@ -239,6 +240,7 @@ Traps are listed in the level's `traps` array. Each one is built from its defini
 | `autocomplete` | First tile, on the road row (cells empty, pit below) | No | `width` 3, `real` 0 | The suggestion text: `// TODO` = ghost, `return shortcut()` = solid. Both look grey |
 | `vibeBridge` | First tile, on the road row; `width` tiles empty, pit below | No: your first step on it | `width` 6, `graceMs` 250, `collapseMs` 260 | "✨ vibe-coded · 0 tests", the 🐛 where the last plank should be |
 | `newModel` | The pickup's tile, on the tile below | No: grabbing it | `boost` 1.35, `boostMs` 2500, `wireX` 7, `wireW` 3, `wirePx` 160 | The changelog popup ("known issues: ceilings"), the wires |
+| `migration` | First tile of the bridge, on the road row; `segments` × `segW` tiles empty, pit below | No: stepping on each stretch | `segments` 3, `segW` 3, `dropMs` 900 | "🚧 migration in progress · do not stop", the 📦 labels, the outline of the next stretch, the shake |
 | `dependencyHell` | The bottom crate's tile, on the tile below | No: touching its side | `height` 2 | It wobbles; "npm WARN peer dep" |
 | `npc` | The tile they stand in, on the tile below | No: they speak when you're near | `who` 0–3, `rangePx` 120 | Flavour only |
 | `mfaGate` | The gate's bottom tile, on the tile below | No: you within `rangePx` | `height` 4, `rangePx` 200, `sendMs` 1200, `openMs` 1400, `resendMs` 600 | "📱 sending code…", then the countdown |
