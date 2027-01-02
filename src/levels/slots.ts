@@ -108,6 +108,12 @@ const STAMPS: Record<string, Stamp> = {
   landslide: { traps: (x, y) => [{ type: 'landslide', x: x + 2, y: y - 1, trigger: [x + 3, 0, 1, 99], params: { width: 12 } }] },
   // The swing over an 8-tile pit; road after it to walk off onto.
   ping: { tiles: hole(4, 8), traps: (x, y) => [{ type: 'ping', x: x + 4, y }] },
+  // More traps
+  tz: { tiles: hole(5, 6), traps: (x, y) => [{ type: 'tz', x: x + 5, y }] },
+  ciDoor: { traps: (x, y) => [{ type: 'ciDoor', x: x + 9, y: y - 1 }] },
+  dependabot: { tiles: hole(3, 9), traps: (x, y) => [{ type: 'dependabot', x: x + 3, y }] },
+  tempo: { traps: (x, y) => [{ type: 'tempo', x: x + 3, y: y - 1 }] },
+  fuel: { traps: (x, y) => [{ type: 'fuel', x: x + 4, y: y - 1 }] },
   // Sprint 2, later
   // The stop line near the middle; the bus comes from past the slot and turns off just after the line.
   police: { traps: (x, y) => [{ type: 'police', x: x + 8, y: y - 1 }] },

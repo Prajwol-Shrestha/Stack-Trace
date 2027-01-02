@@ -91,6 +91,11 @@ A day is hand-built set pieces plus **slots**: stretches of flat road that get o
 | `khasi` | A Dashain goat beside the road near the far end hops in front of you |
 | `landslide` | A पहिरो sign at the start; rocks come down at the far end and roll at you |
 | `police` | A traffic officer at a junction: stop at the line when he whistles |
+| `tz` | A 6-tile gap and a bridge "deployed 17:00 UTC": wait at the edge for +5:45 |
+| `ciDoor` | A door to the sky behind a required CI check: stand there to re-run it, go through on a fresh ✅ |
+| `dependabot` | A bridge of auto-merged planks over a 9-tile gap; the 3.0.0 plank isn't there (which one is seeded) |
+| `tempo` | A safa tempo comes from behind, faster than you: hop it |
+| `fuel` | A fuel queue of motorbikes to walk along; jump the one with 💨 (seeded) |
 | `jatra` | A one-tile-deep ditch near the start, the chariot parked at the far end: drop in, let it pass |
 | `ping` | An 8-tile pit with the linge ping over it: ride the seat across |
 | `kukur` | A garlanded dog asleep beside the road near the far end: stop when it growls |
@@ -242,6 +247,11 @@ Traps are listed in the level's `traps` array. Each one is built from its defini
 | `baja` | Tile the first player stands in, standing on the row below; they march left | Yes: "dhum dhum", then they march | `warnMs` 700, `speed` 140, `count` 3, `spacing` 26 | The drum, then the band, shoulder to shoulder. Jump it |
 | `relative` | Tile she stands in, beside the road (not solid) | No: being near her | `waveRangePx` 260, `rangePx` 110, `stillMs` 350 | "👋 babu! ke cha?", then 👀. Stop within `rangePx` and it's salary and marriage questions. Keep moving |
 | `khasi` | Tile it lands in, standing on the row below (it waits a tile right, beside the road) | No: you within `rangePx`, on the ground, coming from the left | `rangePx` 200, `minPx` 140, `hopMs` 260, `bleatRangePx` 360 | "myaaa", then the hop. Solid once it lands; touch it and it butts |
+| `tz` | First gap tile, on the road row (`width` tiles of pit in the tiles) | No: you within `rangePx` of the edge, on the ground | `width` 6, `rangePx` 200, `lateMs` 1800 | A faint bridge "✓ deployed 17:00 UTC", then "⏳ Kathmandu is UTC+5:45". Solid after `lateMs` |
+| `ciDoor` | The door's tile (the row you stand in) | No: you within `rangePx`, on the ground | `rangePx` 160, `rerunMs` 1500, `openMs` 1500, `warnMs` 500, `needMs` 650 | 🟡 re-running, ✅ passing, "(flaky?)" for the last `warnMs`, then it shuts; in the doorway then is a crash |
+| `dependabot` | First gap tile, on the road row (`planks` tiles of pit in the tiles) | No | `planks` 9 | A version on each plank; the 3.0.0 one has no body. Never the first plank, and a full jump from the one before lands on a real one |
+| `tempo` | Where you hear the horn (the row you stand in) | No: you reach it, having come from the left on the ground | `minPx` 120, `speed` 520, `widthPx` 44, `heightPx` 24, `gonePx` 900 | "← peep peep!" at the left of the screen; it spawns just off-screen behind you |
+| `fuel` | The first bike's tile (the row they stand in) | No | `bikes` 8, `heightPx` 24, `firstRunning` 4 | 💨 from the running bike's exhaust. Any touch of it crashes |
 | `police` | The stop line's tile (the row you stand in) | No: you within `rangePx` of the line, on the ground | `rangePx` 200, `minPx` 100, `turnPx` 48, `spawnPx` 500, `speed` 360 | "tweeeet! ✋", then a bus from ahead that turns off `turnPx` past the line. Stop at the line; "👉 jaau!" when it's gone |
 | `jatra` | First ditch tile, on the road row (`ditch` tiles empty, solid floor below) | No: you within `rangePx` of the ditch, on the ground | `ditch` 2, `widthTiles` 3, `heightTiles` 5, `gapTiles` 6, `clearPx` 4, `rangePx` 200, `speed` 100 | The parked chariot, then "ho! ho!". Too tall to jump; its hitbox stops `clearPx` above the road, so the ditch is cover |
 | `ping` | First tile of the pit, on the road row (`width` empty, pit below) | No | `width` 8, `seatPx` 64, `amplitudeDeg` 35, `periodMs` 3200 | The swing; its seat comes level with the road at each edge. Walk on, stand still, walk off |

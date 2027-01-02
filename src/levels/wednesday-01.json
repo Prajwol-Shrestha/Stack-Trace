@@ -167,7 +167,8 @@
     "vibeBridge",
     "newModel",
     "dependencyHell",
-    "migration"
+    "migration",
+    "dependabot"
   ],
   "ambushes": [
     [

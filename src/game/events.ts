@@ -18,6 +18,8 @@ export interface LevelResult {
   crashes: number
   timeMs: number
   best: { crashes: number; timeMs: number } | null // before this run
+  marks: [number, number][] // where you crashed (px), for the post-mortem
+  size: [number, number] // the level (px)
 }
 
 export interface GameEventMap {

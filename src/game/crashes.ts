@@ -1,6 +1,6 @@
 // Death messages, written as stack traces. Each cause has a few so repeat crashes stay funny.
 
-export type CrashCause = 'pit' | 'rebar' | 'knees' | 'microbus' | 'cow' | 'puddle' | 'hallucination' | 'deprecated' | 'flaky' | 'bots' | 'legacy' | 'typosquat' | 'lgtm' | 'progress' | 'prodDown' | 'friday' | 'monkey' | 'bridge' | 'womm' | 'popup' | 'freeze' | 'escalated' | 'dns' | 'sinkhole' | 'overlay' | 'tank' | 'wires' | 'brick' | 'wiresDown' | 'tankFixed' | 'brickAimed' | 'offByOne' | 'loop' | 'format' | 'rebase' | 'ticket' | 'burnout' | 'outage' | 'quickCall' | 'npm' | 'merge' | 'restart' | 'splash' | 'puddleSpread' | 'cowStand' | 'cowMoves' | 'cowCalf' | 'wiresCoil' | 'liveWire' | 'pole' | 'ransomware' | 'fridaySpread' | 'baja' | 'relative' | 'landslide' | 'khasi' | 'phishing' | 'tokenLimit' | 'autocomplete' | 'vibeBridge' | 'newModel' | 'dependencyHell' | 'mfa' | 'giftCards' | 'backPain' | 'migration' | 'rewrite' | 'ping' | 'manja' | 'kukur' | 'patake' | 'police' | 'jatra'
+export type CrashCause = 'pit' | 'rebar' | 'knees' | 'microbus' | 'cow' | 'puddle' | 'hallucination' | 'deprecated' | 'flaky' | 'bots' | 'legacy' | 'typosquat' | 'lgtm' | 'progress' | 'prodDown' | 'friday' | 'monkey' | 'bridge' | 'womm' | 'popup' | 'freeze' | 'escalated' | 'dns' | 'sinkhole' | 'overlay' | 'tank' | 'wires' | 'brick' | 'wiresDown' | 'tankFixed' | 'brickAimed' | 'offByOne' | 'loop' | 'format' | 'rebase' | 'ticket' | 'burnout' | 'outage' | 'quickCall' | 'npm' | 'merge' | 'restart' | 'splash' | 'puddleSpread' | 'cowStand' | 'cowMoves' | 'cowCalf' | 'wiresCoil' | 'liveWire' | 'pole' | 'ransomware' | 'fridaySpread' | 'baja' | 'relative' | 'landslide' | 'khasi' | 'phishing' | 'tokenLimit' | 'autocomplete' | 'vibeBridge' | 'newModel' | 'dependencyHell' | 'mfa' | 'giftCards' | 'backPain' | 'migration' | 'rewrite' | 'ping' | 'manja' | 'kukur' | 'patake' | 'police' | 'jatra' | 'timezone' | 'ciDoor' | 'dependabot' | 'tempo' | 'fuel'
 
 const MESSAGES: Record<CrashCause, [error: string, message: string][]> = {
   pit: [
@@ -365,6 +365,31 @@ const MESSAGES: Record<CrashCause, [error: string, message: string][]> = {
     ["ChetException", "someone shouted chet! It was about you, in the end."],
     ["KiteSeasonWarning", "a cut kite's string, lying on the road. Like every Dashain."],
   ],
+  timezone: [
+    ["TimezoneError", "deployed at 17:00 UTC. It is 17:00 UTC. It is not 17:00 in Kathmandu."],
+    ["OffBy5h45m", "every other country picked a whole hour. Nepal picked :45, and you forgot it again."],
+    ["DateTimeNaiveError", "new Date() said it was there. new Date() is in the server's timezone."],
+  ],
+  ciDoor: [
+    ["FlakyTestError", "it passed on re-run. Then it failed on you. Same commit."],
+    ["RequiredCheckFailed", "the door is a required check. You were in it when it went red."],
+    ["RetryableError", "the fix is to re-run it. The fix has always been to re-run it."],
+  ],
+  dependabot: [
+    ["BreakingChangeError", "3.0.0 auto-merged because CI was green. CI doesn't test the plank."],
+    ["SemverViolation", "a major version bump. You read the changelog? Nobody reads the changelog."],
+    ["PeerDependencyConflict", "the plank required gravity@^2. You have gravity@3."],
+  ],
+  tempo: [
+    ["RearEndCollision", "the safa tempo was silent until the horn. Electric. You were in its lane. All lanes are its lane."],
+    ["OvertakeError", "it had twelve passengers and a schedule. You had neither."],
+    ["YieldError", "peep peep meant move. It always means move."],
+  ],
+  fuel: [
+    ["QueueJumpError", "you stood on the one bike with its engine running. The tanker just arrived."],
+    ["RaceCondition", "two processes wanted the same 2 litres. His got there first."],
+    ["ResourceExhausted", "petrol: rationed. Patience: rationed. Your footing: gone."],
+  ],
   police: [
     ["SignalIgnoredError", "the whistle was for you. The wave was for the microbus."],
     ["PriorityInversion", "a raised hand outranks your deadline. So does a microbus."],
@@ -481,6 +506,11 @@ export const HINTS: Partial<Record<CrashCause, string>> = {
   landslide: 'Past the पहिरो sign the rocks roll at you on an uneven beat. Jump each one, not the rhythm.',
   ping: 'Walk onto the ping when its seat touches your edge, stand still on it, walk off when it touches the far side.',
   manja: 'A kite string at head height drops when someone shouts chet!. Let it land, then jump it.',
+  timezone: 'The bridge says 17:00 UTC. Kathmandu is UTC+5:45: wait at the edge until it turns solid.',
+  ciDoor: 'Stand at the door to re-run CI. Go through on a fresh ✅, before it says (flaky?).',
+  dependabot: 'Read the versions. The 3.0.0 plank is a major bump: jump over it.',
+  tempo: 'The horn is behind you. Hop over the tempo as it reaches you.',
+  fuel: 'Walk on the bikes, but not the one with 💨 from its exhaust: jump it.',
   police: 'Whistle and ✋: stop at the white line. The bus he waves through turns off before it reaches you.',
   jatra: 'The chariot is too tall to jump. Drop into the Melamchi ditch and let it roll over you.',
   kukur: 'The garlanded dog growls: stop. Stand still a moment and it goes back to sleep.',

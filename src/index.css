@@ -1116,3 +1116,33 @@ html { -webkit-text-size-adjust: 100%; }
 .party-hud li button:hover:not(:disabled)::after { content: ' 😈'; }
 .party-hud li button:disabled { cursor: default; }
 .party-hud kbd { font-size: 0.85em; padding: 0 0.3em; border: 1px solid #4a4466; border-radius: 3px; color: #8a84a8; }
+
+/* The post-mortem on the results card: the level as a strip, a red blot per crash; they pile up where it hurt. */
+.pr-heat {
+  margin: 0;
+  padding: 0.9em 1.3em;
+  border-bottom: 1px solid var(--panel-edge);
+}
+.pr-heat figcaption {
+  font-size: 0.85em;
+  color: var(--muted);
+  margin-bottom: 0.4em;
+}
+.pr-heat svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 4px;
+}
+.pr-heat rect {
+  fill: #24213a;
+}
+.pr-heat line {
+  stroke: #4a4668;
+  stroke-width: 0.4%;
+  stroke-dasharray: 1% 1%;
+}
+.pr-heat circle {
+  fill: #ff5a4e;
+  opacity: 0.45;
+}

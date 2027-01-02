@@ -110,3 +110,23 @@ export function firstCrash(cause: string): boolean {
   }
   return true
 }
+
+// Your fastest run's path per level, for the best-run ghost. Same rules: a failed save or a bad read is no ghost.
+const TRAIL_KEY = 'stack-trace:trail:v1:'
+
+export function getTrail(levelId: string): number[] | null {
+  try {
+    const data: unknown = JSON.parse(localStorage.getItem(TRAIL_KEY + levelId) ?? 'null')
+    return Array.isArray(data) && data.length >= 4 && data.every(Number.isFinite) ? (data as number[]) : null
+  } catch {
+    return null
+  }
+}
+
+export function saveTrail(levelId: string, trail: number[]): void {
+  try {
+    localStorage.setItem(TRAIL_KEY + levelId, JSON.stringify(trail))
+  } catch {
+    // No ghost next time. Fine.
+  }
+}

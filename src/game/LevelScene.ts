@@ -1,8 +1,8 @@
 import Phaser from 'phaser'
-import { BLACKOUT, BODY, BURNOUT, CAMERA, CRASH, DISK_FULL, NIGHT, PLAYER, RAIN, TILE, VIEW } from '../config'
+import { BEST_GHOST, BLACKOUT, BODY, BURNOUT, CAMERA, CRASH, DISK_FULL, NIGHT, PLAYER, RAIN, TILE, VIEW } from '../config'
 import { Player } from '../entities/Player'
 import { SOLID_TILES, findTiles, toTileGrid, type LevelData, type Tile } from '../levels/level'
-import { firstCrash, recordRun } from '../systems/save'
+import { firstCrash, getTrail, recordRun, saveTrail } from '../systems/save'
 import { createInput, type InputState } from '../systems/input'
 import { settings } from '../systems/settings'
 import { play } from '../systems/sound'
@@ -29,6 +29,7 @@ export interface Run {
   seen?: string[] // traps reached this run ("x,y"): Works on My Machine turns on the second time
   streak?: { cause: string; since: number; count: number } // the same thing killing you again: the crash card triages it
   marks?: [number, number][] // where you crashed this run (px): drawn as ✗ so you can see where the day got you
+  trail?: number[] // where you were every BEST_GHOST.sampleMs (x, y pairs): saved if this run is your fastest
 }
 
 export const newRun = (carried = 0, seed = newSeed()): Run => ({ crashes: 0, carried, checkpoint: -1, timeMs: 0, seed, interrupts: 0, lastInterruptMs: -Infinity })
@@ -55,6 +56,8 @@ export class LevelScene extends Phaser.Scene {
   private traps: Trap[] = []
   private interruptions!: Interruptions
   private ghosts?: Ghosts // party mode only
+  private bestTrail: number[] | null = null
+  private bestGhost?: Phaser.GameObjects.Image
 
   constructor() {
     super('level')
@@ -69,6 +72,7 @@ export class LevelScene extends Phaser.Scene {
     this.restMs = 0
     this.swapUntil = 0
     this.ghosts = undefined // scene fields outlive a restart
+    this.bestGhost = undefined
   }
 
   create(): void {
@@ -128,6 +132,9 @@ export class LevelScene extends Phaser.Scene {
       this.ghosts = new Ghosts(this, this.player, this.level.id)
       setSabotageHandler((from) => this.interruptions.sabotage(from))
       this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => setSabotageHandler(null))
+    } else {
+      this.bestTrail = getTrail(this.level.id)
+      if (this.bestTrail) this.bestGhost = this.add.image(0, 0, 'dev-0').setOrigin(0.5, 1).setAlpha(BEST_GHOST.alpha).setVisible(false)
     }
 
     this.level.checkpoints.forEach((t, i) => {
@@ -212,11 +219,26 @@ export class LevelScene extends Phaser.Scene {
     this.ghosts?.update(this.run.crashes) // the others keep running while you're down
     if (this.frozen) return
     this.run.timeMs += delta
+    this.trail()
     if (this.input_.restart) return this.crash('restart')
     if (this.player.y > this.mapHeight + TILE) return this.crash('pit')
     for (const trap of this.traps) trap.update(delta)
     this.interruptions.update()
     this.player.syncVisual()
+  }
+
+  /** Record where you are (for your best-run ghost) and move the ghost of the best run to where it was at this time. */
+  private trail(): void {
+    const v = this.player.visual
+    const trail = (this.run.trail ??= [])
+    const i = this.run.timeMs / BEST_GHOST.sampleMs
+    while (trail.length / 2 <= i) trail.push(Math.round(v.x), Math.round(v.y))
+    const best = this.bestTrail
+    if (!best || !this.bestGhost) return
+    const a = Math.floor(i) * 2
+    if (a + 3 >= best.length) return void this.bestGhost.setVisible(false) // it finished
+    const f = Math.abs(best[a + 2] - best[a]) > BEST_GHOST.snapPx ? 0 : i % 1
+    this.bestGhost.setVisible(true).setPosition(best[a] + (best[a + 2] - best[a]) * f, best[a + 1] + (best[a + 3] - best[a + 1]) * f).setFlipX(best[a + 2] < best[a])
   }
 
   /** Called from React: start the level over with a fresh run. */
@@ -266,7 +288,8 @@ export class LevelScene extends Phaser.Scene {
     const best = recordRun(this.level.id, { crashes, timeMs })
     me.done = this.ghosts !== undefined
     play('complete')
-    emit(this.game, 'complete', { levelId: this.level.id, seed: this.run.seed, crashes, timeMs, best })
+    emit(this.game, 'complete', { levelId: this.level.id, seed: this.run.seed, crashes, timeMs, best, marks: this.run.marks ?? [], size: [this.physics.world.bounds.width, this.mapHeight] })
+    if (!this.ghosts && (!best || timeMs < best.timeMs)) saveTrail(this.level.id, this.run.trail ?? [])
   }
 
   private overlapZone(x: number, y: number, w: number, h: number, onHit: () => void): void {

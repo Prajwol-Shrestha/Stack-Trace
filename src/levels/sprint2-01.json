@@ -163,7 +163,14 @@
     "migration",
     "rewrite",
     "police",
-    "jatra"
+    "jatra",
+    "tempo",
+    "fuel",
+    "tz",
+    "ciDoor",
+    "dependabot",
+    "kukur",
+    "patake"
   ],
   "ambushes": [
     [
@@ -228,5 +235,14 @@
     "quickCall",
     "brick",
     "outage"
-  ]
+  ],
+  "twists": {
+    "kukur": {
+      "growlRangePx": 320,
+      "stillMs": 1100
+    },
+    "patake": {
+      "pauseMs": 0
+    }
+  }
 }

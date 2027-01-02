@@ -19,6 +19,11 @@ import { Deusi } from './Deusi'
 import { Patake } from './Patake'
 import { Police } from './Police'
 import { Jatra } from './Jatra'
+import { Timezone } from './Timezone'
+import { CiDoor } from './CiDoor'
+import { Dependabot } from './Dependabot'
+import { Tempo } from './Tempo'
+import { Fuel } from './Fuel'
 import { Phishing } from './Phishing'
 import { Autocomplete } from './Autocomplete'
 import { VibeBridge } from './VibeBridge'
@@ -136,6 +141,11 @@ const TRAP_TYPES = {
   tokenLimit: TokenLimit,
   police: Police,
   jatra: Jatra,
+  tz: Timezone,
+  ciDoor: CiDoor,
+  dependabot: Dependabot,
+  tempo: Tempo,
+  fuel: Fuel,
   // Ambushes
   sinkhole: Sinkhole,
   popRebar: PopRebar,

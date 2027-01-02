@@ -45,8 +45,9 @@ function startSeed(seed) {
 /** One run of the current day's current build. Returns { done, crashes, s }. */
 async function play(hz) {
   const g = game()
-  let held = 0, jumpHeld = 0, frames = 0, last = null, rest = 0, done = null
+  let held = 0, jumpHeld = 0, frames = 0, last = null, rest = 0, done = null, pinned = false
   const crashes = []
+  const TEMPO_PX = 60 // hop the tempo when its front is this close behind you
   const onCrash = (c) => crashes.push(c.trace.split('\n')[0].slice(0, 50) + ' @' + c.trace.split('\n')[1].trim().replace(/.*tile /, ''))
   const onDone = (r) => (done = r)
   g.events.on('crash', onCrash)
@@ -70,7 +71,7 @@ async function play(hz) {
     else if (ping && b.right > ping.edgeL - 6 && b.right <= ping.edgeL + 8) stop = !ping.readyL
     // Burnout: a 0.6 s break on solid road with nothing coming; cut short if something starts coming.
     // Twists: never stand still near a FIXED tank or under a watching hard hat.
-    const noStop = s.traps.some((t) => t.watching || t.chasing || (t.holdX !== undefined && b.right > t.holdX - 4 && b.right < t.holdX + 260) || (t.liveJumpAt !== undefined && Math.abs(t.liveJumpAt - b.right) < 320) || (t.fixed && !t.dropped && b.x > t.cx - 200 && b.x < t.cx + 40))
+    const noStop = s.traps.some((t) => t.watching || t.chasing || (t.tempo?.active && t.tempo.x < b.x) || (t.holdX !== undefined && b.right > t.holdX - 4 && b.right < t.holdX + 260) || (t.liveJumpAt !== undefined && Math.abs(t.liveJumpAt - b.right) < 320) || (t.fixed && !t.dropped && b.x > t.cx - 200 && b.x < t.cx + 40))
     const plain = !noStop && b.blocked.down && [b.left, b.right].every((px) => at(feet, Math.floor(px / 32)) === '#') && !moving(320) && !s.traps.some((t) => t.bus?.active && t.driving && Math.abs(t.bus.x - b.x) < 400)
     if (!rest && s.burnMs > BURN && plain) rest = Math.ceil(hz * 0.6)
     if (rest > 0 && moving(220)) rest = 0
@@ -83,6 +84,7 @@ async function play(hz) {
       const wall = '#^'.includes(at(feet - 1, cx)) || at(feet - 2, cx) === '#'
       const stairs = at(feet, cx) !== '#' && [1, 2, 3].some((u) => [0, 1, 2].some((d) => at(feet - u, cx + d) === '#'))
       const bus = s.traps.some((t) => t.bus?.active && t.driving && t.bus.x - 56 - b.right > 0 && t.bus.x - 56 - b.right < 110)
+      const tempo = s.traps.some((t) => t.tempo?.active && b.left - t.tempo.body.right > 0 && b.left - t.tempo.body.right < TEMPO_PX) // from behind: hop it
       const bots = s.traps.some((t) => t.movers?.some((m) => m.active && m.x - 10 - b.right > 0 && m.x - 10 - b.right < 70))
       const bar = s.level.traps.some((t) => t.type === 'estimate' && cx >= t.x - 1 && cx < t.x + 11)
       const room = s.level.traps.some((t) => t.type === 'meeting' && cx >= t.x - 2 && cx < t.x)
@@ -101,8 +103,10 @@ async function play(hz) {
       if (ping) { /* no jumping: walk on, walk off */ }
       else if (ov) { gap = false; if (b.right >= ov.x * 32 + 10) tap() } // walk to the edge, tap under the overlay
       else if (merge) { if (b.right >= merge.badX * 32 - 4 && b.right < merge.badX * 32 + 6) tap() }
-      else if ((!stop || bus) && !bar && !s.player.jumpLocked && (gap || wall || stairs || bus || bots || room || tank || down || loop || late || trap(['cow', 'coffee', 'legacy', 'freeze', 'popRebar', 'khasi', 'newModel', 'dependencyHell', 'chair', 'deusi'], -1))) {
+      else if ((!stop || bus || tempo) && !bar && !s.player.jumpLocked && (gap || wall || stairs || bus || tempo || bots || room || tank || down || loop || late || trap(['cow', 'coffee', 'legacy', 'freeze', 'popRebar', 'khasi', 'newModel', 'dependencyHell', 'chair', 'deusi'], -1))) {
         key('keydown', 32)
+        // Hopping the tempo at (or near) a wait line: straight up, don't drift over the line.
+        pinned = tempo && (stop || s.traps.some((t) => t.hold && t.holdX - b.right >= -20 && t.holdX - b.right < 170))
         // A loose cable end, or the npm bridge's one failed plank (the planks after it are still installing): a short hop.
         const npmHop = gap && s.traps.some((t) => t.def?.type === 'npmInstall' && cx >= t.from && cx < t.end && t.platforms.some((p) => p.live && p.x0 === cx + 1))
         jumpHeld = (lateT?.hop && !gap && !wall) || npmHop ? Math.ceil(hz * 0.1) : hz / 2
@@ -111,7 +115,8 @@ async function play(hz) {
     if (jumpHeld > 0 && --jumpHeld <= 0) key('keyup', 32)
     // Format on save and rebase: 2-tile platforms (format's move while you're in the air). Over one on the way down: drop straight onto it.
     const hover = !b.blocked.down && b.velocity.y > 0 && s.traps.some((t) => ['formatOnSave', 'gitRebase'].includes(t.def?.type) && t.platforms.some((p) => b.center.x > p.x0 * 32 + 4 && b.center.x < p.x1 * 32 - 4 && b.bottom < p.y * 32 + 4))
-    const want = stop || hover ? 0 : s.stepClock < s.swapUntil ? 37 : 39 // layout swapped: left goes right
+    if (b.blocked.down && !jumpHeld) pinned = false
+    const want = stop || hover || pinned ? 0 : s.stepClock < s.swapUntil ? 37 : 39 // layout swapped: left goes right
     if (want !== held) { if (held) key('keyup', held); if (want) key('keydown', want); held = want }
     if (s.scene.isPaused()) { // huddle: decline. The pause drops held keys, so press them again.
       await wait(0)

@@ -75,6 +75,7 @@ Everything lives in `localStorage`, and every read and write is wrapped in try/c
 | `stack-trace:week:v1` | How far into the week you are, and each finished day (`systems/save.ts`) |
 | `stack-trace:crashed:v1` | Crash causes you've seen, so each hint shows once |
 | `stack-trace:settings:v1` | Mute, screen shake (`systems/settings.ts`) |
+| `stack-trace:trail:v1:<level>` | Your fastest run's path on that level, for the best-run ghost (`systems/save.ts`) |
 | `stack-trace:name` | Your party-mode name (`systems/party.ts`) |
 
 Change a key's version suffix if its shape changes.

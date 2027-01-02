@@ -63,6 +63,13 @@ export const SPEECH = {
 } as const
 
 // Party mode (LAN): ghosts of the others in your room, and sabotage (systems/party.ts).
+// Your best run on this day, replayed as a see-through ghost (not in party mode: the others are the ghosts there).
+export const BEST_GHOST = {
+  sampleMs: 100, // where you were, this often
+  alpha: 0.3,
+  snapPx: 200, // a jump bigger than this between samples is a respawn: snap, don't glide
+}
+
 export const PARTY = {
   sendMs: 100, // your position, this often
   staleMs: 3000, // a ghost not heard from this long is gone (closed the tab)
@@ -511,6 +518,34 @@ export const TRAPS = {
     periodMs: 3200, // edge to edge and back
     readyPx: 5, // the seat this close to an edge counts as there (read by the bot)
     pitMarginPx: 8, // the pit's crash band starts this far below the lowest point of the swing
+  },
+  // More traps
+  tz: {
+    width: 6, // tiles of gap: too wide to jump
+    rangePx: 200, // "⏳ +5:45" when you're this close to the edge (on the ground)
+    lateMs: 1800, // then the bridge goes live: walk straight on and you're in the gap first
+  },
+  ciDoor: {
+    rangePx: 160, // standing this close re-runs the job
+    rerunMs: 1500, // 🟡
+    openMs: 1500, // ✅ for this long...
+    warnMs: 500, // ..."(flaky?)" for the last of it
+    needMs: 650, // the bot goes through only with at least this much ✅ left
+  },
+  dependabot: {
+    planks: 9, // one tile each, end to end; one near the start is the major bump (no plank)
+  },
+  tempo: {
+    minPx: 120, // armed only from further back than this
+    speed: 520, // px/s: far faster than you run, so it's under you only briefly: a hop clears it
+    widthPx: 44,
+    heightPx: 24, // low: a hop clears it
+    gonePx: 900, // gone this far ahead of you
+  },
+  fuel: {
+    bikes: 8, // one tile each
+    heightPx: 24,
+    firstRunning: 4, // the running bike is at least this far in: the hop onto the queue never lands on it
   },
   // Sprint 2
   police: {

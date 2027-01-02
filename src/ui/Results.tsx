@@ -80,6 +80,19 @@ export function Results({ result, onRetry, next, onExit }: { result: LevelResult
           </div>
         </div>
 
+        {result.marks.length > 0 && (
+          <figure className="pr-heat" title="Where the day got you">
+            <figcaption>post-mortem: where it crashed</figcaption>
+            <svg viewBox={`0 0 ${result.size[0]} ${result.size[0] / 10}`} role="img" aria-label={`${crashes} crashes along the road`}>
+              <rect width={result.size[0]} height={result.size[0] / 10} />
+              <line x1="0" x2={result.size[0]} y1={result.size[0] / 20} y2={result.size[0] / 20} />
+              {result.marks.map(([x], i) => (
+                <circle key={i} cx={x} cy={result.size[0] / 20} r={result.size[0] / 40} />
+              ))}
+            </svg>
+          </figure>
+        )}
+
         <footer className="pr-actions">
           <button onClick={next.go} autoFocus>
             {next.label} ▶ <kbd>Enter</kbd>
