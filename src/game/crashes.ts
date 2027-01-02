@@ -1,6 +1,6 @@
 // Death messages, written as stack traces. Each cause has a few so repeat crashes stay funny.
 
-export type CrashCause = 'pit' | 'rebar' | 'knees' | 'microbus' | 'cow' | 'puddle' | 'hallucination' | 'deprecated' | 'flaky' | 'bots' | 'legacy' | 'typosquat' | 'lgtm' | 'progress' | 'prodDown' | 'friday' | 'monkey' | 'bridge' | 'womm' | 'popup' | 'freeze' | 'escalated' | 'dns' | 'sinkhole' | 'overlay' | 'tank' | 'wires' | 'brick' | 'wiresDown' | 'tankFixed' | 'brickAimed' | 'offByOne' | 'loop' | 'format' | 'rebase' | 'ticket' | 'burnout' | 'outage' | 'quickCall' | 'npm' | 'merge' | 'restart' | 'splash' | 'puddleSpread' | 'cowStand' | 'cowMoves' | 'cowCalf' | 'wiresCoil' | 'liveWire' | 'pole' | 'ransomware' | 'fridaySpread' | 'baja' | 'relative' | 'landslide' | 'khasi' | 'phishing' | 'tokenLimit' | 'autocomplete' | 'vibeBridge' | 'newModel' | 'dependencyHell' | 'mfa' | 'giftCards' | 'backPain' | 'migration'
+export type CrashCause = 'pit' | 'rebar' | 'knees' | 'microbus' | 'cow' | 'puddle' | 'hallucination' | 'deprecated' | 'flaky' | 'bots' | 'legacy' | 'typosquat' | 'lgtm' | 'progress' | 'prodDown' | 'friday' | 'monkey' | 'bridge' | 'womm' | 'popup' | 'freeze' | 'escalated' | 'dns' | 'sinkhole' | 'overlay' | 'tank' | 'wires' | 'brick' | 'wiresDown' | 'tankFixed' | 'brickAimed' | 'offByOne' | 'loop' | 'format' | 'rebase' | 'ticket' | 'burnout' | 'outage' | 'quickCall' | 'npm' | 'merge' | 'restart' | 'splash' | 'puddleSpread' | 'cowStand' | 'cowMoves' | 'cowCalf' | 'wiresCoil' | 'liveWire' | 'pole' | 'ransomware' | 'fridaySpread' | 'baja' | 'relative' | 'landslide' | 'khasi' | 'phishing' | 'tokenLimit' | 'autocomplete' | 'vibeBridge' | 'newModel' | 'dependencyHell' | 'mfa' | 'giftCards' | 'backPain' | 'migration' | 'rewrite'
 
 const MESSAGES: Record<CrashCause, [error: string, message: string][]> = {
   pit: [
@@ -398,6 +398,12 @@ const MESSAGES: Record<CrashCause, [error: string, message: string][]> = {
     ["MigrationStalled", "stopped halfway through the migration. So did the bridge."],
     ["PeerDependencyConflict", "v4 needed v3 gone. You were on v3."],
   ],
+  rewrite: [
+    ["error[E0382]", "borrow of moved value: `road`. It moved to the Rust branch. You didn't."],
+    ["RewriteInProgress", "the old code was deleted in week one. The new code is 40% ported."],
+    ["CargoBuildError", "Compiling 212 of 312 crates. You didn't wait for 213."],
+    ["BorrowCheckerError", "cannot borrow `floor`: it's still being rewritten."],
+  ],
   phishing: [
     ["CredentialHarvestError", "verify-l0gin.co. That was a zero."],
     ["SessionHijacked", "the link was urgent. So was the fall."],
@@ -446,6 +452,7 @@ export const HINTS: Partial<Record<CrashCause, string>> = {
   mfa: 'Wait at the 2FA gate for the code, then go at once: it shuts again when the code expires.',
   giftCards: 'The "CEO" is (external). Don’t grab the gift cards: walk under them, don’t jump.',
   backPain: 'Stop for a moment at the 🧘 stretch reminder before the pothole. Ignore it and your jump is short.',
+  rewrite: 'The rewrite deletes the old road first. Wait at the edge until cargo build says Finished, then cross the new one.',
   migration: 'Each 📦 upgrade builds the next stretch and breaks the one you’re on. Keep moving across.',
   phishing: 'The link on the road says l0gin, with a zero. Don’t click it: jump it.',
   tokenLimit: 'The counter is the answer running out. Cross without stopping; at max_tokens it drops.',

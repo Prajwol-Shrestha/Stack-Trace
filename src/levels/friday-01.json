@@ -140,7 +140,7 @@
     "mergeConflict",
     "gitRebase",
     "infiniteLoop",
-    "formatOnSave", "ransomware", "liveWire"],
+    "formatOnSave", "ransomware", "liveWire", "rewrite"],
   "ambushes": [
     [
       8,

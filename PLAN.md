@@ -156,7 +156,7 @@ Monsoon. Set pieces: a first puddle to learn on, **Estimate It** (a "2 days" bar
 ### Wednesday: The Feed (AI age) (built)
 
 Clear day, co-working space, framework graveyard, the "AI will replace all developers by Friday" billboard. Set pieces: a first **Framework of the Week** to learn on, **Model of the Week** over a long pit (a new model drops in every 0.8 s; each is deprecated 2.4 s later and comes back as the next version, so waiting is safe), and the AI's "✅ Done! I've deployed your changes." over hallucinated road, with the real finish in sight. Pool: hallucination, deprecated, Tech Debt, cow, rebar, pothole. Day interruption: **429 Too Many Requests** (a 1 s "80% used" tell over your head, then no jumping for 2.5 s; only with 12 tiles of flat road ahead).
-Built later, in the pool: **Autocomplete** (grey suggested road over a pothole; `// TODO` means it's a ghost, `return shortcut()` holds), **Vibe-Coded Bridge** (planks fall behind you, the last one is a 🐛), **New Model** (🆕 v8: jumps +35%, into the wires over the next pothole), **Dependency Hell** (a wobbling package tower: walk into it and it falls on you), and the NPCs (the PM, the confident wrong answer, the headline) as flavour. **Migration Bridge** (nine tiles of pit bridged a stretch at a time: each 📦 upgrade builds the next stretch and breaks the one you're on, so you keep moving). Token Limit is on Sprint 2. Not built: Rewrite It in X.
+Built later, in the pool: **Autocomplete** (grey suggested road over a pothole; `// TODO` means it's a ghost, `return shortcut()` holds), **Vibe-Coded Bridge** (planks fall behind you, the last one is a 🐛), **New Model** (🆕 v8: jumps +35%, into the wires over the next pothole), **Dependency Hell** (a wobbling package tower: walk into it and it falls on you), and the NPCs (the PM, the confident wrong answer, the headline) as flavour. **Migration Bridge** (nine tiles of pit bridged a stretch at a time: each 📦 upgrade builds the next stretch and breaks the one you're on, so you keep moving). **Rewrite It in Rust** (walk up to a perfectly good legacy road and someone proposes a rewrite: the old road is deleted first, then you wait out `cargo build` at the edge before the new one comes up). Token Limit is on Sprint 2.
 
 
 The level is the developer's feed. It opens in a **framework graveyard**: fossilised "Framework of the Week (2016)" platforms in the background, then the ground shifts to the AI era. Same hype, new names.
@@ -167,7 +167,7 @@ Hype cycle:
 - **New Model Released:** a pickup that boosts your jump for one section, with a changelog popup as the only warning. The next day's "update" nerfs it mid-jump.
 - **Deprecated:** the platform you built on gets a sunset notice: "This model will be retired in 30 days". It fades out in 3.
 - **Migration Bridge:** collect three packages to cross; each one breaks part of the bridge you stood on.
-- **Rewrite It in X:** a mini-boss that rebuilds the level when you are nearly at the end.
+- **Rewrite It in Rust:** a road that works gets rewritten as you walk up: deleted first, then a `cargo build` you wait out at the edge.
 - **Dependency Hell:** a stacked tower of blocks; removing one makes others fall.
 
 AI traps:

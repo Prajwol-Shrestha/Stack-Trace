@@ -20,6 +20,7 @@ import { NewModel } from './NewModel'
 import { DependencyHell } from './DependencyHell'
 import { Npc } from './Npc'
 import { MigrationBridge } from './MigrationBridge'
+import { Rewrite } from './Rewrite'
 import { MfaGate } from './MfaGate'
 import { GiftCards } from './GiftCards'
 import { EyeStrain } from './EyeStrain'
@@ -111,6 +112,7 @@ const TRAP_TYPES = {
   dependencyHell: DependencyHell,
   npc: Npc,
   migration: MigrationBridge,
+  rewrite: Rewrite,
   // Thursday, later
   mfaGate: MfaGate,
   giftCards: GiftCards,
