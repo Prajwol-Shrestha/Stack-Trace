@@ -18,7 +18,7 @@ export class LiveWire extends Trap {
   private readonly tip: Phaser.GameObjects.Zone
   private readonly cable: Phaser.GameObjects.Graphics
   private readonly spark: Phaser.GameObjects.Text
-  private readonly born: number
+  private elapsed = 0 // its own clock: stops while the scene is paused (a huddle), unlike scene.time.now
 
   constructor(ctx: TrapContext, def: TrapDef) {
     super(ctx, def)
@@ -27,7 +27,6 @@ export class LiveWire extends Trap {
     const x = (def.x + 0.5) * TILE
     this.pivot = { x, y: ground - this.param(L, 'pivotPx') }
     this.holdX = x - this.param(L, 'waitPx')
-    this.born = this.scene.time.now
     // The pole, its crossarm, and the danger sign nobody reads.
     this.scene.add.rectangle(x, ground, 6, this.param(L, 'pivotPx') + 30, 0x8a8d96).setOrigin(0.5, 1).setStrokeStyle(1, 0x55585f)
     this.scene.add.rectangle(x, this.pivot.y - 4, 30, 3, 0x6b6f7a)
@@ -48,12 +47,13 @@ export class LiveWire extends Trap {
   /** The swing angle now, from straight down (radians; negative = toward the player, on the left). */
   private angle(): { phi: number; phase: number } {
     const L = TRAPS.liveWire
-    // Scene clock (rule 17): the same swing for the picture and the hitbox.
-    const phase = (((this.scene.time.now - this.born) / this.param(L, 'periodMs')) % 1) * Math.PI * 2
+    // One clock for the picture and the hitbox, and it pauses with the game.
+    const phase = ((this.elapsed / this.param(L, 'periodMs')) % 1) * Math.PI * 2
     return { phi: Phaser.Math.DegToRad(this.param(L, 'amplitudeDeg')) * Math.sin(phase), phase }
   }
 
-  update(): void {
+  update(delta = 0): void {
+    this.elapsed += delta
     const L = TRAPS.liveWire
     const { phi, phase } = this.angle()
     const len = this.param(L, 'lengthPx')

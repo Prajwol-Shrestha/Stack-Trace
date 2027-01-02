@@ -342,7 +342,7 @@ export const TRAPS = {
     amplitudeDeg: 55, // out at the ends it's over your head; low only near the middle
     periodMs: 2400,
     tipPx: 14, // the live end's hitbox
-    waitPx: 90, // the safe place to wait, left of the pole (read by the bot)
+    waitPx: 110, // the safe place to wait, left of the pole (read by the bot): the live end reaches 89 px, so standing here (even 20 px past) it can't touch you
   },
   pole: {
     lengthTiles: 3, // it falls to the right, along the road, this long
