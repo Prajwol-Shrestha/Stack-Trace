@@ -12,12 +12,17 @@ type Kind = 'ping' | 'breach' | 'cookie' | 'powerCut' | 'huddle' | 'standup' | '
 const KINDS: Kind[] = ['ping', 'breach', 'cookie', 'powerCut', 'huddle', 'standup']
 const DAY_KINDS: Kind[] = ['rateLimit', 'twoFactor', 'prodAlert'] // only on days whose level lists them
 
-const PINGS = ['hey', 'quick call? 🙏', 'got 2 mins?', 'any update on the button?', 'just checking in 👀', 'per my last message 🙂', 'did my changes go out? 👀', 'client is asking again 👀', 'can you join standup? only 5 mins']
+const PINGS = ['hey', 'quick call? 🙏', 'got 2 mins?', 'any update on the button?', 'just checking in 👀', 'per my last message 🙂', 'did my changes go out? 👀', 'client is asking again 👀', 'can you join standup? only 5 mins', 'saw a post about a React CVE. are we affected? 👀']
 const BREACHES = [
   'Security notice: your data may have been involved in an incident. We take your security seriously.',
   'Action required: reset your password (again).',
   'A vendor of a vendor was breached. You are fine. Probably.',
   'New sign-in from an unknown device. Was this you?',
+  'Critical advisory: CVSS 10.0 in your framework. The patch is out. So is the exploit.',
+  'Urgent: patch Next.js today. The patch needs a major upgrade. The major upgrade needs a sprint.',
+  'npm audit: 74 vulnerabilities (12 critical). 70 are in a dev dependency of a dev dependency.',
+  'A popular npm package was hijacked overnight. You use it. Transitively. 11 times.',
+  'Are we affected? Please reply by EOD. (The advisory is still being written.)',
 ]
 const HUDDLES = ['quick sync on the login button, 5 mins', 'can everyone see my screen?', 'hopping on to align 🙌', 'just a quick one before standup', 'pairing? you drive, I\'ll watch 👀']
 const CALLS = ['Sprint Sync · camera on please 🙂', 'you\'re presenting next', 'can you hear me? I\'m on my phone', 'Login Button Alignment (recurring)']
@@ -80,6 +85,8 @@ const PROD_ALERTS = [
   'Health check failing. The health check is also down.',
   'Alert: "something is wrong". Runbook: "investigate".',
   'Cert expires in 0 days. It sent 30 reminders to someone who left.',
+  'Auth lived in the middleware. One request header skipped the middleware.',
+  'Proof-of-concept exploit published for yesterday\'s CVE. Your patch PR: "waiting for review".',
 ]
 const LOADSHEDDING = ['Inverter beeping. Laptop at 12%.', 'Power back at 6 PM. Maybe.', 'Router died first. Of course.', 'Neighbour\'s generator just started.', 'Hotspot on. 2 bars. 300 MB left.']
 

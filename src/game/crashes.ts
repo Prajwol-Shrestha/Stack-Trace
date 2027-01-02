@@ -71,6 +71,7 @@ const MESSAGES: Record<CrashCause, [error: string, message: string][]> = {
     ['SunsetException', 'retired in 30 days. Today was day 30.'],
     ["MigrationGuideError", "the migration guide is a TODO. So was this floor."],
     ["OutdatedAnswer", "top answer, 2,400 votes, uses an API removed in 2016"],
+    ["NoSecurityPatches", "AngularJS is end of life. The CVEs keep coming. The patches don't."],
   ],
   flaky: [
     ['FlakyTestError', 'passed locally. Passed in CI. Failed under you.'],
@@ -98,6 +99,7 @@ const MESSAGES: Record<CrashCause, [error: string, message: string][]> = {
     ['SupplyChainAttack', 'one extra letter, 40 million weekly downloads'],
     ['MalwareDetected', 'the README said "totally legit". It was not.'],
     ['PostinstallScript', 'postinstall: curl | sh. You ran it. It ran you.'],
+    ["WormPropagation", "it stole your npm token, then published itself into your packages."],
   ],
   lgtm: [
     ['LGTMException', 'approved 4,012 lines without reading. So did the trapdoor.'],
@@ -377,6 +379,7 @@ const MESSAGES: Record<CrashCause, [error: string, message: string][]> = {
     ["PeerDependencyError", "is-odd depended on is-even. You depended on neither. It fell anyway."],
     ["LeftPadIncident", "one package at the bottom. The whole tree came down."],
     ["NodeModulesCollapse", "node_modules: 41 GB. It was heavier than it looked."],
+    ["TransitiveCVE", "you installed 1 package. You inherited 1,400, and their CVEs."],
   ],
   mfa: [
     ["CodeExpiredError", "482 913 was valid for 1.4 s. You were reading it."],
@@ -408,6 +411,7 @@ const MESSAGES: Record<CrashCause, [error: string, message: string][]> = {
     ["CredentialHarvestError", "verify-l0gin.co. That was a zero."],
     ["SessionHijacked", "the link was urgent. So was the fall."],
     ["SecurityTrainingOverdue", "you did the phishing training. You clicked \"Next\" 14 times."],
+    ["MaintainerPhished", "a maintainer clicked \"reset 2FA\". Their next release wasn't theirs."],
   ],
   tokenLimit: [
     ["MaxTokensExceeded", "the answer stopped mid-sentence. So did the road."],
@@ -419,6 +423,7 @@ const MESSAGES: Record<CrashCause, [error: string, message: string][]> = {
     ["SupplyChainAttack", "auto-updated to latest. latest had a new maintainer."],
     ["CompromisedPackage", "v4.2.1: published 2 min ago, 1M downloads a week"],
     ["ZeroDayError", "you stopped for one second. That was the window."],
+    ["UnpatchedFramework", "the fix shipped Tuesday. You were \"waiting for the dust to settle\"."],
   ],
 }
 
