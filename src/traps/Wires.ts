@@ -13,6 +13,9 @@ import { Trap, type TrapContext } from './Trap'
  * Variant (params.coil = -1 / 1, picked per run): it hangs high and stays there, but one tie snaps and
  * that end's loose cable lands on the road under the first (-1) or last (1) tile. Hop the end (a short
  * hop: there may be a pit right after); walk under the rest. Tell: "SNAP" and the end falling. Overrides the day's drop twist.
+ * Variant (params.kite = 1, Dashain): a cut kite's string, draped over the same poles. Manja is coated in
+ * ground glass; it hangs at head height, then "chet!" (someone's kite got cut) and it drops onto the road.
+ * It behaves like the drop twist: let it land, then jump it.
  * JSON: x, y = the first tile it spans (in the row you stand in).
  */
 export class Wires extends Trap {
@@ -28,6 +31,7 @@ export class Wires extends Trap {
   readonly hop = true
   private readonly coil: number
   private readonly width: number
+  private readonly kite: boolean
 
   constructor(ctx: TrapContext, def: TrapDef) {
     super(ctx, def)
@@ -38,7 +42,8 @@ export class Wires extends Trap {
     this.ground = (def.y + 1) * TILE
     const high = this.param(W, 'highPx')
     this.coil = Math.sign(this.param(W, 'coil'))
-    this.drop = this.param(W, 'drop') === 1 && !this.coil
+    this.kite = this.param(W, 'kite') === 1
+    this.drop = (this.param(W, 'drop') === 1 || this.kite) && !this.coil
     // Two concrete poles with crossarms, and the red danger sign every pole has (and everyone ignores).
     for (const px of [this.left - 5, this.left + width + 5]) {
       this.scene.add.rectangle(px, this.ground, 6, high + 34, 0x8a8d96).setOrigin(0.5, 1).setStrokeStyle(1, 0x55585f)
@@ -49,6 +54,17 @@ export class Wires extends Trap {
     this.scene.add.text(this.left - 5, this.ground - 96, 'खतरा⚡', { fontSize: '12px', color: '#ffffff', fontStyle: 'bold' }).setOrigin(0.5)
     // The bundle: ISP cables, each a little slack, outlined so it reads on the night days too.
     this.bundle = this.scene.add.container(this.left, this.ground - high)
+    if (this.kite) {
+      // One thin pink string with a torn kite caught in it, sagging already.
+      const g = this.scene.add.graphics()
+      const pts = Array.from({ length: 13 }, (_, k) => new Phaser.Math.Vector2((k / 12) * width, 8 * Math.sin((k / 12) * Math.PI)))
+      g.lineStyle(4, 0xffffff, 0.25).strokePoints(pts)
+      g.lineStyle(1.5, 0xff5fa2).strokePoints(pts)
+      this.bundle.add(g)
+      this.bundle.add(this.scene.add.text(width * 0.6, 4, '🪁', { fontSize: '16px' }).setOrigin(0.5, 0).setAngle(160))
+      this.bundle.y = this.ground - this.param(W, 'lowPx') - 10
+      return
+    }
     const g = this.scene.add.graphics()
     const colors = [0x1a1a22, 0x3b6fd9, 0xe0a030, 0x2f2f38, 0xcf4b3c]
     const cable = (i: number) => Array.from({ length: 13 }, (_, k) => new Phaser.Math.Vector2((k / 12) * width, i * 2.6 + (4 + i) * Math.sin((k / 12) * Math.PI)))
@@ -73,7 +89,7 @@ export class Wires extends Trap {
     const width = this.param(TRAPS.wires, 'width') * TILE
     const z = this.scene.add.zone(this.left + width / 2, cy, width - 2 * inset, h)
     this.scene.physics.add.existing(z, true)
-    this.scene.physics.add.overlap(this.player, z, () => this.ctx.crash(this.drop ? 'wiresDown' : 'wires'))
+    this.scene.physics.add.overlap(this.player, z, () => this.ctx.crash(this.kite ? 'manja' : this.drop ? 'wiresDown' : 'wires'))
   }
 
   update(): void {
@@ -91,7 +107,7 @@ export class Wires extends Trap {
     play('drop')
     const sagMs = this.param(W, 'sagMs')
     if (this.drop) {
-      this.say(this.left + TILE, this.ground - 70, 'bzzt… SNAP', '#ffe66d')
+      this.say(this.left + TILE, this.ground - 70, this.kite ? 'chet! 🪁' : 'bzzt… SNAP', this.kite ? '#ff9ac6' : '#ffe66d')
       this.scene.tweens.add({ targets: this.bundle, y: this.ground - 18, duration: sagMs, ease: 'Bounce.easeOut' })
       // Rule 17: the hitbox moves on the scene clock, the picture on the tween.
       this.scene.time.delayedCall(sagMs, () => {

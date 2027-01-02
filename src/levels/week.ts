@@ -7,6 +7,7 @@ import friday01 from './friday-01.json'
 import weekend01 from './weekend-01.json'
 import saturday01 from './saturday-01.json'
 import dashain01 from './dashain-01.json'
+import tihar01 from './tihar-01.json'
 import sprint201 from './sprint2-01.json'
 
 /** One level per day, in order. The Sprint Retro comes after the last one. */
@@ -38,8 +39,11 @@ export const SATURDAY: Day = { id: 'saturday', name: 'Sunday', blurb: 'Bonus day
 /** The third: Dashain leave, the bus home, still on call. Unlocks after Saturday. */
 export const DASHAIN: Day = { id: 'dashain', name: 'Dashain', blurb: 'Bonus day: the bus home for the festival', level: asLevel(dashain01), patch: ['Leave approved. Laptop also approved.', 'Highway: repaved last year. Landslide: this year.'] }
 
-/** The fourth: back at work the Monday after the release, with the traps the week didn't get to. */
+/** The fourth: Tihar, three weeks on. Laxmi Puja night, and the release still isn't out. Unlocks after Dashain. */
+export const TIHAR: Day = { id: 'tihar', name: 'Tihar', blurb: 'Bonus day: Laxmi Puja night, lights on every house', level: asLevel(tihar01), patch: ['Added: lights on every house. Grid: not consulted.', 'Kukur Tihar: every dog garlanded. Still chases bikes.'] }
+
+/** The fifth: back at work the Monday after the release, with the traps the week didn't get to. */
 export const SPRINT2: Day = { id: 'sprint2', name: 'Sprint 2', blurb: 'Bonus day: next Monday, the login button is live', level: asLevel(sprint201), patch: ['Released: the login button, 2px left.', 'New: users verifying their login on verify-l0gin.co.'] }
 
 /** The bonus days, in order: each unlocks when the one before it is done (the first, after the week). */
-export const BONUS: Day[] = [WEEKEND, SATURDAY, DASHAIN, SPRINT2]
+export const BONUS: Day[] = [WEEKEND, SATURDAY, DASHAIN, TIHAR, SPRINT2]

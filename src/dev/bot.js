@@ -64,6 +64,10 @@ async function play(hz) {
     if (s.traps.some((t) => t.brick?.body.enable && t.brick.x - b.right > -30 && t.brick.x - b.right < 140)) stop = true // OI!: stop
     if (b.blocked.down && s.traps.some((t) => (t.dropped && !t.landed) || t.flooding)) stop = true // kreeek: let it land and drain
     if (b.blocked.down && s.traps.some((t) => t.hold && t.holdX - b.right >= -20 && t.holdX - b.right < 24)) stop = true // splash, falling pole, live wire: wait at the line
+    // The ping: wait at the edge for the seat, step on, stand still, step off when it reaches the far side.
+    const ping = s.traps.find((t) => t.seat && b.right > t.edgeL - 40 && b.left < t.edgeR + 4)
+    if (ping?.riding) stop = !ping.readyR
+    else if (ping && b.right > ping.edgeL - 6 && b.right <= ping.edgeL + 8) stop = !ping.readyL
     // Burnout: a 0.6 s break on solid road with nothing coming; cut short if something starts coming.
     // Twists: never stand still near a FIXED tank or under a watching hard hat.
     const noStop = s.traps.some((t) => t.watching || t.chasing || (t.holdX !== undefined && b.right > t.holdX - 4 && b.right < t.holdX + 260) || (t.liveJumpAt !== undefined && Math.abs(t.liveJumpAt - b.right) < 320) || (t.fixed && !t.dropped && b.x > t.cx - 200 && b.x < t.cx + 40))
@@ -94,9 +98,10 @@ async function play(hz) {
       }
       const ov = s.level.traps.find((t) => t.type === 'overlay' && t.y === feet && b.right > t.x * 32 - 40 && b.right < t.x * 32 + 40)
       const tap = () => { key('keydown', 32); jumpHeld = 2 }
-      if (ov) { gap = false; if (b.right >= ov.x * 32 + 10) tap() } // walk to the edge, tap under the overlay
+      if (ping) { /* no jumping: walk on, walk off */ }
+      else if (ov) { gap = false; if (b.right >= ov.x * 32 + 10) tap() } // walk to the edge, tap under the overlay
       else if (merge) { if (b.right >= merge.badX * 32 - 4 && b.right < merge.badX * 32 + 6) tap() }
-      else if ((!stop || bus) && !bar && !s.player.jumpLocked && (gap || wall || stairs || bus || bots || room || tank || down || loop || late || trap(['cow', 'coffee', 'legacy', 'freeze', 'popRebar', 'khasi', 'newModel', 'dependencyHell', 'chair'], -1))) {
+      else if ((!stop || bus) && !bar && !s.player.jumpLocked && (gap || wall || stairs || bus || bots || room || tank || down || loop || late || trap(['cow', 'coffee', 'legacy', 'freeze', 'popRebar', 'khasi', 'newModel', 'dependencyHell', 'chair', 'deusi'], -1))) {
         key('keydown', 32)
         // A loose cable end, or the npm bridge's one failed plank (the planks after it are still installing): a short hop.
         const npmHop = gap && s.traps.some((t) => t.def?.type === 'npmInstall' && cx >= t.from && cx < t.end && t.platforms.some((p) => p.live && p.x0 === cx + 1))

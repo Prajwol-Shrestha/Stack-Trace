@@ -274,6 +274,7 @@ export const TRAPS = {
   },
   outage: {
     darkMs: 1300, // pitch black: you jump the gap from memory
+    diyo: 0, // 1 = Laxmi Puja: oil lamps on the road around the gap burn through the dark
   },
   quickCall: {
     showMs: 1400, // the call screen covers the middle this long (the game keeps running)
@@ -334,6 +335,7 @@ export const TRAPS = {
     coilRangePx: 210, // how far from the spot it lands you are when it snaps
     coilMinPx: 110, // closer than this: it holds (no time to see it land)
     coilFallMs: 250,
+    kite: 0, // 1 = Dashain: a cut kite's string instead of cables; behaves like drop
   },
   liveWire: {
     pivotPx: 110, // the snapped cable hangs from this high on its pole...
@@ -501,6 +503,55 @@ export const TRAPS = {
     hopMs: 260, // the hop; its hitbox lands when the hop does
     minPx: 140, // closer than this when you land near it: no room to hop in front of you, it stays put
     bleatRangePx: 360, // "myaa" from this far: the tell
+  },
+  ping: {
+    width: 8, // tiles of pit under the swing: twice what anyone can jump
+    seatPx: 64, // the plank
+    amplitudeDeg: 35, // out at each end the seat is level with the road, against the edge; it dips about a tile in the middle
+    periodMs: 3200, // edge to edge and back
+    readyPx: 5, // the seat this close to an edge counts as there (read by the bot)
+    pitMarginPx: 8, // the pit's crash band starts this far below the lowest point of the swing
+  },
+  // Sprint 2
+  police: {
+    rangePx: 200, // the whistle, when you're this far short of the stop line (on the ground)
+    minPx: 100, // armed only from further back than this: a landing right at the line gets no bus
+    turnPx: 48, // the bus turns off into the gully this far past the line: stopped at the line, it never reaches you
+    spawnPx: 500, // it comes from this far past the turn...
+    speed: 360, // ...this fast (px/s): keep walking and you meet it before it turns
+  },
+  jatra: {
+    ditch: 2, // tiles of Melamchi pipe ditch, one tile deep
+    widthTiles: 3, // the chariot
+    heightTiles: 5, // far over any jump
+    gapTiles: 6, // parked this far past the ditch
+    clearPx: 4, // its hitbox stops this far above the road: down in the ditch you're under it
+    rangePx: 200, // the crowd starts pulling when you're this close to the ditch (on the ground)
+    speed: 100, // px/s: from the trigger you reach the ditch a second before it does
+    goneBehindPx: 700, // gone this far past the ditch
+  },
+  // Tihar
+  kukur: {
+    growlRangePx: 240, // "grrr…" when you're this far from it (on the ground, from the left)
+    minPx: 170, // landing closer than this: no time to see it wake, it sleeps on
+    biteRangePx: 100, // still coming when you're this close after the growl: it goes for you
+    stillMs: 600, // stand still this long after the growl and it goes back to sleep
+    waitPx: 150, // where to stop (read by the bot): inside the growl, short of the bite
+  },
+  deusi: {
+    rangePx: 260, // "deusi re!" from this far: the tell
+    holdMs: 3200, // walk into them: they sing this long, then you've paid
+    verses: 3,
+  },
+  patake: {
+    width: 6, // tiles of string: too long to jump
+    lightRangePx: 220, // the far end is lit when you're this close to the start (on the ground, from the left)
+    minPx: 40, // closer than that (landing from the last trap): nobody lights it
+    tilesPerSec: 4, // the bangs run back along the string this fast
+    pauseMs: 900, // halfway it smoulders this long, then goes again
+    blastPx: 20, // px either side of the bang that kill
+    blastHeightPx: 44, // and this high: a full jump over the bang clears it
+    waitPx: 64, // where to wait (read by the bot)
   },
   bridge: {
     width: 18, // planks

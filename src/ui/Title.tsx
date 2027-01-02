@@ -127,7 +127,7 @@ export function Title({ week, onPlay, onNewWeek, onRetro }: { week: WeekProgress
               {week.done &&
                 BONUS.map(
                   (d, i) =>
-                    (i === 0 || week.days[BONUS[i - 1].id]) && (
+                    (i === 0 || week.days[BONUS[i - 1].id] || week.days[d.id]) && (
                       <button key={d.id} onClick={() => onPlay(WEEK.length + i)} title={d.blurb}>
                         {week.days[d.id] ? '✓ ' : '★ '}
                         {d.name}

@@ -75,6 +75,7 @@ export function makeArt(scene: Phaser.Scene): void {
   paint(scene, 'bg-trek', W, TREK_LAYER.h, trek)
   paint(scene, 'bg-wedding', W, WEDDING_LAYER.h, wedding)
   paint(scene, 'bg-highway', W, HIGHWAY_LAYER.h, highway)
+  paint(scene, 'bg-tihar', W, TIHAR_LAYER.h, tihar)
 }
 
 /** Thursday's near layer: the office, after hours. */
@@ -87,6 +88,8 @@ export const COWORK_LAYER = { key: 'bg-cowork', y: 280, h: 200, factor: 0.6 } as
 export const WEDDING_LAYER = { key: 'bg-wedding', y: 290, h: 190, factor: 0.6 } as const
 /** Dashain's near layer: the highway out of the valley. */
 export const HIGHWAY_LAYER = { key: 'bg-highway', y: 280, h: 200, factor: 0.6 } as const
+/** Tihar's near layer: a lane of houses, every one lit. */
+export const TIHAR_LAYER = { key: 'bg-tihar', y: 250, h: 230, factor: 0.6 } as const
 
 function paint(scene: Phaser.Scene, key: string, w: number, h: number, draw: (c: CanvasRenderingContext2D, w: number, h: number) => void) {
   const tex = scene.textures.createCanvas(key, w, h)
@@ -910,5 +913,53 @@ function highway(c: CanvasRenderingContext2D, w: number, h: number) {
     c.strokeStyle = '#ffffff88'
     c.lineWidth = 1
     c.beginPath(); c.moveTo(kx, ky + 12); c.quadraticCurveTo(kx + 30, ky + 80, kx - 20, h - 60); c.stroke()
+  }
+}
+
+/**
+ * A Kathmandu lane on Laxmi Puja night: narrow four- and five-storey houses shoulder to shoulder, rebar
+ * on the roofs, a water tank on every one, and strings of lights hung from the parapet all the way down the
+ * front. A marigold garland over each door, a rangoli on the step and a diyo either side of it (for Laxmi
+ * to find the way in). Tiles horizontally: nothing crosses the edges.
+ */
+function tihar(c: CanvasRenderingContext2D, w: number, h: number) {
+  const r = seeded(77)
+  const walls = ['#c9a27e', '#d8c3a5', '#b98a6a', '#e3d6c0', '#c7b08a', '#a8826a']
+  const lights = ['#ffd24d', '#ff6b6b', '#7fd1ff', '#8aff8a', '#ff9ad5']
+  let x = 6
+  while (x < w - 60) {
+    const bw = 70 + Math.floor(r() * 50)
+    if (x + bw > w - 6) break
+    const floors = 4 + Math.floor(r() * 2)
+    const bh = floors * 38 + 14
+    const top = h - bh
+    c.fillStyle = walls[Math.floor(r() * walls.length)]
+    c.fillRect(x, top, bw, bh)
+    c.fillStyle = 'rgba(0,0,0,0.18)'
+    c.fillRect(x, top, bw, 6) // the parapet
+    // Rebar for the next floor, and the black water tank.
+    c.strokeStyle = '#6b5a4a'
+    c.lineWidth = 1
+    for (let i = 8; i < bw - 4; i += 12) { c.beginPath(); c.moveTo(x + i, top); c.lineTo(x + i, top - 12); c.stroke() }
+    c.fillStyle = '#1d1d24'
+    c.fillRect(x + bw - 28, top - 20, 20, 20)
+    // Windows, every one lit.
+    for (let f = 0; f < floors - 1; f++) for (let i = 0; i < Math.floor((bw - 12) / 24); i++) {
+      c.fillStyle = r() < 0.85 ? '#ffd98a' : '#5a4a3a'
+      c.fillRect(x + 10 + i * 24, top + 16 + f * 38, 12, 18)
+    }
+    // The door: a marigold garland over it, a rangoli on the step, a diyo either side.
+    const dx = x + bw / 2 - 9
+    c.fillStyle = '#5a3a2a'
+    c.fillRect(dx, h - 30, 18, 30)
+    for (let k = 0; k < 7; k++) { c.fillStyle = k % 2 ? '#f2a516' : '#f26b16'; c.beginPath(); c.arc(dx - 2 + k * 3.6, h - 32 + Math.sin((k / 6) * Math.PI) * 4, 2.4, 0, Math.PI * 2); c.fill() }
+    for (const [i, col] of [[9, '#d92b6b'], [6, '#f2a516'], [3, '#3fa45b']] as const) { c.fillStyle = col; c.beginPath(); c.ellipse(dx + 9, h - 2, i * 1.6, i * 0.5, 0, 0, Math.PI * 2); c.fill() }
+    for (const px of [dx - 8, dx + 26]) { c.fillStyle = '#b5651d'; c.fillRect(px - 3, h - 4, 6, 3); c.fillStyle = '#ffc94d'; c.fillRect(px - 1, h - 9, 2, 5) }
+    // Light strings, parapet to the ground floor.
+    for (let sx = x + 4; sx < x + bw - 2; sx += 7) {
+      const len = bh - 40 - Math.floor(r() * 30)
+      for (let y = top + 6; y < top + len; y += 6) { c.fillStyle = lights[Math.floor(r() * lights.length)]; c.fillRect(sx, y, 2, 2) }
+    }
+    x += bw + 2 + Math.floor(r() * 6)
   }
 }

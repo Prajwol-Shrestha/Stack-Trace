@@ -90,6 +90,12 @@ A day is hand-built set pieces plus **slots**: stretches of flat road that get o
 | `relative` | An aunty beside the road, right before a 2-tile pothole: stop at its edge and she has you |
 | `khasi` | A Dashain goat beside the road near the far end hops in front of you |
 | `landslide` | A पहिरो sign at the start; rocks come down at the far end and roll at you |
+| `police` | A traffic officer at a junction: stop at the line when he whistles |
+| `jatra` | A one-tile-deep ditch near the start, the chariot parked at the far end: drop in, let it pass |
+| `ping` | An 8-tile pit with the linge ping over it: ride the seat across |
+| `kukur` | A garlanded dog asleep beside the road near the far end: stop when it growls |
+| `deusi` | Deusi-bhailo singers in the road: jump them, or they hold you till you pay |
+| `patake` | A 6-tile ladi lit from the far end: wait till it's all gone off |
 | `phishing` | A 3-tile pothole covered by an "urgent" link: step on it and it drops |
 | `autocomplete` | A 3-tile pothole under grey suggested road reading `// TODO: handle null`: a ghost |
 | `autocompleteReal` | The same suggestion reading `return shortcut()`: it holds |
@@ -148,6 +154,7 @@ load-shedding and the merge-conflict doors. Friday gets all of them
 | `wires` | A bundle of ISP cables between two poles sags to just over your head as you walk up | The bundle, then "bzzt" | Walk under. Any jump, even a tap, touches it |
 | `brick` | A worker on bamboo scaffolding shouts and drops a brick aimed at where you'll be | The scaffolding, then "OI!" | Stop when he shouts; it lands in front of you |
 | `offByOne` | A 1-tile gap numbered "0" and `for (i = 0; i <= 1; i++)`; the next tile (index 1) looks like road and caves | The faint "1" on that tile | A full jump from the edge; a hop lands on index 1 |
+| `manja` | Dashain: a cut kite's string hanging at head height; "chet!" and it drops to the road (the wires' drop twist, `kite: 1`) | The kite in it, then "chet!" | Let it land, then jump it |
 | `wrongMark` | "PIPE" is sprayed one tile early, on solid road; the 3 unmarked tiles after it cave | The mark (in the wrong place) | A full jump from the mark, not a hop over it |
 
 ### Twists: same trap, another day
@@ -235,6 +242,12 @@ Traps are listed in the level's `traps` array. Each one is built from its defini
 | `baja` | Tile the first player stands in, standing on the row below; they march left | Yes: "dhum dhum", then they march | `warnMs` 700, `speed` 140, `count` 3, `spacing` 26 | The drum, then the band, shoulder to shoulder. Jump it |
 | `relative` | Tile she stands in, beside the road (not solid) | No: being near her | `waveRangePx` 260, `rangePx` 110, `stillMs` 350 | "👋 babu! ke cha?", then 👀. Stop within `rangePx` and it's salary and marriage questions. Keep moving |
 | `khasi` | Tile it lands in, standing on the row below (it waits a tile right, beside the road) | No: you within `rangePx`, on the ground, coming from the left | `rangePx` 200, `minPx` 140, `hopMs` 260, `bleatRangePx` 360 | "myaaa", then the hop. Solid once it lands; touch it and it butts |
+| `police` | The stop line's tile (the row you stand in) | No: you within `rangePx` of the line, on the ground | `rangePx` 200, `minPx` 100, `turnPx` 48, `spawnPx` 500, `speed` 360 | "tweeeet! ✋", then a bus from ahead that turns off `turnPx` past the line. Stop at the line; "👉 jaau!" when it's gone |
+| `jatra` | First ditch tile, on the road row (`ditch` tiles empty, solid floor below) | No: you within `rangePx` of the ditch, on the ground | `ditch` 2, `widthTiles` 3, `heightTiles` 5, `gapTiles` 6, `clearPx` 4, `rangePx` 200, `speed` 100 | The parked chariot, then "ho! ho!". Too tall to jump; its hitbox stops `clearPx` above the road, so the ditch is cover |
+| `ping` | First tile of the pit, on the road row (`width` empty, pit below) | No | `width` 8, `seatPx` 64, `amplitudeDeg` 35, `periodMs` 3200 | The swing; its seat comes level with the road at each edge. Walk on, stand still, walk off |
+| `kukur` | The tile it lies in, beside the road (not solid) | No: you within `growlRangePx`, on the ground, from the left | `growlRangePx` 240, `minPx` 170, `biteRangePx` 100, `stillMs` 600, `waitPx` 150 | "grrr…". Stop and stand still `stillMs` and it sleeps; still coming inside `biteRangePx` and it bites |
+| `deusi` | First of the 2 tiles they stand in | No: walking into them | `rangePx` 260, `holdMs` 3200, `verses` 3 | "deusi re! 🥁". Harmless: they hold you `holdMs`, then let you through. Jump them |
+| `patake` | First tile of the string (the row you stand in) | No: you within `lightRangePx` of it | `width` 6, `tilesPerSec` 4, `pauseMs` 900, `blastPx` 20, `blastHeightPx` 44, `waitPx` 64 | "tsss…" at the far end; the bangs run at you, smoulder halfway, go again. Wait short of it |
 | `landslide` | The sign's tile; rocks come down `width` tiles further on | Yes: pebbles, then rocks | `width` 12, `warnMs` 600, `rockMs` 1400, `speed` 170, `minPx` 160, `rangePx` 700 | The sign, the scar on the hill, "krrr…". Uneven beat; stops once you're past |
 | `phishing` | First tile of the link, on the road row (cells empty, pit below) | No: stepping on it | `width` 3, `delayMs` 120 | "📧 URGENT: verify your account"; the link reads `verify-l0gin.co`, with a zero |
 | `tokenLimit` | First tile of the bridge, on the road row (cells empty, pit below) | No: your first step on it | `width` 12, `limitMs` 3000, `maxTokens` 4096 | The counter: "generating… n / 4,096 tokens". At the limit, "…" and it drops |
@@ -266,7 +279,7 @@ Traps are listed in the level's `traps` array. Each one is built from its defini
 | `freeze` | Tile it lands in, standing on the row below | Yes: it falls (lands before you arrive) | `fallPx` 260, `fallMs` 350 | Its shadow on the road |
 | `noSignal` | First column of the stretch (row: where its sign goes) | No: being in it | `width` 26, `graceMs` 6000 | "📶 ✗ no signal ahead"; inside, the page escalates P2 → P1 → manager → VP |
 | `approve` | First tile of the trapdoor, **on the road row** (cells empty, pit below) | No: standing on it | `width` 3, `delayMs` 120, `wallX/wallY/wallW/wallH` (the diff to paint on a wall) | A big green "✓ Approve" in front of a wall of diff |
-| `outage` | Tile where it goes dark, on the road row (the gap is 2 tiles on) | No: walking up to it | `darkMs` 1300 | The load-shedding schedule board ("today: 4–6 PM") |
+| `outage` | Tile where it goes dark, on the road row (the gap is 2 tiles on) | No: walking up to it | `darkMs` 1300, `diyo` 0 (1 = Tihar: oil lamps on the road burn through the dark, none over the gap) | The load-shedding schedule board ("today: 4–6 PM") |
 | `quickCall` | First tile of the 2-tile gap, on the road row | No: jumping near it | `showMs` 1400 | "PM is typing…" |
 | `autocorrect` | Where it triggers (the row you stand in) | No: passing it | `tellMs`, `swapMs` 2000 | The keyboard-layout popup |
 | `npmInstall` | First plank tile, on the road row; the pit is in the tiles | Yes: where it starts installing | `count` planks (one fails, seeded), `buildMs`, `slowMs`, `auditMs` | The install progress text; ✗ over the failed plank |
@@ -277,7 +290,7 @@ Traps are listed in the level's `traps` array. Each one is built from its defini
 | `formatOnSave` | First tile of the pit, on the road row (pit in the tiles) | No: every jump near it | `pit` 10, `width` 2, `firstAt` 2, `secondAt` 6, `shiftTiles` 1, `shiftMs` 120 | "⚙ format on save" |
 | `gitRebase` | First tile of the pit, on the road row (pit in the tiles) | Yes: the rebase starts | `pit` 10, `width` 2, `stepMs` 550, `moveMs` 150; layouts in `REBASE_LAYOUTS` | "$ git rebase -i main", then "Rebasing (n/4)…" |
 
-A level's `look` is `"dusk"` (default), `"monsoon"` (grey sky, rain), `"night"` (the office after hours), `"blackout"` (power cut: dark except a warm glow around you), `"trek"` (clear morning on a trail above the valley), `"wedding"` (a party palace lit up on a Saturday evening), `"highway"` (the road out of the valley at Dashain: terraces, the river, kites) or `"cowork"` (clear day, co-working space, framework graveyard). `interruptions` adds a day's own interruptions to everyone's: `["rateLimit"]` (Wednesday's 429: no jumping for a moment, only with flat road ahead) `["twoFactor"]` (Thursday's 2FA codes: a harmless toast) and `["prodAlert"]` (the pager, Friday and the Weekend: a red flash and a toast). `noInterruptions` drops everyone's, e.g. `["powerCut"]` when the power is already off.
+A level's `look` is `"dusk"` (default), `"monsoon"` (grey sky, rain), `"night"` (the office after hours), `"blackout"` (power cut: dark except a warm glow around you), `"trek"` (clear morning on a trail above the valley), `"wedding"` (a party palace lit up on a Saturday evening), `"highway"` (the road out of the valley at Dashain: terraces, the river, kites), `"tihar"` (Laxmi Puja night: a lane of houses strung with lights) or `"cowork"` (clear day, co-working space, framework graveyard). `interruptions` adds a day's own interruptions to everyone's: `["rateLimit"]` (Wednesday's 429: no jumping for a moment, only with flat road ahead) `["twoFactor"]` (Thursday's 2FA codes: a harmless toast) and `["prodAlert"]` (the pager, Friday and the Weekend: a red flash and a toast). `noInterruptions` drops everyone's, e.g. `["powerCut"]` when the power is already off.
 
 ## Adding a trap type
 

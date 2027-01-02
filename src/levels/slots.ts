@@ -106,6 +106,19 @@ const STAMPS: Record<string, Stamp> = {
   khasi: { traps: (x, y) => [{ type: 'khasi', x: x + 10, y: y - 1 }] },
   // A short landslide stretch: sign at the start, rocks come down at the far end.
   landslide: { traps: (x, y) => [{ type: 'landslide', x: x + 2, y: y - 1, trigger: [x + 3, 0, 1, 99], params: { width: 12 } }] },
+  // The swing over an 8-tile pit; road after it to walk off onto.
+  ping: { tiles: hole(4, 8), traps: (x, y) => [{ type: 'ping', x: x + 4, y }] },
+  // Sprint 2, later
+  // The stop line near the middle; the bus comes from past the slot and turns off just after the line.
+  police: { traps: (x, y) => [{ type: 'police', x: x + 8, y: y - 1 }] },
+  // The ditch (one tile deep) near the start; the chariot parked at the slot's far end.
+  jatra: { tiles: [[4, 0, '.'], [5, 0, '.']], traps: (x, y) => [{ type: 'jatra', x: x + 4, y, params: { gapTiles: 7 } }] },
+  // Tihar
+  // The dog sleeps beside the road near the far end: room to stop between the growl and the bite.
+  kukur: { traps: (x, y) => [{ type: 'kukur', x: x + 11, y: y - 1 }] },
+  deusi: { traps: (x, y) => [{ type: 'deusi', x: x + 8, y: y - 1 }] },
+  // Six tiles of ladi, lit from the far end; room to wait short of it.
+  patake: { traps: (x, y) => [{ type: 'patake', x: x + 8, y: y - 1 }] },
   typosquat: {
     tiles: [...hole(4, 8), ...[5, 6, 7, 8, 9, 10].map((dx): [number, number, string] => [dx, -2, '#'])],
     traps: (x, y) => [{ type: 'typosquat', x: x + 4, y }],
@@ -127,6 +140,8 @@ const AMBUSHES: Record<string, Stamp> = {
   // Against the hoppers: cables that sag to just over your head (walk under), a brick aimed at where you're going (stop).
   wires: { traps: (x, y) => [{ type: 'wires', x: x + 1, y: y - 1 }] },
   wiresCoil: { traps: (x, y) => [{ type: 'wires', x: x + 1, y: y - 1, params: { coil: -1 } }] },
+  // Dashain: a cut kite's string over the road; it drops when you come. Jump it once it's down.
+  manja: { traps: (x, y) => [{ type: 'wires', x: x + 1, y: y - 1, params: { kite: 1, drop: 1 } }] },
   wiresCoilFar: { traps: (x, y) => [{ type: 'wires', x: x + 1, y: y - 1, params: { coil: 1 } }] },
   // Its foot at the spot's start; it falls along the spot.
   pole: { traps: (x, y) => [{ type: 'pole', x, y: y - 1 }] },
@@ -144,7 +159,7 @@ const AMBUSHES: Record<string, Stamp> = {
  * Slot contents that leave the slot's first AMBUSH_WIDTH tiles (and 2 more) alone: their run-up gets an
  * ambush too, so the calm road before a trap is a trap.
  */
-const ROOMY = new Set(['pothole', 'repaved', 'rebar', 'techDebt', 'cow', 'angryCow', 'standCow', 'calfCow', 'puddle', 'shallowPuddle', 'coffee', 'hallucination', 'legacy', 'khasi'])
+const ROOMY = new Set(['pothole', 'repaved', 'rebar', 'techDebt', 'cow', 'angryCow', 'standCow', 'calfCow', 'puddle', 'shallowPuddle', 'coffee', 'hallucination', 'legacy', 'khasi', 'deusi'])
 
 /**
  * Which content goes in which slot. Every pool item appears at least once (if there are enough slots),

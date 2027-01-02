@@ -1,6 +1,6 @@
 // Death messages, written as stack traces. Each cause has a few so repeat crashes stay funny.
 
-export type CrashCause = 'pit' | 'rebar' | 'knees' | 'microbus' | 'cow' | 'puddle' | 'hallucination' | 'deprecated' | 'flaky' | 'bots' | 'legacy' | 'typosquat' | 'lgtm' | 'progress' | 'prodDown' | 'friday' | 'monkey' | 'bridge' | 'womm' | 'popup' | 'freeze' | 'escalated' | 'dns' | 'sinkhole' | 'overlay' | 'tank' | 'wires' | 'brick' | 'wiresDown' | 'tankFixed' | 'brickAimed' | 'offByOne' | 'loop' | 'format' | 'rebase' | 'ticket' | 'burnout' | 'outage' | 'quickCall' | 'npm' | 'merge' | 'restart' | 'splash' | 'puddleSpread' | 'cowStand' | 'cowMoves' | 'cowCalf' | 'wiresCoil' | 'liveWire' | 'pole' | 'ransomware' | 'fridaySpread' | 'baja' | 'relative' | 'landslide' | 'khasi' | 'phishing' | 'tokenLimit' | 'autocomplete' | 'vibeBridge' | 'newModel' | 'dependencyHell' | 'mfa' | 'giftCards' | 'backPain' | 'migration' | 'rewrite'
+export type CrashCause = 'pit' | 'rebar' | 'knees' | 'microbus' | 'cow' | 'puddle' | 'hallucination' | 'deprecated' | 'flaky' | 'bots' | 'legacy' | 'typosquat' | 'lgtm' | 'progress' | 'prodDown' | 'friday' | 'monkey' | 'bridge' | 'womm' | 'popup' | 'freeze' | 'escalated' | 'dns' | 'sinkhole' | 'overlay' | 'tank' | 'wires' | 'brick' | 'wiresDown' | 'tankFixed' | 'brickAimed' | 'offByOne' | 'loop' | 'format' | 'rebase' | 'ticket' | 'burnout' | 'outage' | 'quickCall' | 'npm' | 'merge' | 'restart' | 'splash' | 'puddleSpread' | 'cowStand' | 'cowMoves' | 'cowCalf' | 'wiresCoil' | 'liveWire' | 'pole' | 'ransomware' | 'fridaySpread' | 'baja' | 'relative' | 'landslide' | 'khasi' | 'phishing' | 'tokenLimit' | 'autocomplete' | 'vibeBridge' | 'newModel' | 'dependencyHell' | 'mfa' | 'giftCards' | 'backPain' | 'migration' | 'rewrite' | 'ping' | 'manja' | 'kukur' | 'patake' | 'police' | 'jatra'
 
 const MESSAGES: Record<CrashCause, [error: string, message: string][]> = {
   pit: [
@@ -355,6 +355,36 @@ const MESSAGES: Record<CrashCause, [error: string, message: string][]> = {
     ["MonsoonDebt", "the hill had been loose since the monsoon. Nobody filed a ticket."],
     ["ETAExceeded", "home in 5 hours, said the conductor. It has been 11."],
   ],
+  ping: [
+    ["TimingError", "stepped onto the ping. The ping was on the other side."],
+    ["AsyncAwaitMissing", "you didn't await the swing. It didn't await you."],
+    ["RaceCondition", "you and the seat both went for the edge. Only one arrived."],
+  ],
+  manja: [
+    ["GlassCoatedError", "manja: cotton, glue and ground glass. It won the kite fight. Then you."],
+    ["ChetException", "someone shouted chet! It was about you, in the end."],
+    ["KiteSeasonWarning", "a cut kite's string, lying on the road. Like every Dashain."],
+  ],
+  police: [
+    ["SignalIgnoredError", "the whistle was for you. The wave was for the microbus."],
+    ["PriorityInversion", "a raised hand outranks your deadline. So does a microbus."],
+    ["ManualOverride", "the traffic light has been broken since 2018. He is the traffic light."],
+  ],
+  jatra: [
+    ["RathYatraError", "the rain god's chariot does not yield. Four hundred people on the rope agree."],
+    ["StillRunningJob", "it was scheduled to move 'today (maybe)'. Today was the maybe."],
+    ["BlockingCallError", "a tower of branches on wheels. You tried to go around it. There is no around."],
+  ],
+  kukur: [
+    ["KukurTiharError", "it's their day. You didn't stop for it."],
+    ["AnkleNotFoundError", "the garlanded dog growled. You kept walking."],
+    ["RespectException", "garland, tika, sel roti, and then you, running at it."],
+  ],
+  patake: [
+    ["LadiOverflow", "the string stopped. It always goes again."],
+    ["EarlyReturn", "you checked if it was done. It was not done."],
+    ["FireworksError", "a 1,000-cracker ladi, and you counted to 600."],
+  ],
   khasi: [
     ["KarmaError", "the Dashain khasi got you first."],
     ["UnboundedGoat", "tied up \"properly\". It was not tied up properly."],
@@ -449,6 +479,12 @@ export const HINTS: Partial<Record<CrashCause, string>> = {
   baja: '"dhum dhum" and the band marches at you. It won\'t stop: jump it.',
   relative: 'She waved. Stop anywhere near her and she asks about your salary. Keep moving past.',
   landslide: 'Past the पहिरो sign the rocks roll at you on an uneven beat. Jump each one, not the rhythm.',
+  ping: 'Walk onto the ping when its seat touches your edge, stand still on it, walk off when it touches the far side.',
+  manja: 'A kite string at head height drops when someone shouts chet!. Let it land, then jump it.',
+  police: 'Whistle and ✋: stop at the white line. The bus he waves through turns off before it reaches you.',
+  jatra: 'The chariot is too tall to jump. Drop into the Melamchi ditch and let it roll over you.',
+  kukur: 'The garlanded dog growls: stop. Stand still a moment and it goes back to sleep.',
+  patake: 'The bangs run along the string at you, and it pauses halfway. Wait till it\'s all smoke.',
   khasi: 'The goat beside the road bleats, then hops in front of you. Jump it once it lands.',
   autocomplete: 'Grey suggested road: read the suggestion. A // TODO means nothing is there. return shortcut() holds.',
   vibeBridge: 'The planks fall behind you once you step on, and the last one is missing (the 🐛). Keep running, jump the end.',

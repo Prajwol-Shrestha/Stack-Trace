@@ -13,6 +13,12 @@ import { Baja } from './Baja'
 import { Relative } from './Relative'
 import { Landslide } from './Landslide'
 import { Khasi } from './Khasi'
+import { Ping } from './Ping'
+import { Kukur } from './Kukur'
+import { Deusi } from './Deusi'
+import { Patake } from './Patake'
+import { Police } from './Police'
+import { Jatra } from './Jatra'
 import { Phishing } from './Phishing'
 import { Autocomplete } from './Autocomplete'
 import { VibeBridge } from './VibeBridge'
@@ -105,6 +111,11 @@ const TRAP_TYPES = {
   // Dashain
   landslide: Landslide,
   khasi: Khasi,
+  ping: Ping,
+  // Tihar
+  kukur: Kukur,
+  deusi: Deusi,
+  patake: Patake,
   // Wednesday, later
   autocomplete: Autocomplete,
   vibeBridge: VibeBridge,
@@ -123,6 +134,8 @@ const TRAP_TYPES = {
   // Sprint 2
   phishing: Phishing,
   tokenLimit: TokenLimit,
+  police: Police,
+  jatra: Jatra,
   // Ambushes
   sinkhole: Sinkhole,
   popRebar: PopRebar,

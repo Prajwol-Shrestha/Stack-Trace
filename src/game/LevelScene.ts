@@ -10,7 +10,7 @@ import { rollLevel } from '../levels/slots'
 import { newSeed } from '../systems/random'
 import { createTrap } from '../traps'
 import type { Trap } from '../traps/Trap'
-import { BELLY_STAGES, COWORK_LAYER, LAYERS, OFFICE_LAYER, PALETTE, TREK_LAYER, WEDDING_LAYER, HIGHWAY_LAYER, makeArt } from './art'
+import { BELLY_STAGES, COWORK_LAYER, LAYERS, OFFICE_LAYER, PALETTE, TREK_LAYER, WEDDING_LAYER, HIGHWAY_LAYER, TIHAR_LAYER, makeArt } from './art'
 import { HINTS, stackTrace, triage, type CrashCause } from './crashes'
 import { emit } from './events'
 import { Interruptions } from './interruptions'
@@ -295,6 +295,7 @@ const LOOKS: Record<NonNullable<LevelData['look']>, { sky: string; tint?: number
   trek: { sky: 'bg-sky-trek', near: TREK_LAYER },
   wedding: { sky: 'bg-sky-night', tint: NIGHT.tint, near: WEDDING_LAYER },
   highway: { sky: 'bg-sky-trek', near: HIGHWAY_LAYER },
+  tihar: { sky: 'bg-sky-night', tint: NIGHT.tint, near: TIHAR_LAYER },
 }
 
 /** Crashes stand in for years at a desk: the developer's belly grows with them. */
