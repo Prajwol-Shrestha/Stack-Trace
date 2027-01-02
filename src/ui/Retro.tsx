@@ -61,7 +61,7 @@ export function Retro({ week, onExit, onWeekend }: { week: WeekProgress; onExit:
 
         <footer className="pr-actions">
           <button onClick={onWeekend} autoFocus>
-            Weekend (bonus): you're on call ▶
+            Saturday (bonus): you're on call ▶
           </button>
           <button onClick={onExit}>
             Back to title <kbd>Esc</kbd>

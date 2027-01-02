@@ -90,7 +90,6 @@ export const INTERRUPTIONS = {
   cookieHeadroom: 64, // px from your feet to the banner: walk under it, bonk on a jump
   powerCutMs: 3000,
   huddleCostMs: 10000, // accepting the huddle: added to your time
-  standupMs: 15000, // daily standup: the game stops, the clock doesn't
   ringGapMs: 2200, // the call rings (buzz, then tune) this often
   rateLimitMs: 2500, // Wednesday: 429, no jumping for this long (after the tell)
   rateLimitCalmTiles: 12, // flat road ahead it needs before it fires: room to stop

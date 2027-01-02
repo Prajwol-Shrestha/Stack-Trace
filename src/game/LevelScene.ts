@@ -230,12 +230,6 @@ export class LevelScene extends Phaser.Scene {
     this.scene.resume()
   }
 
-  /** Called from React when the standup's countdown ends (the scene was paused for it). The clock ran on. */
-  endStandup(): void {
-    if (!this.interruptions.endStandup()) return
-    this.scene.resume()
-  }
-
   private crash(cause: CrashCause): void {
     if (this.frozen) return
     this.frozen = true

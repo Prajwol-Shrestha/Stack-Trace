@@ -1050,7 +1050,7 @@ html { -webkit-text-size-adjust: 100%; }
 @keyframes burnout-pulse { to { border-color: rgb(255 107 94 / 1); box-shadow: 0 0 12px rgb(255 94 77 / 0.5); } }
 @media (prefers-reduced-motion: reduce) { .hud-burnout { animation: none; } }
 
-.quick-call, .standup {
+.quick-call {
   position: absolute;
   left: 50%;
   top: 50%;
@@ -1070,9 +1070,7 @@ html { -webkit-text-size-adjust: 100%; }
   animation: toast-in 0.12s ease-out;
 }
 .quick-call { min-height: 55%; justify-content: center; }
-.quick-call small, .standup small { opacity: 0.7; }
-.standup { background: #1f1d3a; border-color: #8b8cf0; }
-.standup b { font-size: 1.3em; font-variant-numeric: tabular-nums; }
+.quick-call small { opacity: 0.7; }
 
 /* Calm mode (the shake toggle, off by default with prefers-reduced-motion): no flashes either. */
 .hud.calm .hud-flash, .hud.calm .huddle-flash { display: none; }

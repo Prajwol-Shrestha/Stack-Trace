@@ -21,10 +21,10 @@ Phaser to React goes through `game.events`, typed in `game/events.ts`:
 | `crash` | `{ trace, crashes, hint? }` | HUD stack-trace card (the hint only on your first crash to that cause) |
 | `checkpoint` | `{ index, failed? }` | HUD "committed" toast (`failed`: the disk-full checkpoint) |
 | `belly` | `{ stage }` | HUD belly note |
-| `interrupt` | `{ kind, text, title?, costMs? }` | Toasts, calls, the standup, the quick call |
+| `interrupt` | `{ kind, text, title?, costMs? }` | Toasts, calls, the quick call |
 | `complete` | `{ levelId, seed, crashes, timeMs, best }` | Results screen |
 
-React to Phaser is a direct method call on the scene, such as `restartRun()`, `answerHuddle()` or `endStandup()`.
+React to Phaser is a direct method call on the scene, such as `restartRun()`, or `answerHuddle()`.
 
 ## The level scene
 

@@ -29,11 +29,11 @@ export const WEEK: Day[] = [
   { id: 'friday', name: 'Friday', level: asLevel(friday01), patch: ['Deploy freeze lifted for \'one small change\'.', 'Rollback plan: hope.'] },
 ]
 
-/** The bonus day: not part of the week (the retro doesn't wait for it). Unlocks after the retro. */
-export const WEEKEND: Day = { id: 'weekend', name: 'Weekend', blurb: 'Bonus day: on call on a mountain trail', level: asLevel(weekend01), patch: ['Added: on-call rotation. You are the rotation.', 'Signal: 1 bar, on the ridge, if you hold the phone up.'] }
+/** The bonus day, Saturday: not part of the week (the retro doesn't wait for it). Unlocks after the retro. */
+export const WEEKEND: Day = { id: 'weekend', name: 'Saturday', blurb: 'Bonus day: on call on a mountain trail', level: asLevel(weekend01), patch: ['Added: on-call rotation. You are the rotation.', 'Signal: 1 bar, on the ridge, if you hold the phone up.'] }
 
-/** The second bonus day, that same evening: a hotfix at a wedding. Unlocks after the Weekend. */
-export const SATURDAY: Day = { id: 'saturday', name: 'Saturday', blurb: 'Bonus day: a hotfix at a wedding', level: asLevel(saturday01), patch: ['Hotfix: login. Tested on: the wedding wifi.', 'Added: relatives. Cannot be muted.'] }
+/** The second bonus day, Sunday: a hotfix at a wedding. Unlocks after the trek. */
+export const SATURDAY: Day = { id: 'saturday', name: 'Sunday', blurb: 'Bonus day: a hotfix at a wedding', level: asLevel(saturday01), patch: ['Hotfix: login. Tested on: the wedding wifi.', 'Added: relatives. Cannot be muted.'] }
 
 /** The third: Dashain leave, the bus home, still on call. Unlocks after Saturday. */
 export const DASHAIN: Day = { id: 'dashain', name: 'Dashain', blurb: 'Bonus day: the bus home for the festival', level: asLevel(dashain01), patch: ['Leave approved. Laptop also approved.', 'Highway: repaved last year. Landslide: this year.'] }

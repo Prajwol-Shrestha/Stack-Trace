@@ -83,7 +83,7 @@ export const OFFICE_LAYER = { key: 'bg-office', y: 230, h: 250, factor: 0.6 } as
 /** Wednesday's near layer: in front of the city, behind the road. */
 export const TREK_LAYER = { key: 'bg-trek', y: 300, h: 180, factor: 0.6 } as const
 export const COWORK_LAYER = { key: 'bg-cowork', y: 280, h: 200, factor: 0.6 } as const
-/** Saturday's near layer: the party palace, lit up for the wedding. */
+/** Sunday's near layer: the party palace, lit up for the wedding. */
 export const WEDDING_LAYER = { key: 'bg-wedding', y: 290, h: 190, factor: 0.6 } as const
 /** Dashain's near layer: the highway out of the valley. */
 export const HIGHWAY_LAYER = { key: 'bg-highway', y: 280, h: 200, factor: 0.6 } as const
@@ -729,7 +729,7 @@ function glow(c: CanvasRenderingContext2D, w: number, h: number) {
   c.fillRect(0, 0, w, h)
 }
 
-/** Weekend: a clear morning above the valley, the one day the mountains show. */
+/** Saturday: a clear morning above the valley, the one day the mountains show. */
 function trekSky(c: CanvasRenderingContext2D, w: number, h: number) {
   const g = c.createLinearGradient(0, 0, 0, h)
   g.addColorStop(0, '#3f78c4')
@@ -788,7 +788,7 @@ function trek(c: CanvasRenderingContext2D, _w: number, h: number) {
 }
 
 /**
- * A party palace on a Saturday evening: the शुभ विवाह (auspicious wedding) gate, marigold garlands,
+ * A party palace on a Sunday evening: the शुभ विवाह (auspicious wedding) gate, marigold garlands,
  * fairy lights strung across everything, a striped tent for the bhoj, and a generator humming beside it
  * (load-shedding doesn't stop for weddings). Tiles horizontally: nothing crosses the edges.
  */

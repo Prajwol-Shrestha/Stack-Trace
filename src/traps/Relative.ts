@@ -36,7 +36,7 @@ export class Relative extends Trap {
     if (!this.armed) return
     if (!this.waved && dx > -this.param(R, 'waveRangePx')) {
       this.waved = true
-      this.ctx.triggered() // no huddle or standup pause next to her: you'd be left standing still
+      this.ctx.triggered() // no huddle pause next to her: you'd be left standing still
       play('ping')
       this.say(this.cx, (this.def.y + 1) * TILE - 44, '👋 babu! ke cha?', '#ffcf73')
     }

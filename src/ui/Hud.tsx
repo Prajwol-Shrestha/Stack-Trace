@@ -29,7 +29,6 @@ export function Hud({ game, level, onExit }: { game: Phaser.Game; level: LevelDa
   const [note, setNote] = useState<(GameEventMap['interrupt'] & { id: number }) | null>(null)
   const [huddle, setHuddle] = useState<{ text: string; video: boolean } | null>(null)
   const [quickCall, setQuickCall] = useState<{ text: string; ms: number; id: number } | null>(null)
-  const [standup, setStandup] = useState<{ text: string; ms: number } | null>(null)
 
   useEffect(() => {
     const offs = [
@@ -43,7 +42,6 @@ export function Hud({ game, level, onExit }: { game: Phaser.Game; level: LevelDa
       on(game, 'interrupt', (n) => {
         if (n.kind === 'huddle' || n.kind === 'call') setHuddle({ text: n.text, video: n.kind === 'call' })
         else if (n.kind === 'quickCall') setQuickCall({ text: n.text, ms: n.costMs ?? 1400, id: Date.now() })
-        else if (n.kind === 'standup') setStandup({ text: n.text, ms: n.costMs ?? 15000 })
         else setNote({ ...n, id: Date.now() })
       }),
     ]
@@ -75,21 +73,6 @@ export function Hud({ game, level, onExit }: { game: Phaser.Game; level: LevelDa
     const t = setTimeout(() => setQuickCall(null), quickCall.ms)
     return () => (clearTimeout(t), stop())
   }, [quickCall])
-
-  // Standup: the scene is paused; count down, then hand it back.
-  const [standupLeft, setStandupLeft] = useState(0)
-  useEffect(() => {
-    if (!standup) return
-    const end = Date.now() + standup.ms
-    const tick = setInterval(() => {
-      const left = end - Date.now()
-      setStandupLeft(Math.max(0, left))
-      if (left > 0) return
-      setStandup(null)
-      ;(game.scene.getScene('level') as LevelScene).endStandup()
-    }, 100)
-    return () => clearInterval(tick)
-  }, [standup, game])
 
   // The huddle rings (and the scene stays paused) until it's answered: click, or Y / N.
   const answer = (accept: boolean) => {
@@ -201,13 +184,6 @@ export function Hud({ game, level, onExit }: { game: Phaser.Game; level: LevelDa
           <b>PM is calling…</b>
           <q>{quickCall.text}</q>
           <small>missed call · "call me when free"</small>
-        </div>
-      )}
-      {standup && (
-        <div className="standup" role="alertdialog" aria-label="Daily standup">
-          <b>🧍 Daily standup · {Math.ceil(standupLeft / 1000)} s</b>
-          <q>{standup.text}</q>
-          <small>the game is paused. Your clock is not.</small>
         </div>
       )}
       {huddle !== null && <div className="huddle-flash" key={huddle.text} />}

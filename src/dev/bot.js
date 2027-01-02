@@ -108,10 +108,9 @@ async function play(hz) {
     const hover = !b.blocked.down && b.velocity.y > 0 && s.traps.some((t) => ['formatOnSave', 'gitRebase'].includes(t.def?.type) && t.platforms.some((p) => b.center.x > p.x0 * 32 + 4 && b.center.x < p.x1 * 32 - 4 && b.bottom < p.y * 32 + 4))
     const want = stop || hover ? 0 : s.stepClock < s.swapUntil ? 37 : 39 // layout swapped: left goes right
     if (want !== held) { if (held) key('keyup', held); if (want) key('keydown', want); held = want }
-    if (s.scene.isPaused()) { // huddle: decline; standup: skip. The pause drops held keys, so press them again.
+    if (s.scene.isPaused()) { // huddle: decline. The pause drops held keys, so press them again.
       await wait(0)
       document.querySelector('.huddle-no')?.click()
-      s.endStandup()
       last = null
     }
     game().step((T += 1000 / hz), 1000 / hz)
