@@ -4,7 +4,7 @@ import type { TrapDef } from '../levels/level'
 import { play } from '../systems/sound'
 import { Trap, type TrapContext } from './Trap'
 
-const FRAMEWORKS = ['FrameworkJS v1', 'v2 (rewrite)', 'v3 (signals!)', 'v4 (rewrite)']
+const FRAMEWORKS = ['AngularJS', 'Angular 2 (rewrite)', 'Svelte 5 (runes!)', 'Next.js 16']
 const MODELS = ['v7.3-turbo', 'v7.4-mini', 'v8-preview', 'v8', 'v8.1-final', 'v8.2-pro', 'v9-max', 'v9-lite']
 
 interface Platform {

@@ -73,7 +73,7 @@ These were each learned the hard way. Breaking one tends to produce bugs that on
 
 The full guide is [docs/writing-jokes.md](docs/writing-jokes.md). In short:
 - **Truthful.** If a working developer wouldn't recognise it, cut it.
-- **Generic names only.** "Framework of the Week", "Model v7", "a popular chat app". No real companies, products, logos or real incidents.
+- **Real languages and frameworks by name; everything else generic.** Rust, React, Next.js, AngularJS are fair game when the joke is one developers tell about them ("rewrite it in Rust"). Companies, AI products, apps, logos, real people and real incidents stay generic: "Model v7", "a popular chat app".
 - **Original.** Genre tropes are fine; copying levels, traps, characters or art from any existing game is not.
 - **Random but fair.** Which trap shows up where is random per run (a seed in `Run`), never per respawn: a respawn keeps the layout. Every trap and interruption has a tell (subtle is fine: this is a troll game, and the obvious dodge may be the trap), is learnable after one death, and every seed the bot tests must be beatable. Traps go where players don't expect them too (ambushes, see docs/levels.md), never where they're unavoidable.
 - **One level per day, one story.** The week is a single release (the 2px login button) that grows each day; a new day's PM message continues from the last.

@@ -7,7 +7,7 @@ The whole game is jokes. This is the bar each one has to clear.
 A joke ships only if all of these are true:
 
 1. **A working developer has lived it.** They should laugh because it's accurate, not because it's random. "Tests: skipped" works because everyone has done it.
-2. **It's generic.** No real companies, products, logos, people or incidents. Write "Model v7.3-turbo-preview", "a popular chat app", "your ISP". Ubiquitous tools and error names (`git`, `SIGINT`, `NullReferenceError`) are fine.
+2. **Real languages and frameworks, generic everything else.** Name the language or framework when the joke is one developers tell about it: rewrite it in Rust, AngularJS's end of life, Next.js shipping a new major. Companies, AI products, apps, logos, people and incidents stay generic: write "Model v7.3-turbo-preview", "a popular chat app", "your ISP". Ubiquitous tools and error names (`git`, `SIGINT`, `NullReferenceError`) are fine.
 3. **It's original.** Genre tropes are fine; borrowing a specific gag, level or trap from another game is not.
 4. **For traps: it's fair.** There's a tell, and it can be beaten once you understand it. It kills you at most once before you can know it.
 5. **For Kathmandu details: it's true.** Cows sit in the road and never move. Roofs have rebar "for the next floor". Every pole has a coil of spare wire. If you're not sure, leave it out.

@@ -629,8 +629,8 @@ function cowork(c: CanvasRenderingContext2D, w: number, h: number) {
   c.fillText('(posted by a developer, on a Wednesday)', ox + ow / 2, 86)
 
   // Framework graveyard.
-  const graves = ['FrameworkJS', 'Hype.js', 'v1 · LTS 3 wks', 'blockchain todo']
-  graves.forEach((name, i) => {
+  const graves = [['Bower', '2012-2017'], ['Flash', '1996-2020'], ['Moment', '2011-2020'], ['AngularJS', '2010-2022']]
+  graves.forEach(([name, years], i) => {
     const gx = 770 + i * 44, gy = h - 56 + (i % 2) * 8
     c.fillStyle = '#8f8aa3'
     c.beginPath(); c.moveTo(gx, h); c.lineTo(gx, gy + 12); c.arc(gx + 18, gy + 12, 18, Math.PI, 0); c.lineTo(gx + 36, h); c.fill()
@@ -638,8 +638,8 @@ function cowork(c: CanvasRenderingContext2D, w: number, h: number) {
     c.font = 'bold 9px monospace'
     c.fillText('RIP', gx + 18, gy + 18)
     c.font = '7px monospace'
-    c.fillText(name.slice(0, 8), gx + 18, gy + 30)
-    c.fillText('2016-2016', gx + 18, gy + 40)
+    c.fillText(name, gx + 18, gy + 30)
+    c.fillText(years, gx + 18, gy + 40)
   })
   c.textAlign = 'left'
   // Behind the road: push it back a little.
